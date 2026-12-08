@@ -1331,6 +1331,11 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     display: none;
 }
 .tx-result.show { display: block; }
+.tx-result.error {
+    border-color: rgba(251, 113, 133, 0.65);
+    background: rgba(251, 113, 133, 0.14);
+    color: #fecdd3;
+}
 .tx-modal.paid-focus .tx-result {
     padding: 0;
     border: 0;
@@ -1711,7 +1716,6 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
         </div>
     </div>
 </section>
-</section>
 
 <section class="view-page" id="view-buy">
     <div class="page-head">
@@ -2002,6 +2006,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 const GEMINI_CHAT_ENDPOINT = '/api/chat';
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+const ORDER_CREATE_ENDPOINTS = ['/api/orders', '/api/order'];
 const SUPABASE_URL = 'https://ojcugwrlqqyfjikyslts.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_GeyoTIlqx8iBDBrGSl8dyA_duGMXKue';
 const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
@@ -3097,10 +3102,6 @@ const qrisPollStatus = document.getElementById('qrisPollStatus');
 const txManualCheckBtn = document.getElementById('txManualCheckBtn');
 const txResultBox = document.getElementById('txResultBox');
 
-function generateOrderId() {
-    return 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-}
-
 function renderLastDeliveredBox() {
     const box = document.getElementById('webDeliveredBox');
     const codeEl = document.getElementById('deliveredKeyCode');
@@ -3150,9 +3151,8 @@ function openTransactionModal(days) {
     stopPolling();
     txModalCard?.classList.remove('paid-focus');
     const calc = calculatePricing(days);
-    const orderId = generateOrderId();
     currentDraftOrder = {
-        order_id: orderId,
+        order_id: '',
         days: calc.days,
         normalTotal: calc.normalTotal,
         discountPercent: calc.discountPercent,
@@ -3162,8 +3162,8 @@ function openTransactionModal(days) {
         email: ''
     };
 
-    if (txOrderIdLabel) txOrderIdLabel.textContent = orderId;
-    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = orderId;
+    if (txOrderIdLabel) txOrderIdLabel.textContent = 'Menunggu dibuat...';
+    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = '-';
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = SAWERIA_CHECKOUT_URL;
     if (txPlanLabel) txPlanLabel.textContent = `${calc.days} Hari`;
     if (txNormalLabel) txNormalLabel.textContent = formatRp(calc.normalTotal);
@@ -3229,32 +3229,55 @@ document.getElementById('buyCustomBtn')?.addEventListener('click', () => {
 });
 
 async function createSaweriaOrderOnBackend(orderPayload) {
-    try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify({
-                order_id: orderPayload.order_id,
-                roblox_username: orderPayload.roblox_username,
-                email: orderPayload.email || null,
-                days: orderPayload.days,
-                amount: orderPayload.finalTotal,
-                payment_method: 'SAWERIA',
-                status: 'PENDING',
-                is_used: false
-            })
-        });
-        if (res.ok) {
-            const rows = await res.json().catch(() => []);
-            return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    let lastError = 'Gagal membuat order ke server.';
+    for (const endpoint of ORDER_CREATE_ENDPOINTS) {
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    roblox_username: orderPayload.roblox_username,
+                    email: orderPayload.email || null,
+                    days: orderPayload.days,
+                    amount: orderPayload.finalTotal,
+                    payment_method: 'SAWERIA'
+                })
+            });
+
+            if (res.status === 404) {
+                lastError = `Endpoint ${endpoint} tidak ditemukan (404).`;
+                continue;
+            }
+
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data || data.ok === false) {
+                throw new Error(data?.error || `HTTP ${res.status} saat menyimpan order.`);
+            }
+
+            const created = data.order || data;
+            const resolvedOrderId = String(created.order_id || data.order_id || '').trim().toUpperCase();
+            if (!resolvedOrderId) {
+                throw new Error('Order ID tidak dikembalikan oleh server.');
+            }
+
+            return {
+                order_id: resolvedOrderId,
+                roblox_username: created.roblox_username || orderPayload.roblox_username,
+                email: created.email ?? orderPayload.email ?? null,
+                days: Number(created.days || orderPayload.days) || orderPayload.days,
+                amount: Number(created.amount ?? data.amount ?? orderPayload.finalTotal) || orderPayload.finalTotal,
+                status: String(created.status || 'PENDING').toUpperCase()
+            };
+        } catch (err) {
+            if (err && err.message && !err.message.includes('tidak ditemukan (404)')) {
+                throw err;
+            }
+            lastError = (err && err.message) || lastError;
         }
-    } catch (_) {}
-    return null;
+    }
+    throw new Error(lastError);
 }
 
 async function fetchOrderStatusFromBackend(orderId) {
@@ -3417,7 +3440,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     const robloxUsername = (txBuyerRobloxUsername?.value || '').trim();
     if (!isValidRobloxUsername(robloxUsername)) {
         if (txResultBox) {
-            txResultBox.className = 'tx-result show';
+            txResultBox.className = 'tx-result show error';
             txResultBox.textContent = currentLang === 'en'
                 ? 'Enter a valid Roblox Username (3–20 letters, numbers, or _).'
                 : 'Masukkan Username Roblox yang valid (3–20 huruf, angka, atau _).';
@@ -3429,7 +3452,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     const buyerEmail = (txBuyerEmail?.value || '').trim().toLowerCase();
     if (buyerEmail && !isValidEmail(buyerEmail)) {
         if (txResultBox) {
-            txResultBox.className = 'tx-result show';
+            txResultBox.className = 'tx-result show error';
             txResultBox.textContent = currentLang === 'en' ? 'Enter a valid email address or leave it blank.' : 'Masukkan alamat email yang valid atau kosongkan saja.';
         }
         return;
@@ -3438,29 +3461,53 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     currentDraftOrder.roblox_username = robloxUsername;
     currentDraftOrder.email = buyerEmail;
     txCreateOrderBtn.disabled = true;
-    if (txResultBox) txResultBox.className = 'tx-result';
-
-    await createSaweriaOrderOnBackend(currentDraftOrder);
-    sessionActiveOrder = {
-        order_id: currentDraftOrder.order_id,
-        roblox_username: robloxUsername,
-        email: currentDraftOrder.email,
-        days: currentDraftOrder.days,
-        amount: currentDraftOrder.finalTotal,
-        status: 'PENDING'
-    };
-
-    if (step1Box) step1Box.style.display = 'none';
-    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = currentDraftOrder.order_id;
-    if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = robloxUsername;
-    if (qrisDanaBox) qrisDanaBox.classList.add('show');
-    if (qrisPayAmount) qrisPayAmount.textContent = formatRp(currentDraftOrder.finalTotal);
-    if (qrisPollStatus) {
-        qrisPollStatus.textContent = 'Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...';
-        qrisPollStatus.style.color = 'var(--purple-bright)';
+    if (txResultBox) {
+        txResultBox.className = 'tx-result show';
+        txResultBox.textContent = currentLang === 'en' ? 'Creating order in database...' : 'Menyimpan order ke database...';
     }
 
-    startRealtimeAndPolling(currentDraftOrder.order_id);
+    try {
+        const createdOrder = await createSaweriaOrderOnBackend(currentDraftOrder);
+        currentDraftOrder.order_id = createdOrder.order_id;
+        currentDraftOrder.finalTotal = createdOrder.amount;
+        currentDraftOrder.days = createdOrder.days;
+
+        if (txOrderIdLabel) txOrderIdLabel.textContent = createdOrder.order_id;
+        if (txTotalLabel) txTotalLabel.textContent = formatRp(createdOrder.amount);
+        if (txResultBox) {
+            txResultBox.className = 'tx-result';
+            txResultBox.innerHTML = '';
+        }
+
+        sessionActiveOrder = {
+            order_id: createdOrder.order_id,
+            roblox_username: createdOrder.roblox_username,
+            email: createdOrder.email,
+            days: createdOrder.days,
+            amount: createdOrder.amount,
+            status: createdOrder.status || 'PENDING'
+        };
+        lastCheckedOrderRecord = sessionActiveOrder;
+        renderDrawerKeyInfo(sessionActiveOrder);
+
+        if (step1Box) step1Box.style.display = 'none';
+        if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = createdOrder.order_id;
+        if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = createdOrder.roblox_username;
+        if (qrisDanaBox) qrisDanaBox.classList.add('show');
+        if (qrisPayAmount) qrisPayAmount.textContent = formatRp(createdOrder.amount);
+        if (qrisPollStatus) {
+            qrisPollStatus.textContent = 'Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...';
+            qrisPollStatus.style.color = 'var(--purple-bright)';
+        }
+
+        startRealtimeAndPolling(createdOrder.order_id);
+    } catch (err) {
+        txCreateOrderBtn.disabled = false;
+        if (txResultBox) {
+            txResultBox.className = 'tx-result show error';
+            txResultBox.textContent = `⚠ ${err.message || 'Gagal membuat order.'}`;
+        }
+    }
 });
 
 txManualCheckBtn?.addEventListener('click', async () => {
