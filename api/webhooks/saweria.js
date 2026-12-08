@@ -14,19 +14,20 @@ function getEnvConfig() {
   return { url, key };
 }
 
-function extractOrderCode(body) {
+function extractOrderId(body) {
   const src = body && typeof body === "object" ? body : {};
   const nested = src.data && typeof src.data === "object" ? src.data : {};
   const candidates = [
     src.message,
     src.note,
     src.comment,
-    src.order_code,
-    src.orderCode,
     src.order_id,
     src.orderId,
+    src.order_code,
+    src.orderCode,
     nested.message,
     nested.note,
+    nested.order_id,
     nested.order_code,
   ];
 
@@ -92,7 +93,7 @@ module.exports = async function handler(req, res) {
       body = {};
     }
 
-    const orderCode = extractOrderCode(body);
+    const orderCode = extractOrderId(body);
     const amount = Number(
       body.amount_raw ??
         body.amount ??
@@ -112,7 +113,7 @@ module.exports = async function handler(req, res) {
     const lookup = await sbFetch(
       url,
       key,
-      `hanx_orders?order_code=eq.${encodedCode}&select=*&limit=1`,
+      `hanx_orders?order_id=eq.${encodedCode}&select=*&limit=1`,
       { method: "GET" }
     );
 
@@ -147,18 +148,27 @@ module.exports = async function handler(req, res) {
       order.expires_at ||
       new Date(Date.now() + days * 86400 * 1000).toISOString();
 
-    const filterCol = order.id !== undefined && order.id !== null
-      ? `id=eq.${encodeURIComponent(String(order.id))}`
-      : `order_code=eq.${encodedCode}`;
+    const patchFields = {
+      status: "PAID",
+      key_code: keyCode,
+      expires_at: expiresAt,
+    };
 
-    const patched = await sbFetch(url, key, `hanx_orders?${filterCol}`, {
+    let patched = await sbFetch(url, key, `hanx_orders?order_id=eq.${encodedCode}`, {
       method: "PATCH",
-      body: JSON.stringify({
-        status: "PAID",
-        key_code: keyCode,
-        expires_at: expiresAt,
-      }),
+      body: JSON.stringify(patchFields),
     });
+
+    // Jika kolom expires_at belum ada di tabel, coba update tanpa expires_at
+    if (!patched.ok && /expires_at/i.test(patched.text || "")) {
+      patched = await sbFetch(url, key, `hanx_orders?order_id=eq.${encodedCode}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: "PAID",
+          key_code: keyCode,
+        }),
+      });
+    }
 
     if (!patched.ok) {
       return res.status(500).json({
@@ -167,18 +177,19 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const updated = Array.isArray(patched.json) && patched.json[0]
-      ? patched.json[0]
-      : { ...order, status: "PAID", key_code: keyCode, expires_at: expiresAt };
+    const updated =
+      Array.isArray(patched.json) && patched.json[0]
+        ? patched.json[0]
+        : { ...order, status: "PAID", key_code: keyCode, expires_at: expiresAt };
 
     return res.status(200).json({
       ok: true,
-      order_code: updated.order_code || orderCode,
+      order_id: updated.order_id || orderCode,
       status: updated.status,
       key_code: updated.key_code,
       roblox_username: updated.roblox_username || updated.bound_username || "",
       days,
-      expires_at: updated.expires_at,
+      expires_at: updated.expires_at || expiresAt,
     });
   } catch (err) {
     return res.status(500).json({
