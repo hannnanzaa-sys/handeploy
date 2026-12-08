@@ -14,30 +14,6 @@ function getEnvConfig() {
   return { url, key };
 }
 
-function calcPrice(days) {
-  const raw = Number(days);
-  const d = Number.isFinite(raw)
-    ? Math.max(1, Math.min(365, Math.floor(raw)))
-    : 1;
-
-  const base = d * 2000;
-  let discountPct = 0;
-  if (d >= 30) discountPct = 40;
-  else if (d >= 14) discountPct = 30;
-  else if (d >= 7) discountPct = 20;
-  else if (d >= 3) discountPct = 10;
-
-  const discountAmount = Math.round((base * discountPct) / 100);
-  const totalPrice = Math.max(2000, base - discountAmount);
-  return { days: d, base, discountPct, discountAmount, totalPrice };
-}
-
-function makeOrderId() {
-  const partA = Date.now().toString(36).toUpperCase();
-  const partB = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `HXORD-${partA}-${partB}`;
-}
-
 function parseJsonBody(req) {
   let body = req.body;
   if (typeof body === "string") {
@@ -48,6 +24,45 @@ function parseJsonBody(req) {
     }
   }
   return body && typeof body === "object" ? body : {};
+}
+
+function extractOrderId(body) {
+  const candidates = [
+    body.order_id,
+    body.orderId,
+    body.message,
+    body.note,
+    body.comment,
+    body.description,
+    body.raw_payload?.message,
+    body.data?.message,
+  ];
+
+  for (const val of candidates) {
+    if (!val) continue;
+    const match = String(val).toUpperCase().match(/\bHXORD-[A-Z0-9]+-[A-Z0-9]+\b/);
+    if (match) return match[0];
+  }
+  return "";
+}
+
+function extractAmount(body) {
+  const raw =
+    body.amount_raw ??
+    body.amount ??
+    body.total ??
+    body.donation_amount ??
+    body.data?.amount_raw ??
+    body.data?.amount ??
+    0;
+  const num = Number(String(raw).replace(/[^0-9.-]+/g, ""));
+  return Number.isFinite(num) ? Math.round(num) : 0;
+}
+
+function makeKeyCode(days) {
+  const d = Math.max(1, parseInt(days, 10) || 1);
+  const rand = Math.random().toString(36).substring(2, 10).toUpperCase();
+  return `HANX-${d}D-${rand}`;
 }
 
 module.exports = async function handler(req, res) {
@@ -73,76 +88,142 @@ module.exports = async function handler(req, res) {
     }
 
     const body = parseJsonBody(req);
+    const orderId = extractOrderId(body);
+
+    if (!orderId) {
+      return res.status(400).json({
+        ok: false,
+        error: "Order ID (HXORD-...) tidak ditemukan di pesan/catatan webhook.",
+      });
+    }
+
+    const headers = {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    };
+
+    // 1. Ambil data order dari hanx_orders
+    const lookupRes = await fetch(
+      `${url}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`,
+      { method: "GET", headers }
+    );
+
+    if (!lookupRes.ok) {
+      const errTxt = await lookupRes.text();
+      return res.status(500).json({
+        ok: false,
+        error: `Gagal membaca order (${lookupRes.status}): ${errTxt}`,
+      });
+    }
+
+    const rows = await lookupRes.json();
+    const order = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    if (!order) {
+      return res.status(404).json({
+        ok: false,
+        error: `Order ${orderId} tidak ditemukan di hanx_orders.`,
+      });
+    }
+
+    // 2. Ambil roblox_username dari order di database (fallback ke body jika kosong)
     const robloxUsername = String(
-      body.roblox_username || body.robloxUsername || body.username || ""
+      order.roblox_username ||
+        body.roblox_username ||
+        body.robloxUsername ||
+        body.donator_name ||
+        ""
     ).trim();
-    const email = body.email ? String(body.email).trim() : null;
-    const paymentMethod = String(body.payment_method || "SAWERIA")
-      .trim()
-      .toUpperCase();
-    const pricing = calcPrice(body.days);
-    const orderId = makeOrderId();
 
     if (!robloxUsername) {
       return res.status(400).json({
         ok: false,
-        error: "Username Roblox wajib diisi.",
+        error: "Username Roblox tidak tersedia pada order maupun payload.",
       });
     }
 
-    const insertPayload = {
-      order_id: orderId,
+    // Jika order sudah PAID dan sudah punya key_code, kembalikan idempotent
+    if (String(order.status || "").toUpperCase() === "PAID" && order.key_code) {
+      return res.status(200).json({
+        ok: true,
+        order_id: order.order_id,
+        roblox_username: robloxUsername,
+        key_code: order.key_code,
+        expires_at: order.expires_at,
+        status: "PAID",
+        idempotent: true,
+      });
+    }
+
+    // 3. Validasi nominal bila amount_raw/amount dikirim
+    const paidAmount = extractAmount(body);
+    const expectedAmount = Number(order.amount || 0);
+    if (paidAmount > 0 && expectedAmount > 0 && paidAmount < expectedAmount) {
+      return res.status(400).json({
+        ok: false,
+        error: `Nominal pembayaran (${paidAmount}) kurang dari tagihan (${expectedAmount}).`,
+      });
+    }
+
+    // 4. Generate key_code & expires_at, lalu update order menjadi PAID
+    const days = Math.max(1, parseInt(order.days, 10) || 1);
+    const keyCode = order.key_code || makeKeyCode(days);
+    const expiresAt =
+      order.expires_at ||
+      new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    const updatePayload = {
       roblox_username: robloxUsername,
-      email,
-      days: pricing.days,
-      amount: pricing.totalPrice,
-      payment_method: paymentMethod,
-      status: "PENDING",
+      status: "PAID",
+      key_code: keyCode,
+      expires_at: expiresAt,
+      paid_at: new Date().toISOString(),
     };
 
-    const dbRes = await fetch(`${url}/rest/v1/hanx_orders`, {
-      method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify(insertPayload),
-    });
+    const patchRes = await fetch(
+      `${url}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...headers,
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify(updatePayload),
+      }
+    );
 
-    const rawText = await dbRes.text();
-    let parsed = null;
-    try {
-      parsed = rawText ? JSON.parse(rawText) : null;
-    } catch (_) {
-      parsed = null;
-    }
-
-    if (!dbRes.ok) {
+    const patchText = await patchRes.text();
+    if (!patchRes.ok) {
       return res.status(500).json({
         ok: false,
-        error: `Gagal menyimpan order ke hanx_orders (${dbRes.status}): ${rawText}`,
+        error: `Gagal mengupdate status PAID (${patchRes.status}): ${patchText}`,
       });
     }
 
-    const row = Array.isArray(parsed) && parsed[0] ? parsed[0] : insertPayload;
+    let updatedRows = [];
+    try {
+      updatedRows = patchText ? JSON.parse(patchText) : [];
+    } catch (_) {
+      updatedRows = [];
+    }
+    const updatedOrder =
+      Array.isArray(updatedRows) && updatedRows[0]
+        ? updatedRows[0]
+        : { ...order, ...updatePayload };
+
     return res.status(200).json({
       ok: true,
-      order: row,
-      order_id: row.order_id || orderId,
-      roblox_username: row.roblox_username || robloxUsername,
-      days: pricing.days,
-      base_price: pricing.base,
-      discount_pct: pricing.discountPct,
-      discount_amount: pricing.discountAmount,
-      amount: pricing.totalPrice,
-      status: row.status || "PENDING",
+      order_id: orderId,
+      roblox_username: robloxUsername,
+      days,
+      key_code: updatedOrder.key_code || keyCode,
+      expires_at: updatedOrder.expires_at || expiresAt,
+      status: "PAID",
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
-      error: (err && err.message) || "Gagal membuat order.",
+      error: (err && err.message) || "Gagal memproses webhook Saweria.",
     });
   }
 };
