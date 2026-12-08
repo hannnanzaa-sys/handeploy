@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#05020d" />
+<title>HANX HUB — VIP Script & Key Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+    --bg: #05020d;
+    --bg-card: rgba(14, 7, 32, 0.78);
+    --bg-card-solid: #0f0722;
+    --bg-card-hover: rgba(25, 12, 56, 0.92);
+    --purple: #a855f7;
+    --purple-bright: #c084fc;
+    --purple-soft: #e9d5ff;
+    --purple-deep: #4c1d95;
+    --gold: #fbbf24;
+    --text: #f8f5ff;
+    --muted: #b9aed6;
+    --line: rgba(192, 132, 252, 0.24);
+    --line-strong: rgba(216, 180, 254, 0.55);
+    --glow: rgba(168, 85, 247, 0.38);
+    --danger: #fb7185;
+    --ok: #34d399;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+
+@keyframes fadeUp {
+    0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(0, -14px, 0) scale(1.03); }
+}
+
+@keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.36); }
+    50% { box-shadow: 0 0 18px 2px rgba(52, 211, 153, 0.25); }
+}
+
+.bgvid {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+    background: #05020d;
+    filter: brightness(0.66) contrast(1.1) saturate(1.15);
+    transform: translateZ(0);
+}
+
+.bgshade {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 75% 50% at 80% 15%, rgba(168, 85, 247, 0.28), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(109, 40, 217, 0.24), transparent 65%),
+        linear-gradient(180deg, rgba(5, 2, 13, 0.68) 0%, rgba(5, 2, 13, 0.44) 48%, rgba(5, 2, 13, 0.94) 90%, #05020d 100%);
+}
+
+.aura-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(72px);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.42;
+    animation: floatSlow 9s ease-in-out infinite;
+}
+.aura-orb.one {
+    width: 320px; height: 320px;
+    top: -60px; right: -40px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.65), transparent 70%);
+}
+.aura-orb.two {
+    width: 280px; height: 280px;
+    bottom: 60px; left: -60px;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.55), transparent 70%);
+    animation-delay: -4.5s;
+}
+
+.grid-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image:
+        linear-gradient(to right, rgba(192, 132, 252, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(192, 132, 252, 0.2) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 85%);
+}
+
+.report-toast {
+    position: fixed;
+    top: calc(68px + env(safe-area-inset-top));
+    right: clamp(12px, 4vw, 32px);
+    z-index: 60;
+    width: min(380px, calc(100vw - 24px));
+    padding: 13px 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.72);
+    background: linear-gradient(150deg, rgba(38, 20, 9, 0.96), rgba(11, 5, 26, 0.98));
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeUp 0.25s var(--ease-out) both;
+}
+.report-toast.show { display: flex; }
+.report-toast-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde68a;
+}
+.report-toast-body { font-size: 12.6px; line-height: 1.5; color: #fefce8; }
+.report-toast-actions { display: flex; justify-content: flex-end; }
+.report-toast-actions .btn { min-height: 34px; padding: 5px 11px; font-size: 10.8px; border-radius: 10px; }
+
+.topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) clamp(14px, 4vw, 44px) 10px;
+    background: rgba(7, 3, 18, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.hx-logo {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(145deg, var(--purple-deep), #0e061e 75%);
+    box-shadow: 0 0 18px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.hx-logo .hx-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+}
+.hx-logo img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand .bt b {
+    display: block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.8px;
+}
+.brand .bt small {
+    display: block;
+    margin-top: 2px;
+    font: 500 8.5px/1 'JetBrains Mono', monospace;
+    letter-spacing: 1.8px;
+    color: var(--purple-bright);
+}
+
+.desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(16, 8, 36, 0.72);
+}
+
+.desktop-nav button {
+    border: 0;
+    background: transparent;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s var(--ease-out);
+}
+.desktop-nav button:hover {
+    color: #fff;
+    background: rgba(168, 85, 247, 0.16);
+}
+.desktop-nav button.active {
+    color: #0d061b;
+    background: linear-gradient(125deg, #faf5ff, #c084fc);
+    box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.lang-btn, .cs-alert-chip {
+    border: 1px solid var(--line);
+    background: rgba(34, 14, 72, 0.85);
+    border-radius: 11px;
+    padding: 7px 11px;
+    min-height: 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--purple-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.18s var(--ease-out), border-color 0.18s, background-color 0.18s;
+}
+.lang-btn:hover, .cs-alert-chip:hover {
+    border-color: var(--purple-bright);
+    background: rgba(168, 85, 247, 0.26);
+    transform: translateY(-1px);
+}
+.cs-alert-chip {
+    display: none;
+    border-color: rgba(251, 191, 36, 0.72);
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+}
+.cs-alert-chip.has-reports { display: inline-flex; }
+
+.menu-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 0 9px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.menu-btn:hover { border-color: var(--purple-bright); }
+.menu-btn i {
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--purple-soft);
+    transition: transform 0.24s var(--ease-out), width 0.2s, opacity 0.2s;
+}
+.menu-btn i:nth-child(2) { width: 12px; }
+.menu-btn.open i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-btn.open i:nth-child(2) { opacity: 0; width: 0; }
+.menu-btn.open i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.menu-dot-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    min-width: 17px; height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #1c1003;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.menu-dot-badge.show { display: inline-flex; }
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 33;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s var(--ease-out);
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+
+.drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(360px, 86vw);
+    z-index: 34;
+    background: linear-gradient(175deg, rgba(16, 7, 36, 0.98), rgba(7, 3, 17, 0.99));
+    border-left: 1px solid var(--line-strong);
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.75);
+    padding: calc(74px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
+    transform: translate3d(104%, 0, 0);
+    transition: transform 0.3s var(--ease-out);
+    visibility: hidden;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+.drawer.show { transform: translate3d(0, 0, 0); visibility: visible; }
+
+.d-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 22px 12px;
+    font: 500 11px 'JetBrains Mono', monospace;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+.drawer nav { border-top: 1px solid rgba(192, 132, 252, 0.16); }
+.drawer nav button.menu-link {
+    position: relative;
+    width: 100%;
+    min-height: 52px;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-bottom: 1px solid rgba(192, 132, 252, 0.12);
+    font-size: 15.5px;
+    transition: background-color 0.2s, padding-left 0.2s var(--ease-out);
+}
+.drawer nav button.menu-link em {
+    font: 600 11px 'JetBrains Mono', monospace;
+    color: var(--purple-bright);
+    font-style: normal;
+}
+.drawer nav button.menu-link b { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+.drawer nav button.menu-link:hover,
+.drawer nav button.menu-link.active {
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.22), rgba(168, 85, 247, 0.04));
+    padding-left: 26px;
+}
+.drawer nav button.menu-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #fff, var(--purple));
+}
+.d-foot {
+    margin-top: auto;
+    padding: 20px 22px 0;
+    font: 400 10px 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.view-page {
+    display: none;
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100dvh;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: calc(78px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(116px + env(safe-area-inset-bottom));
+    scroll-behavior: smooth;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 132, 252, 0.42) transparent;
+}
+.view-page::-webkit-scrollbar { width: 5px; }
+.view-page::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(216, 180, 254, 0.55), rgba(168, 85, 247, 0.35));
+    border-radius: 999px;
+}
+
+.view-page.active {
+    display: flex;
+    flex-direction: column;
+    animation: fadeUp 0.28s var(--ease-out) both;
+}
+
+.view-page.active .card,
+.view-page.active .auth-panel,
+.view-page.active .about-card,
+.view-page.active .contact-box {
+    animation: fadeUp 0.36s var(--ease-out) both;
+}
+.view-page.active .grid .card:nth-child(1) { animation-delay: 0.03s; }
+.view-page.active .grid .card:nth-child(2) { animation-delay: 0.07s; }
+.view-page.active .grid .card:nth-child(3) { animation-delay: 0.11s; }
+.view-page.active .grid .card:nth-child(4) { animation-delay: 0.15s; }
+
+.view-page#view-home {
+    justify-content: center;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 13px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(28, 12, 62, 0.72);
+    backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--purple-soft);
+}
+.hero-badge .pulse-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
+}
+
+.logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(46px, 11vw, 122px);
+    line-height: 0.94;
+    letter-spacing: -0.05em;
+    margin: 0 0 16px;
+    font-weight: 700;
+}
+.logo span {
+    background: linear-gradient(105deg, #ffffff 8%, #e9d5ff 48%, #a855f7 88%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45));
+}
+
+.hero-content p {
+    max-width: 560px;
+    font-size: clamp(14.5px, 2vw, 17px);
+    line-height: 1.7;
+    color: #e8e0fc;
+    margin: 0 0 22px;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+.stat-chip {
+    padding: 9px 14px;
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: rgba(14, 7, 32, 0.72);
+    backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+}
+.stat-chip b { color: #fff; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.page-head { margin-bottom: 18px; }
+.kicker {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--purple-bright);
+    font-size: 10.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+.page-head h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(25px, 5vw, 44px);
+    letter-spacing: -0.04em;
+    margin: 5px 0 0;
+    line-height: 1.1;
+}
+.page-head p {
+    max-width: 660px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 8px 0 0;
+    font-size: 13.8px;
+}
+
+.btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 13px;
+    font-weight: 700;
+    font-size: 12.5px;
+    border: 1px solid var(--line);
+    background: rgba(28, 12, 62, 0.88);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--purple-bright);
+    box-shadow: 0 8px 20px rgba(168, 85, 247, 0.24);
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn.primary {
+    background: linear-gradient(125deg, #faf5ff, #a855f7);
+    color: #0d061b;
+    border: 0;
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4);
+    font-family: 'JetBrains Mono', monospace;
+}
+.btn.primary::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 45%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(-140%) skewX(-20deg);
+}
+.btn.primary:hover::after {
+    animation: shimmerSweep 0.75s var(--ease-out);
+}
+
+.btn.ghost {
+    background: rgba(14, 7, 30, 0.88);
+    border: 1px solid var(--line);
+    color: var(--purple-soft);
+    font-family: 'JetBrains Mono', monospace;
+}
+.btn.ghost:hover {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: var(--purple-bright);
+}
+
+.discount-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.disc-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: #a7f3d0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 14px;
+}
+
+.card {
+    position: relative;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: transform 0.22s var(--ease-out), border-color 0.22s, background-color 0.22s, box-shadow 0.22s;
+}
+.card:hover {
+    transform: translateY(-3px);
+    border-color: var(--purple-bright);
+    background: var(--bg-card-hover);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.22);
+}
+
+.card.featured {
+    border-color: rgba(192, 132, 252, 0.55);
+    background: linear-gradient(160deg, rgba(46, 16, 101, 0.65), rgba(14, 7, 32, 0.88));
+}
+
+.card-top-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.card h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19.5px; }
+.card p { margin: 0; color: var(--muted); font-size: 13.6px; line-height: 1.6; }
+
+.price-block { display: flex; flex-direction: column; gap: 2px; }
+.price-old {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: line-through;
+    opacity: 0.78;
+}
+.price-tag { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: #ffffff; }
+
+.status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(168, 85, 247, 0.16);
+    color: var(--purple-soft);
+}
+.disc-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    background: rgba(16, 185, 129, 0.16);
+    color: #a7f3d0;
+}
+
+.card .row { display: flex; gap: 8px; margin-top: auto; }
+.card .row .btn { flex: 1; padding: 10px 12px; }
+
+.auth-panel {
+    max-width: 540px;
+    width: 100%;
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.auth-form { display: flex; flex-direction: column; gap: 13px; }
+.auth-form h3 { margin: 0 0 2px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; }
+
+.vip-perk-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    background: rgba(16, 185, 129, 0.12);
+    color: #a7f3d0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    color: var(--purple-soft);
+}
+.field input, .field select, .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    background: rgba(6, 2, 15, 0.92);
+    color: var(--text);
+    font-size: 16px;
+    min-height: 46px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--purple-bright);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+}
+
+.robot-captcha-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.38);
+    background: rgba(9, 4, 22, 0.95);
+    user-select: none;
+}
+.robot-captcha-box.verified {
+    border-color: rgba(52, 211, 153, 0.65);
+    background: rgba(16, 185, 129, 0.12);
+}
+.robot-captcha-box.error {
+    border-color: rgba(251, 113, 133, 0.78);
+    box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.2);
+}
+.robot-check-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.robot-checkbox {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 7px;
+    border: 2px solid rgba(216, 180, 254, 0.68);
+    background: rgba(24, 10, 54, 0.92);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.robot-checkbox:checked {
+    border-color: var(--ok);
+    background: #10b981;
+}
+.robot-checkbox:checked::after {
+    content: "✓";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #051610;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+}
+.robot-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.3;
+}
+.robot-captcha-box.verified .robot-tag { color: #6ee7b7; }
+
+.auth-msg {
+    min-height: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.58;
+    color: var(--purple-soft);
+    word-break: break-word;
+}
+
+.delivered-box {
+    margin-top: 18px;
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px solid rgba(52, 211, 153, 0.58);
+    background: linear-gradient(145deg, rgba(6, 78, 59, 0.42), rgba(14, 6, 30, 0.97));
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+.delivered-box.show { display: flex; animation: fadeUp 0.25s var(--ease-out) both; }
+.delivered-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.delivered-box h4 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; color: #ecfdf5; }
+.delivered-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #6ee7b7;
+}
+.delivered-key-line {
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.46);
+    background: rgba(5, 2, 13, 0.94);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    word-break: break-all;
+    user-select: all;
+}
+.delivered-meta-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.65; color: #b7f7dc; }
+
+.about-card, .contact-box {
+    padding: 18px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.about-card p, .contact-box p { color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
+
+.cs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+.cs-item {
+    padding: 13px;
+    border-radius: 16px;
+    border: 1px solid rgba(192, 132, 252, 0.26);
+    background: rgba(6, 2, 15, 0.86);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.cs-item span { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.4px; color: var(--purple-bright); }
+.cs-item b { font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #fff; }
+.cs-item small { color: var(--muted); font-size: 12.2px; line-height: 1.48; }
+
+.cs-notif-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 15px;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(76, 29, 149, 0.35));
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #d1fae5;
+}
+.cs-notif-banner.show { display: flex; }
+
+.cs-chat-panel {
+    margin-top: 14px;
+    border-radius: 20px;
+    border: 1px solid var(--line-strong);
+    background: rgba(6, 2, 15, 0.94);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.cs-chat-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(192, 132, 252, 0.24);
+    background: rgba(24, 10, 54, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.cs-bot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+.cs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.cs-dot.closed { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+.cs-unread-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+}
+.cs-messages {
+    padding: 13px;
+    min-height: 200px;
+    max-height: 310px;
+    scroll-behavior: smooth;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    -webkit-overflow-scrolling: touch;
+}
+.chat-msg {
+    max-width: min(86%, 560px);
+    padding: 11px 13px;
+    border-radius: 15px;
+    font-size: 13.4px;
+    line-height: 1.58;
+    white-space: pre-line;
+    word-break: break-word;
+}
+.chat-msg.bot {
+    align-self: flex-start;
+    background: rgba(34, 14, 72, 0.92);
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    color: var(--purple-soft);
+    border-bottom-left-radius: 4px;
+}
+.chat-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(125deg, #faf5ff, #a855f7);
+    color: #0d061b;
+    font-weight: 600;
+    border-bottom-right-radius: 4px;
+}
+.chat-msg.system {
+    align-self: center;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #a7f3d0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-align: center;
+}
+.chat-meta { display: block; margin-top: 5px; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; opacity: 0.78; }
+
+.cs-quick-chips { padding: 0 13px 11px; display: flex; gap: 7px; flex-wrap: wrap; }
+.cs-chip-btn {
+    min-height: 36px;
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    background: rgba(24, 10, 54, 0.88);
+    color: var(--purple-soft);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    cursor: pointer;
+}
+.cs-chip-btn.accent-ok {
+    border-color: rgba(52, 211, 153, 0.58);
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+    font-weight: 700;
+}
+.cs-input-bar {
+    padding: 10px 13px;
+    border-top: 1px solid rgba(192, 132, 252, 0.22);
+    background: rgba(10, 4, 24, 0.98);
+    display: flex;
+    gap: 8px;
+}
+.cs-input-bar input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    background: rgba(6, 2, 15, 0.98);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+}
+.cs-input-bar input.req-alert {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.28);
+}
+
+.tx-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(3, 1, 9, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow-y: auto;
+}
+.tx-modal-backdrop.open { display: flex; }
+
+.tx-modal {
+    width: min(460px, 100%);
+    max-height: 90dvh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px;
+    border-radius: 24px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(160deg, rgba(24, 10, 54, 0.98), rgba(9, 4, 21, 0.99));
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 28px rgba(168, 85, 247, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    animation: fadeUp 0.24s var(--ease-out) both;
+}
+
+.tx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tx-head h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18.5px; }
+.tx-close {
+    width: 38px; height: 38px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+}
+
+.tx-summary {
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(192, 132, 252, 0.28);
+    background: rgba(6, 2, 15, 0.88);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.72;
+}
+.tx-summary b { color: #fff; }
+.tx-summary span.hi { color: var(--purple-bright); font-weight: 700; }
+.tx-summary span.disc { color: #6ee7b7; font-weight: 700; }
+
+.step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px;
+    border-radius: 16px;
+    border: 1px solid rgba(192, 132, 252, 0.28);
+    background: rgba(11, 5, 26, 0.85);
+}
+.step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--purple-soft);
+}
+
+.qris-box {
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(216, 180, 254, 0.5);
+    background: rgba(6, 2, 15, 0.96);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    width: 100%;
+}
+.qris-box.show { display: flex; animation: fadeUp 0.24s var(--ease-out) both; }
+
+.order-code-copy-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(192, 132, 252, 0.65);
+    background: rgba(24, 10, 54, 0.9);
+    font-weight: 700;
+    color: #fff;
+    user-select: all;
+}
+
+.qris-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+}
+.qris-actions .full-btn {
+    grid-column: 1 / -1;
+}
+
+.modal-cs-note {
+    padding: 12px 14px;
+    border-radius: 15px;
+    border: 1px solid rgba(192, 132, 252, 0.26);
+    background: rgba(6, 2, 15, 0.86);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.58;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.modal-cs-note b { color: var(--purple-soft); }
+.modal-cs-actions { display: flex; gap: 8px; }
+.modal-cs-actions .btn { flex: 1; min-height: 38px; padding: 8px 10px; font-size: 11px; }
+
+.tx-result {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: #d1fae5;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    display: none;
+}
+.tx-result.show { display: block; }
+
+.paid-success-card {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(52, 211, 153, 0.68);
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.22), rgba(14, 6, 30, 0.99));
+    animation: fadeUp 0.24s var(--ease-out) both;
+}
+.paid-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.paid-badge-ok {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.24);
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    color: #6ee7b7;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    animation: pulseRing 2.4s infinite ease-in-out;
+}
+.paid-all-vip-tag {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.24);
+    border: 1px solid rgba(192, 132, 252, 0.48);
+    color: var(--purple-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+}
+.paid-key-box {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.5);
+    background: rgba(5, 2, 13, 0.95);
+    text-align: center;
+}
+.paid-key-caption {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+.paid-key-hero {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #fff;
+    word-break: break-all;
+    user-select: all;
+}
+.paid-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.paid-meta-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(6, 2, 15, 0.88);
+    border: 1px solid rgba(192, 132, 252, 0.24);
+}
+.paid-meta-item.full { grid-column: 1 / -1; }
+.paid-meta-item span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 3px; }
+.paid-meta-item b { color: #f8f5ff; font-size: 11.5px; }
+.paid-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.mobile-bottom-nav { display: none; }
+
+.footer {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 15;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 9px clamp(14px, 4vw, 40px) calc(11px + env(safe-area-inset-bottom));
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid rgba(192, 132, 252, 0.2);
+    background: rgba(5, 2, 13, 0.88);
+    backdrop-filter: blur(12px);
+}
+.footer b { color: var(--purple-soft); letter-spacing: 1px; }
+.footer a { color: var(--purple-soft); text-decoration: underline; }
+
+.musicbtn {
+    position: fixed;
+    right: clamp(14px, 4vw, 34px);
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    z-index: 28;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(145deg, rgba(76, 29, 149, 0.92), rgba(14, 6, 30, 0.96));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    color: var(--purple-soft);
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.18s;
+}
+.musicbtn.playing {
+    border-color: #f3e8ff;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.72);
+}
+
+@media (max-width: 820px) {
+    .desktop-nav { display: none; }
+}
+
+@media (max-width: 640px) {
+    .aura-orb, .grid-mesh { display: none; }
+    .bgvid { filter: brightness(0.6) contrast(1.05); }
+
+    .topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+    .hx-logo { width: 32px; height: 32px; border-radius: 10px; }
+    .brand .bt b { font-size: 13px; }
+    .brand .bt small { display: none; }
+    .cs-alert-chip { display: none !important; }
+
+    .view-page {
+        padding: calc(66px + env(safe-area-inset-top)) 13px calc(118px + env(safe-area-inset-bottom));
+    }
+    .view-page#view-home {
+        justify-content: flex-start;
+        padding-top: calc(78px + env(safe-area-inset-top));
+    }
+
+    .view-page#view-home .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .view-page#view-home .actions #copyBtn { grid-column: 1 / -1; }
+
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 16px; border-radius: 18px; }
+    .auth-panel { padding: 16px; border-radius: 18px; }
+
+    .tx-modal { padding: 16px; border-radius: 20px; }
+    .qris-actions { grid-template-columns: 1fr; }
+    .paid-meta-grid, .paid-actions-row { grid-template-columns: 1fr; }
+
+    .cs-messages { min-height: 175px; max-height: 245px; padding: 10px; }
+    .chat-msg { max-width: 92%; font-size: 13px; }
+    .cs-quick-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 0 11px 10px;
+    }
+    .cs-quick-chips::-webkit-scrollbar { display: none; }
+    .cs-chip-btn { flex: 0 0 auto; }
+
+    .footer { display: none; }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        left: 10px; right: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        z-index: 32;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        padding: 6px;
+        border-radius: 18px;
+        border: 1px solid var(--line-strong);
+        background: rgba(11, 5, 26, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+    }
+
+    .mobile-bottom-nav button {
+        border: 0;
+        background: transparent;
+        border-radius: 12px;
+        padding: 7px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s var(--ease-out);
+    }
+    .mobile-bottom-nav button span.ico { font-size: 14px; line-height: 1; }
+    .mobile-bottom-nav button.active {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(109, 40, 217, 0.45));
+        color: #ffffff;
+        box-shadow: inset 0 0 0 1px rgba(216, 180, 254, 0.45);
+    }
+
+    .musicbtn {
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+    }
+
+    .report-toast {
+        top: auto;
+        bottom: calc(78px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+</style>
+</head>
+<body>
+
+<video id="bgv" class="bgvid" src="https://pixabay.com/videos/download/video-393545_source.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+<div class="bgshade" aria-hidden="true"></div>
+<div class="aura-orb one" aria-hidden="true"></div>
+<div class="aura-orb two" aria-hidden="true"></div>
+<div class="grid-mesh" aria-hidden="true"></div>
+
+<div class="report-toast" id="reportToast" role="status" aria-live="polite">
+    <div class="report-toast-head">
+        <span id="reportToastTitle">📩 LAPORAN BARU MASUK</span>
+        <span id="reportToastTicket">-</span>
+    </div>
+    <div class="report-toast-body" id="reportToastBody">-</div>
+    <div class="report-toast-actions">
+        <button type="button" class="btn ghost" id="reportToastDismissBtn">Tutup</button>
+    </div>
+</div>
+
+<audio id="hanxAudio" loop autoplay preload="auto"></audio>
+
+<header class="topbar" id="topbar">
+    <a href="#home" data-view="home" class="brand">
+        <div class="hx-logo">
+            <span class="hx-fallback">HX</span>
+            <img
+                id="brandImg"
+                src="assets/logo.png"
+                alt="HANX HUB Logo"
+                data-alt="deploy/assets/logo.png"
+                onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
+            />
+        </div>
+        <div class="bt">
+            <b>HANX HUB</b>
+            <small id="brandSub">VIP SCRIPT &amp; KEY</small>
+        </div>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Main Navigation">
+        <button type="button" class="active" data-view="home" id="dNavHome">Home</button>
+        <button type="button" data-view="projects" id="dNavProjects">Projects</button>
+        <button type="button" data-view="buy" id="dNavBuy">Buy Key</button>
+        <button type="button" data-view="contact" id="dNavContact">CS</button>
+        <button type="button" data-view="redeem" id="dNavRedeem">Redeem</button>
+    </nav>
+
+    <div class="top-right">
+        <button type="button" class="cs-alert-chip" id="csTopAlertBtn" data-view="contact">📩 0 Laporan</button>
+        <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">ID / EN</button>
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">
+            <i></i><i></i><i></i>
+            <span class="menu-dot-badge" id="menuReportBadge">0</span>
+        </button>
+    </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="drawer" id="drawer">
+    <div class="d-top">
+        <span id="drawerTitle">MENU</span>
+        <span id="drawerCountLabel">01 / 06</span>
+    </div>
+    <nav>
+        <button type="button" class="menu-link active" data-view="home"><em>01</em><b id="navHome">Home</b><span class="arrow-right">→</span></button>
+        <button type="button" class="menu-link" data-view="projects"><em>02</em><b id="navProjects">Projects</b><span class="arrow-right">→</span></button>
+        <button type="button" class="menu-link" data-view="buy"><em>03</em><b id="navBuy">Buy Key</b><span class="arrow-right">→</span></button>
+        <button type="button" class="menu-link" data-view="about"><em>04</em><b id="navAbout">About</b><span class="arrow-right">→</span></button>
+        <button type="button" class="menu-link" data-view="contact"><em>05</em><b id="navContact">Customer Service</b><span class="arrow-right">→</span></button>
+        <button type="button" class="menu-link redeem-item" data-view="redeem"><em>06</em><b id="navRedeem">Redeem Key</b><span class="arrow-right">→</span></button>
+    </nav>
+    <div class="d-foot">HANX HUB © 2026</div>
+</aside>
+
+<section class="view-page active" id="view-home">
+    <div class="hero-content">
+        <div class="hero-badge"><span class="pulse-dot"></span><span>INSTANT SAWERIA • NO LOGIN • 1X KEY</span></div>
+        <h1 class="logo">HANX <span>HUB.</span></h1>
+        <p id="heroDesc">HANX HUB script loader, key VIP harian mulai Rp 3.000/hari dengan diskon mulai 3 hari, dan 1 key bisa akses semua script &amp; fitur VIP tanpa login.</p>
+        <div class="actions">
+            <button type="button" class="btn primary" id="heroScriptsBtn" data-view="projects">Daftar Script →</button>
+            <button type="button" class="btn ghost" id="heroBuyBtn" data-view="buy">🔑 Beli Key</button>
+            <button type="button" class="btn ghost" id="copyBtn">📋 Salin Loadstring</button>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-chip">Mulai <b>Rp 3.000</b> / hari</div>
+            <div class="stat-chip">Diskon hingga <b>30%</b></div>
+            <div class="stat-chip">Sync <b>Username Roblox</b></div>
+        </div>
+    </div>
+</section>
+
+<section class="view-page" id="view-projects">
+    <div class="page-head">
+        <span class="kicker" id="projKicker">Projects</span>
+        <h2 id="projHeading">HANX HUB Scripts</h2>
+        <p id="projSub">Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script &amp; fitur VIP.</p>
+    </div>
+    <div class="grid">
+        <div class="card featured">
+            <span class="status">ACTIVE • ALL VIP</span>
+            <h3>HANX Hub V5</h3>
+            <p id="p1Desc">Loader utama HANX HUB dengan antarmuka dark purple untuk mobile &amp; PC.</p>
+            <div class="row">
+                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            </div>
+        </div>
+        <div class="card">
+            <span class="status">ACTIVE • ALL VIP</span>
+            <h3>Auto Parry Pro</h3>
+            <p id="p2Desc">Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.</p>
+            <div class="row">
+                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            </div>
+        </div>
+        <div class="card">
+            <span class="status">ACTIVE • ALL VIP</span>
+            <h3>Auto Skillcheck</h3>
+            <p id="p3Desc">Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.</p>
+            <div class="row">
+                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="view-page" id="view-buy">
+    <div class="page-head">
+        <span class="kicker" id="buyKicker">Buy Key</span>
+        <h2 id="buyHeading">Beli Key HANX HUB</h2>
+        <p id="buySub">Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.</p>
+    </div>
+
+    <div class="discount-strip">
+        <span class="disc-pill">3–6 Hari: DISKON 10%</span>
+        <span class="disc-pill">7–13 Hari: DISKON 20%</span>
+        <span class="disc-pill">14+ Hari: DISKON 30%</span>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-top-badges">
+                <span class="status">1 HARI</span>
+                <span class="status">NORMAL</span>
+            </div>
+            <h3>Key 1 Hari</h3>
+            <div class="price-block"><div class="price-tag">Rp 3.000</div></div>
+            <p id="d1Desc">VIP aktif 1 hari (24 jam) &amp; otomatis tersinkron ke Username Roblox setelah PAID.</p>
+            <div class="row">
+                <button type="button" class="btn primary open-tx-btn" data-days="1">Beli Rp 3.000</button>
+                <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
+            </div>
+        </div>
+
+        <div class="card featured">
+            <div class="card-top-badges">
+                <span class="status">3 HARI • POPULER</span>
+                <span class="disc-badge">DISKON 10%</span>
+            </div>
+            <h3>Key 3 Hari</h3>
+            <div class="price-block">
+                <span class="price-old">Rp 9.000</span>
+                <div class="price-tag">Rp 8.100</div>
+            </div>
+            <p id="d3Desc">Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.</p>
+            <div class="row">
+                <button type="button" class="btn primary open-tx-btn" data-days="3">Beli Rp 8.100</button>
+                <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-top-badges">
+                <span class="status">7 HARI</span>
+                <span class="disc-badge">DISKON 20%</span>
+            </div>
+            <h3>Key 7 Hari</h3>
+            <div class="price-block">
+                <span class="price-old">Rp 21.000</span>
+                <div class="price-tag">Rp 16.800</div>
+            </div>
+            <p id="d7Desc">Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.</p>
+            <div class="row">
+                <button type="button" class="btn primary open-tx-btn" data-days="7">Beli Rp 16.800</button>
+                <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-top-badges">
+                <span class="status">CUSTOM</span>
+                <span class="disc-badge" id="customDiscBadge">DISKON 10%</span>
+            </div>
+            <h3>Custom Hari</h3>
+            <div class="price-block">
+                <span class="price-old" id="customOldPrice">Rp 15.000</span>
+                <div class="price-tag" id="customPreviewPrice">Rp 13.500 (5 Hari)</div>
+            </div>
+            <div class="field">
+                <label for="customDaysInput">JUMLAH HARI (MIN 3 HARI DISKON)</label>
+                <input type="number" id="customDaysInput" min="1" max="365" value="5" />
+            </div>
+            <div class="row">
+                <button type="button" class="btn primary" id="buyCustomBtn">Bayar Saweria</button>
+                <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="delivered-box" id="webDeliveredBox">
+        <div class="delivered-header">
+            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — Key Tercatat</h4>
+            <span class="delivered-pill">1X REDEEM • GABISA REDEEM LAGI</span>
+        </div>
+        <div class="delivered-key-line" id="deliveredKeyCode">-</div>
+        <div class="delivered-meta-text" id="deliveredMeta"></div>
+        <div class="actions">
+            <button type="button" class="btn primary" id="copyDeliveredKeyBtn">Salin Key</button>
+            <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Sudah Di-Redeem (Terkunci)</button>
+        </div>
+    </div>
+</section>
+
+<section class="view-page" id="view-about">
+    <div class="page-head">
+        <span class="kicker" id="aboutKicker">About</span>
+        <h2 id="aboutHeading">Tentang HANX HUB</h2>
+        <p id="aboutSub">Hub script dan manajemen key harian HANX HUB tanpa login.</p>
+    </div>
+    <div class="about-card">
+        <p id="aboutBody">Setelah beli key VIP lewat Saweria dengan Username Roblox, key langsung tersambung ke username tersebut dan aktif di script HANX HUB &amp; Roblox tanpa login.</p>
+    </div>
+</section>
+
+<section class="view-page" id="view-contact">
+    <div class="page-head">
+        <span class="kicker" id="contactKicker">Customer Service</span>
+        <h2 id="contactHeading">Customer Service &amp; Bantuan HANX HUB</h2>
+        <p id="contactSub">Tanya apa saja secara bebas seperti AI chat atau tulis alasan kendala lalu kirim laporan pembayaran dan key VIP ke Owner.</p>
+    </div>
+    <div class="contact-box">
+        <div>
+            <span class="kicker">HANX HUB Support</span>
+            <h2 id="contactBoxTitle">Pusat Bantuan Customer Service</h2>
+            <p id="contactBoxDesc">Asisten AI siap menjawab pertanyaan apa pun, dan laporan kamu akan diteruskan ke Owner serta balasannya tampil di pesan kamu.</p>
+        </div>
+
+        <div class="cs-grid">
+            <div class="cs-item">
+                <span>PEMBAYARAN &amp; ORDER</span>
+                <b id="csBillingTitle">Status PENDING / Saweria</b>
+                <small id="csBillingDesc">Sudah bayar sesuai nominal tapi status belum PAID? Tulis alasan &amp; Order ID lalu klik Kirim Laporan.</small>
+            </div>
+            <div class="cs-item">
+                <span>KEY VIP &amp; SCRIPT</span>
+                <b id="csKeyTitle">VIP Otomatis &amp; Loader</b>
+                <small id="csKeyDesc">Bantuan aktivasi key VIP harian dan penggunaan script di mobile maupun PC.</small>
+            </div>
+        </div>
+
+        <div class="cs-notif-banner" id="csBotNotifBanner">
+            <span id="csBotNotifText">🔔 Notifikasi AI CS: Tanya apa saja secara bebas di kolom chat.</span>
+            <button type="button" class="btn ghost" id="csFocusInputBtn" style="min-height:36px;padding:6px 11px;font-size:11px;">Tanya AI CS</button>
+        </div>
+
+        <div class="cs-chat-panel" id="csChatPanel">
+            <div class="cs-chat-head">
+                <div class="cs-bot-status">
+                    <span class="cs-dot" id="csStatusDot"></span>
+                    <span id="csChatTitle">Chat AI Pintar &amp; Pesan Customer Service</span>
+                </div>
+                <div class="cs-head-right">
+                    <span class="cs-unread-pill" id="csNotifBadge">1 NOTIFIKASI BOT</span>
+                </div>
+            </div>
+
+            <div class="cs-messages" id="csMessagesList"></div>
+
+            <div class="cs-quick-chips" id="csQuickChips">
+                <button type="button" class="cs-chip-btn" data-quick="Kenapa order masih PENDING?">Cek Order PENDING</button>
+                <button type="button" class="cs-chip-btn" data-quick="Gimana cara VIP aktif otomatis ke Roblox setelah beli key?">VIP &amp; Roblox Sync</button>
+                <button type="button" class="cs-chip-btn" data-quick="Berapa harga dan diskon key VIP?">Harga &amp; Diskon</button>
+                <button type="button" class="cs-chip-btn accent-ok" id="csSubmitReportBtn">Kirim Laporan</button>
+                <button type="button" class="cs-chip-btn" id="csCloseChatBtn">Tutup Obrolan</button>
+                <button type="button" class="cs-chip-btn" id="csResetChatBtn">Obrolan Baru</button>
+            </div>
+
+            <form class="cs-input-bar" id="csChatForm">
+                <input type="text" id="csChatInput" placeholder="Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan..." autocomplete="off" required />
+                <button type="submit" class="btn primary" id="csSendSubmitBtn">Kirim</button>
+            </form>
+        </div>
+
+        <div class="auth-msg" id="csCopyStatus" style="margin-top:10px;"></div>
+
+        <div class="actions" style="margin-top:10px;">
+            <button type="button" class="btn primary" id="copyOrderInfoBtn">📋 Salin Detail Order</button>
+            <button type="button" class="btn ghost" data-view="buy">Beli Key</button>
+            <button type="button" class="btn ghost" data-view="redeem">Redeem Key</button>
+        </div>
+    </div>
+</section>
+
+<section class="view-page" id="view-redeem">
+    <div class="page-head">
+        <span class="kicker" id="redeemKicker">HANX HUB KEY</span>
+        <h2 id="redeemHeading">Redeem Kode VIP</h2>
+        <p id="redeemSub">Masukkan kode key sekali pakai untuk mengaktifkan akses VIP ke HANX HUB (key yang sudah di-redeem tidak bisa dipakai ulang).</p>
+    </div>
+
+    <div class="auth-panel">
+        <form class="auth-form" id="redeemForm">
+            <h3 id="redeemTitle">Redeem Kode Key HANX HUB</h3>
+            <div class="vip-perk-note" id="redeemPerkNote">
+                <span>✦</span>
+                <span>1 Key VIP hanya bisa di-redeem 1 kali — setelah di-redeem tidak bisa di-redeem lagi.</span>
+            </div>
+            <div class="field">
+                <label for="redeemCodeInput" id="lblRedeemCode">KODE KEY</label>
+                <input type="text" id="redeemCodeInput" placeholder="HANX-3D-XXXXXXXX" autocomplete="off" spellcheck="false" required />
+            </div>
+            <div class="robot-captcha-box" id="captchaBoxRedeem">
+                <label class="robot-check-label">
+                    <input type="checkbox" class="robot-checkbox" id="captchaCheckRedeem" />
+                    <span class="robot-check-text">Saya bukan robot</span>
+                </label>
+                <span class="robot-tag">HANX VERIFY<br/>CENTANG</span>
+            </div>
+            <button type="submit" class="btn primary" id="redeemSubmitBtn">Aktifkan Key VIP</button>
+            <div class="auth-msg" id="redeemMsg"></div>
+        </form>
+    </div>
+</section>
+
+<div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="tx-modal">
+        <div class="tx-head">
+            <h3 id="txModalTitle">Pembayaran Saweria — HANX HUB</h3>
+            <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="tx-summary" id="txSummaryBox">
+            Order ID: <b id="txOrderIdLabel">-</b><br />
+            Paket: <span class="hi" id="txPlanLabel">3 Hari</span> • <span class="disc">Semua Fitur VIP</span><br />
+            Harga Normal: <b id="txNormalLabel">Rp 9.000</b> • Diskon: <span class="disc" id="txDiscountLabel">10% (-Rp 900)</span><br />
+            Total Tagihan: <span class="hi" id="txTotalLabel">Rp 8.100</span>
+        </div>
+
+        <div class="step-card" id="step1Box">
+            <span class="step-pill">LANGKAH 1 • ISI USERNAME ROBLOX</span>
+            <div class="field">
+                <label for="txBuyerRobloxUsername" id="lblTxRobloxUsername">USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)</label>
+                <input type="text" id="txBuyerRobloxUsername" placeholder="Contoh: HanxPlayer123" autocomplete="off" spellcheck="false" required />
+            </div>
+
+            <div class="field">
+                <label for="txBuyerEmail">EMAIL PENERIMA KEY (OPSIONAL)</label>
+                <input type="email" id="txBuyerEmail" placeholder="email@kamu.com" />
+            </div>
+
+            <button type="button" class="btn primary" id="txCreateOrderBtn">1. Buat Tagihan Sekarang</button>
+        </div>
+
+        <div class="qris-box" id="qrisDanaBox">
+            <span class="step-pill">LANGKAH 2 • SALIN ORDER ID &amp; BAYAR DI SAWERIA</span>
+            <div>Wajib tempel <b>Order ID</b> ini di kolom <b>Pesan/Catatan Saweria</b> saat membayar pas <b id="qrisPayAmount">-</b>:</div>
+
+            <div class="order-code-copy-box">
+                <span id="saweriaOrderCodeBox">-</span>
+                <button type="button" class="btn ghost" id="saweriaCopyOrderIdBtn" style="min-height:36px;padding:6px 12px;font-size:11px;">📋 Salin</button>
+            </div>
+
+            <div>Akun Roblox Terkunci: <b id="qrisRobloxUsernameLabel">-</b></div>
+
+            <div class="qris-actions">
+                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary full-btn">2. Buka Saweria &amp; Bayar Sekarang ↗</a>
+                <button type="button" class="btn ghost full-btn" id="txManualCheckBtn">3. Sudah Bayar? Cek Status PAID 🔄</button>
+            </div>
+
+            <div id="qrisPollStatus" style="color:var(--purple-bright);">Status: PENDING — Menunggu konfirmasi PAID dari Saweria...</div>
+        </div>
+
+        <div class="modal-cs-note" id="modalCsBox">
+            <div><b id="modalCsTitle">Butuh Bantuan Customer Service?</b></div>
+            <div id="modalCsDesc">Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service.</div>
+            <div class="modal-cs-actions">
+                <button type="button" class="btn ghost" id="modalCopyOrderBtn">Salin Order</button>
+                <button type="button" class="btn ghost" id="modalOpenCsBtn">Customer Service</button>
+            </div>
+        </div>
+
+        <div class="tx-result" id="txResultBox"></div>
+    </div>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="active" data-view="home"><span class="ico">🏠</span><span>Home</span></button>
+    <button type="button" data-view="projects"><span class="ico">⚡</span><span>Scripts</span></button>
+    <button type="button" data-view="buy"><span class="ico">🔑</span><span>Buy Key</span></button>
+    <button type="button" data-view="contact"><span class="ico">💬</span><span>CS</span></button>
+    <button type="button" data-view="redeem"><span class="ico">✨</span><span>Redeem</span></button>
+</nav>
+
+<footer class="footer">
+    <div><b>HANX HUB</b> © 2026</div>
+    <div>
+        <span id="creditPrefix">Background video by</span> <a href="https://pixabay.com/users/u_o9w5mh9pae-59012354/?utm_source=link-attribution&utm_medium=referral&utm_campaign=video&utm_content=393545" target="_blank" rel="noopener">u_o9w5mh9pae</a> <span id="creditMid">from</span> <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=video&utm_content=393545" target="_blank" rel="noopener">Pixabay</a>
+    </div>
+</footer>
+
+<button type="button" class="musicbtn" id="musicBtn" aria-label="Toggle Audio" title="Audio">♪</button>
+
+<script>
+const GEMINI_CHAT_ENDPOINT = '/api/chat';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+const SUPABASE_URL = 'https://hmfmhraaoowaclkjgoyo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_JstVnmlpY24rkjrIjhnVNA_3Fix32uO';
+const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
+
+const LEGACY_SESSION_KEYS = [
+    'hanx_purchased_keys',
+    'hanx_last_delivered_key',
+    'hanx_active_order',
+    'hanx_redeemed_keys_registry',
+    'HANX_HUB_KEY',
+    'hanx_gui_active_key',
+    'hanx_roblox_vip_state'
+];
+
+const CS_CHAT_STORAGE = 'hanx_cs_chat_history';
+const CS_CHAT_CLOSED_STORAGE = 'hanx_cs_chat_closed';
+const CS_REPORTS_STORAGE = 'hanx_cs_reports';
+const LANG_KEY = 'hanx_lang';
+const DAILY_RATE = 3000;
+
+let sessionPurchasedRecord = null;
+let sessionActiveOrder = null;
+const sessionUsedKeys = new Set();
+
+function purgeSessionTraces() {
+    LEGACY_SESSION_KEYS.forEach((k) => {
+        try { localStorage.removeItem(k); } catch (_) {}
+        try { sessionStorage.removeItem(k); } catch (_) {}
+    });
+    try {
+        delete window.HANX_HUB_KEY;
+        delete window.HANX_GUI_KEY_SYNC;
+        delete window.HANX_ROBLOX_VIP;
+    } catch (_) {}
+}
+
+function markKeyUsedInSession(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (clean) sessionUsedKeys.add(clean);
+}
+
+function isKeyAlreadyUsedInSession(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean) return false;
+    if (sessionUsedKeys.has(clean)) return true;
+    if (sessionPurchasedRecord && String(sessionPurchasedRecord.key_code || '').toUpperCase() === clean) {
+        return true;
+    }
+    return false;
+}
+
+const SCRIPT_LOADERS = {
+    'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()',
+    'Auto Parry Pro': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()',
+    'Auto Skillcheck': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'
+};
+
+function calculatePricing(days) {
+    const safeDays = Math.max(1, Math.min(365, parseInt(days, 10) || 1));
+    const normalTotal = safeDays * DAILY_RATE;
+    let discountPercent = 0;
+    if (safeDays >= 14) discountPercent = 30;
+    else if (safeDays >= 7) discountPercent = 20;
+    else if (safeDays >= 3) discountPercent = 10;
+
+    const discountAmount = Math.round((normalTotal * discountPercent) / 100);
+    const finalTotal = normalTotal - discountAmount;
+    return { days: safeDays, normalTotal, discountPercent, discountAmount, finalTotal };
+}
+
+function isValidRobloxUsername(name) {
+    return /^[A-Za-z0-9_]{3,20}$/.test(String(name || '').trim());
+}
+
+const I18N = {
+    id: {
+        langLabel: 'ID / EN',
+        drawerTitle: 'MENU',
+        drawerCountLabel: '01 / 06',
+        navHome: 'Home',
+        navProjects: 'Projects',
+        navBuy: 'Buy Key',
+        navAbout: 'About',
+        navContact: 'Customer Service',
+        navRedeem: 'Redeem Key',
+        heroDesc: 'HANX HUB script loader, key VIP harian mulai Rp 3.000/hari dengan diskon mulai 3 hari, dan 1 key bisa akses semua script & fitur VIP tanpa login.',
+        heroScriptsBtn: 'Daftar Script →',
+        heroBuyBtn: '🔑 Beli Key',
+        copyBtn: '📋 Salin Loadstring',
+        copied: '✓ Tersalin',
+        projKicker: 'Projects',
+        projHeading: 'HANX HUB Scripts',
+        projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script & fitur VIP.',
+        p1Desc: 'Loader utama HANX HUB dengan antarmuka dark purple untuk mobile & PC.',
+        p2Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.',
+        p3Desc: 'Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.',
+        buyKicker: 'Buy Key',
+        buyHeading: 'Beli Key HANX HUB',
+        buySub: 'Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.',
+        d1Desc: 'VIP aktif 1 hari (24 jam) & otomatis tersinkron ke Username Roblox setelah PAID.',
+        d3Desc: 'Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.',
+        d7Desc: 'Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.',
+        aboutKicker: 'About',
+        aboutHeading: 'Tentang HANX HUB',
+        aboutSub: 'Hub script dan manajemen key harian HANX HUB tanpa login.',
+        aboutBody: 'Setelah beli key VIP lewat Saweria dengan Username Roblox, key langsung tersambung ke username tersebut dan aktif di script HANX HUB & Roblox tanpa login.',
+        contactKicker: 'Customer Service',
+        contactHeading: 'Customer Service & Bantuan HANX HUB',
+        contactSub: 'Tanya apa saja secara bebas seperti AI chat atau tulis alasan kendala lalu kirim laporan pembayaran dan key VIP ke Owner.',
+        contactBoxTitle: 'Pusat Bantuan Customer Service',
+        contactBoxDesc: 'Asisten AI siap menjawab pertanyaan apa pun, dan laporan kamu akan diteruskan ke Owner serta balasannya tampil di pesan kamu.',
+        csBillingTitle: 'Status PENDING / Saweria',
+        csBillingDesc: 'Sudah bayar sesuai nominal tapi status belum PAID? Tulis alasan & Order ID lalu klik Kirim Laporan.',
+        csKeyTitle: 'VIP Otomatis & Loader',
+        csKeyDesc: 'Bantuan aktivasi key VIP harian dan penggunaan script di mobile maupun PC.',
+        csBotNotifText: '🔔 Notifikasi AI CS: Tanya apa saja secara bebas di kolom chat.',
+        csFocusInputBtn: 'Tanya AI CS',
+        csChatTitle: 'Chat AI Pintar & Pesan Customer Service',
+        csNotifBadge: '1 NOTIFIKASI BOT',
+        csSubmitReportBtn: 'Kirim Laporan',
+        csCloseChatBtn: 'Tutup Obrolan',
+        csResetChatBtn: 'Obrolan Baru',
+        csSendSubmitBtn: 'Kirim',
+        copyOrderInfoBtn: '📋 Salin Detail Order',
+        modalCsTitle: 'Butuh Bantuan Customer Service?',
+        modalCsDesc: 'Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service.',
+        modalCopyOrderBtn: 'Salin Order',
+        modalOpenCsBtn: 'Customer Service',
+        redeemKicker: 'HANX HUB KEY',
+        redeemHeading: 'Redeem Kode VIP',
+        redeemSub: 'Masukkan kode key sekali pakai untuk mengaktifkan akses VIP ke HANX HUB (key yang sudah di-redeem tidak bisa dipakai ulang).',
+        redeemTitle: 'Redeem Kode Key HANX HUB',
+        lblRedeemCode: 'KODE KEY',
+        lblTxRobloxUsername: 'USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)',
+        redeemSubmitBtn: 'Aktifkan Key VIP',
+        creditPrefix: 'Background video by',
+        creditMid: 'from',
+        phRedeem: 'HANX-3D-XXXXXXXX',
+        phRobloxUsername: 'Contoh: HanxPlayer123',
+        phCsChat: 'Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan...',
+        robotText: 'Saya bukan robot'
+    },
+    en: {
+        langLabel: 'EN / ID',
+        drawerTitle: 'MENU',
+        drawerCountLabel: '01 / 06',
+        navHome: 'Home',
+        navProjects: 'Projects',
+        navBuy: 'Buy Key',
+        navAbout: 'About',
+        navContact: 'Customer Service',
+        navRedeem: 'Redeem Key',
+        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 3.000/day with discounts from 3 days, and 1 key unlocks all VIP scripts & features with no login.',
+        heroScriptsBtn: 'Script List →',
+        heroBuyBtn: '🔑 Buy Key',
+        copyBtn: '📋 Copy Loadstring',
+        copied: '✓ Copied',
+        projKicker: 'Projects',
+        projHeading: 'HANX HUB Scripts',
+        projSub: 'HANX HUB script list for mobile and PC — 1 active VIP key unlocks all VIP scripts & features.',
+        p1Desc: 'Main HANX HUB loader with dark purple UI for mobile & PC.',
+        p2Desc: 'HANX HUB auto parry module with fast and steady attack detection.',
+        p3Desc: 'HANX HUB auto skillcheck module with normal, perfect, and instant modes.',
+        buyKicker: 'Buy Key',
+        buyHeading: 'Buy HANX HUB Key',
+        buySub: 'Enter your Roblox Username when buying — only that username can use the key with no login hassle.',
+        d1Desc: 'VIP active for 1 day (24h) & auto-synced to Roblox Username after PAID.',
+        d3Desc: 'Save 10% for 3 days of VIP. Locked to the Roblox Username entered on purchase.',
+        d7Desc: 'Save 20% for 7 days of VIP. Key appears on web after PAID.',
+        aboutKicker: 'About',
+        aboutHeading: 'About HANX HUB',
+        aboutSub: 'Daily key & script management hub for HANX HUB with no login.',
+        aboutBody: 'After buying a VIP key via Saweria with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login.',
+        contactKicker: 'Customer Service',
+        contactHeading: 'Customer Service & HANX HUB Support',
+        contactSub: 'Ask anything freely like an AI chat or write your reason before sending a report about payments and VIP keys to the Owner.',
+        contactBoxTitle: 'Customer Service Help Desk',
+        contactBoxDesc: 'The AI assistant answers any question naturally, and your report is sent to the Owner with replies shown in your messages.',
+        csBillingTitle: 'PENDING Status / Saweria',
+        csBillingDesc: 'Paid the exact amount but still PENDING? Write your reason & Order ID then tap Send Report.',
+        csKeyTitle: 'Auto VIP & Loader',
+        csKeyDesc: 'Help with daily VIP key activation and running scripts on mobile or PC.',
+        csBotNotifText: '🔔 AI CS Notification: Ask anything freely in the chat box.',
+        csFocusInputBtn: 'Ask AI CS',
+        csChatTitle: 'Smart AI & Customer Service Messages',
+        csNotifBadge: '1 BOT NOTIFICATION',
+        csSubmitReportBtn: 'Send Report',
+        csCloseChatBtn: 'Close Chat',
+        csResetChatBtn: 'New Chat',
+        csSendSubmitBtn: 'Send',
+        copyOrderInfoBtn: '📋 Copy Order Info',
+        modalCsTitle: 'Need Customer Service Help?',
+        modalCsDesc: 'If payment detection takes a while or you encounter an issue, copy your order info and open Customer Service.',
+        modalCopyOrderBtn: 'Copy Order',
+        modalOpenCsBtn: 'Customer Service',
+        redeemKicker: 'HANX HUB KEY',
+        redeemHeading: 'Redeem VIP Code',
+        redeemSub: 'Enter a single-use key code to activate VIP access on HANX HUB (already-redeemed keys cannot be redeemed again).',
+        redeemTitle: 'Redeem HANX HUB Key',
+        lblRedeemCode: 'KEY CODE',
+        lblTxRobloxUsername: 'ROBLOX USERNAME (REQUIRED)',
+        redeemSubmitBtn: 'Activate VIP Key',
+        creditPrefix: 'Background video by',
+        creditMid: 'from',
+        phRedeem: 'HANX-3D-XXXXXXXX',
+        phRobloxUsername: 'Example: HanxPlayer123',
+        phCsChat: 'Ask anything or write your report reason first before clicking Send Report...',
+        robotText: "I'm not a robot"
+    }
+};
+
+let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
+let currentDraftOrder = null;
+let pollTimerId = null;
+let realtimeSocket = null;
+let csNotifCount = 1;
+let csChatClosed = localStorage.getItem(CS_CHAT_CLOSED_STORAGE) === '1';
+let isSubmittingReport = false;
+let lastReportFingerprint = '';
+let lastReportSentAt = 0;
+let lastConfirmedDeliveredOrderId = '';
+let renderedAdminReplyTickets = new Set();
+
+function smoothScrollToBottom(el) {
+    if (!el) return;
+    requestAnimationFrame(() => {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    });
+}
+
+function stopPolling() {
+    if (pollTimerId) {
+        clearInterval(pollTimerId);
+        pollTimerId = null;
+    }
+    if (realtimeSocket) {
+        try { realtimeSocket.close(); } catch (_) {}
+        realtimeSocket = null;
+    }
+}
+
+function formatRp(amount) {
+    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+}
+
+function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+}
+
+function isValidEmail(val) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((val || '').trim());
+}
+
+function formatDateTimeIndo(isoStr) {
+    if (!isoStr) return '-';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    }) + ' WIB';
+}
+
+function formatClockNow() {
+    const now = new Date();
+    return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function isExpiredIso(expiresAtIso) {
+    if (!expiresAtIso) return true;
+    const ms = new Date(expiresAtIso).getTime();
+    if (isNaN(ms)) return true;
+    return ms <= Date.now();
+}
+
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function bindRobotCaptcha(checkboxId, boxId) {
+    const cb = document.getElementById(checkboxId);
+    const box = document.getElementById(boxId);
+    if (!cb || !box) return;
+    cb.addEventListener('change', () => {
+        box.classList.toggle('verified', cb.checked);
+        if (cb.checked) box.classList.remove('error');
+    });
+}
+
+function validateRobotCaptcha(checkboxId, boxId, msgEl) {
+    const cb = document.getElementById(checkboxId);
+    const box = document.getElementById(boxId);
+    if (cb && cb.checked) {
+        if (box) {
+            box.classList.remove('error');
+            box.classList.add('verified');
+        }
+        return true;
+    }
+    if (box) {
+        box.classList.remove('verified');
+        box.classList.add('error');
+    }
+    if (msgEl) {
+        msgEl.textContent = currentLang === 'en'
+            ? '⚠ Please check "I\'m not a robot" first.'
+            : '⚠ Silakan centang "Saya bukan robot" terlebih dahulu.';
+    }
+    return false;
+}
+
+function resetRobotCaptcha(checkboxId, boxId) {
+    const cb = document.getElementById(checkboxId);
+    const box = document.getElementById(boxId);
+    if (cb) cb.checked = false;
+    if (box) box.classList.remove('verified', 'error');
+}
+
+function updateCustomPreview() {
+    const inp = document.getElementById('customDaysInput');
+    const preview = document.getElementById('customPreviewPrice');
+    const oldEl = document.getElementById('customOldPrice');
+    const badgeEl = document.getElementById('customDiscBadge');
+
+    const rawVal = parseInt(inp?.value || '5', 10);
+    const calc = calculatePricing(isNaN(rawVal) ? 5 : rawVal);
+    if (inp && inp.value !== '' && String(calc.days) !== inp.value) {
+        inp.value = String(calc.days);
+    }
+
+    if (badgeEl) {
+        badgeEl.textContent = calc.discountPercent > 0
+            ? `${currentLang === 'en' ? 'DISCOUNT' : 'DISKON'} ${calc.discountPercent}%`
+            : 'NORMAL';
+    }
+    if (oldEl) {
+        oldEl.style.display = calc.discountPercent > 0 ? 'block' : 'none';
+        oldEl.textContent = formatRp(calc.normalTotal);
+    }
+    if (preview) {
+        preview.textContent = `${formatRp(calc.finalTotal)} (${calc.days} ${currentLang === 'en' ? (calc.days > 1 ? 'Days' : 'Day') : 'Hari'})`;
+    }
+}
+
+document.getElementById('customDaysInput')?.addEventListener('input', updateCustomPreview);
+
+function applyLanguage(lang) {
+    currentLang = lang === 'en' ? 'en' : 'id';
+    localStorage.setItem(LANG_KEY, currentLang);
+    document.documentElement.lang = currentLang;
+    const t = I18N[currentLang];
+
+    Object.entries(t).forEach(([key, val]) => {
+        if (key.startsWith('ph')) return;
+        setText(key, val);
+    });
+
+    document.querySelectorAll('.robot-check-text').forEach(el => {
+        el.textContent = t.robotText;
+    });
+
+    setText('redeemPerkNote', currentLang === 'en'
+        ? '✦ 1 VIP key can only be redeemed once — once redeemed it cannot be redeemed again.'
+        : '✦ 1 Key VIP hanya bisa di-redeem 1 kali — setelah di-redeem tidak bisa di-redeem lagi.');
+
+    document.getElementById('redeemCodeInput').placeholder = t.phRedeem;
+    const robInp = document.getElementById('txBuyerRobloxUsername');
+    if (robInp) robInp.placeholder = t.phRobloxUsername;
+
+    if (!csChatClosed) {
+        document.getElementById('csChatInput').placeholder = t.phCsChat;
+    }
+
+    document.querySelectorAll('.copy-script').forEach(btn => {
+        if (btn.textContent.startsWith('✓')) return;
+        btn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
+    });
+
+    updateCsNotifUi();
+    renderBuyerConfirmationBanner();
+    updateCustomPreview();
+    renderLastDeliveredBox();
+}
+
+const langBtn = document.getElementById('langBtn');
+langBtn?.addEventListener('click', () => applyLanguage(currentLang === 'id' ? 'en' : 'id'));
+
+const menuBtn = document.getElementById('menuBtn');
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+const copyBtn = document.getElementById('copyBtn');
+const bgv = document.getElementById('bgv');
+const audio = document.getElementById('hanxAudio');
+const musicBtn = document.getElementById('musicBtn');
+const views = Array.from(document.querySelectorAll('.view-page'));
+const navButtons = Array.from(document.querySelectorAll('.drawer nav .menu-link, .desktop-nav button, .mobile-bottom-nav button'));
+
+function toggleMenu(force) {
+    const open = typeof force === 'boolean' ? force : !drawer.classList.contains('show');
+    drawer.classList.toggle('show', open);
+    overlay.classList.toggle('show', open);
+    menuBtn.classList.toggle('open', open);
+    if (open) {
+        drawer.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function setActiveView(viewName) {
+    const targetName = viewName || 'home';
+    const targetId = 'view-' + targetName;
+    toggleMenu(false);
+
+    requestAnimationFrame(() => {
+        views.forEach(v => {
+            const isTarget = v.id === targetId;
+            v.classList.remove('active');
+            if (isTarget) {
+                void v.offsetWidth;
+                v.classList.add('active');
+                v.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+        navButtons.forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-view') === targetName);
+        });
+        if (targetName === 'contact') {
+            ensureInitialBotGreeting(true);
+            renderBuyerConfirmationBanner();
+            syncAdminRepliesIntoMemberChat();
+        }
+    });
+}
+
+menuBtn?.addEventListener('click', () => { forcePlayAudio(); toggleMenu(); });
+overlay?.addEventListener('click', () => toggleMenu(false));
+
+document.querySelectorAll('[data-view]').forEach(el => {
+    el.addEventListener('click', (e) => {
+        e.preventDefault();
+        forcePlayAudio();
+        setActiveView(el.getAttribute('data-view'));
+    });
+});
+
+async function copyText(text, btnEl, defaultLabel) {
+    try {
+        await navigator.clipboard.writeText(text);
+        if (btnEl) {
+            btnEl.textContent = I18N[currentLang].copied;
+            setTimeout(() => { btnEl.textContent = defaultLabel; }, 1500);
+        }
+    } catch (_) {}
+}
+
+copyBtn?.addEventListener('click', () => {
+    forcePlayAudio();
+    copyText(SCRIPT_LOADERS['HANX Hub V5'], copyBtn, I18N[currentLang].copyBtn);
+});
+
+document.querySelectorAll('.copy-script').forEach(btn => {
+    btn.addEventListener('click', () => {
+        forcePlayAudio();
+        copyText(btn.getAttribute('data-script') || '', btn, currentLang === 'en' ? 'Copy' : 'Salin');
+    });
+});
+
+const AUDIO_CANDIDATES = ['assets/music.mp3', 'deploy/assets/music.mp3', './music.mp3'];
+let audioCandidateIdx = 0;
+let userMutedMusic = false;
+
+function initAudioSource() {
+    if (!audio) return;
+    if (!audio.src) audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
+    audio.volume = 0.85;
+}
+
+audio?.addEventListener('error', () => {
+    audioCandidateIdx += 1;
+    if (audioCandidateIdx < AUDIO_CANDIDATES.length) {
+        audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
+        if (!userMutedMusic) audio.play().then(syncMusicUi).catch(() => {});
+    }
+});
+
+function syncMusicUi() {
+    if (!musicBtn || !audio) return;
+    const playing = !audio.paused;
+    musicBtn.classList.toggle('playing', playing);
+    musicBtn.textContent = playing ? '♪' : '🔇';
+}
+
+function forcePlayAudio() {
+    initAudioSource();
+    if (bgv && bgv.paused) bgv.play().catch(() => {});
+    if (!audio || userMutedMusic) return;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') p.then(syncMusicUi).catch(syncMusicUi);
+    else syncMusicUi();
+}
+
+const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
+function tryPlayMedia() {
+    forcePlayAudio();
+    if (audio && !audio.paused) unlockEvents.forEach(evt => window.removeEventListener(evt, tryPlayMedia));
+}
+
+musicBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    initAudioSource();
+    if (!audio) return;
+    if (audio.paused) {
+        userMutedMusic = false;
+        audio.play().then(syncMusicUi).catch(syncMusicUi);
+    } else {
+        userMutedMusic = true;
+        audio.pause();
+        syncMusicUi();
+    }
+});
+
+audio?.addEventListener('play', syncMusicUi);
+audio?.addEventListener('pause', syncMusicUi);
+audio?.addEventListener('canplay', () => {
+    if (!userMutedMusic && audio.paused) audio.play().then(syncMusicUi).catch(syncMusicUi);
+});
+
+unlockEvents.forEach(evt => window.addEventListener(evt, tryPlayMedia, { passive: true }));
+
+const reportToast = document.getElementById('reportToast');
+const reportToastDismissBtn = document.getElementById('reportToastDismissBtn');
+const csTopAlertBtn = document.getElementById('csTopAlertBtn');
+const menuReportBadge = document.getElementById('menuReportBadge');
+
+function getStoredReports() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(CS_REPORTS_STORAGE) || '[]');
+        return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function saveStoredReports(list) {
+    localStorage.setItem(CS_REPORTS_STORAGE, JSON.stringify(list));
+}
+
+function syncReportBadges() {
+    const total = getStoredReports().length;
+    if (csTopAlertBtn) {
+        csTopAlertBtn.classList.toggle('has-reports', total > 0);
+        csTopAlertBtn.textContent = currentLang === 'en' ? `📩 ${total} Reports` : `📩 ${total} Laporan`;
+    }
+    if (menuReportBadge) {
+        menuReportBadge.classList.toggle('show', total > 0);
+        menuReportBadge.textContent = String(total);
+    }
+}
+
+reportToastDismissBtn?.addEventListener('click', () => {
+    reportToast?.classList.remove('show');
+});
+
+async function saveReportToSupabase(item) {
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            },
+            body: JSON.stringify({
+                ticket_id: item.ticket_id,
+                user_label: item.roblox_username || item.user_label,
+                email: item.email,
+                order_id: item.order_id,
+                message: item.message,
+                admin_reply: item.admin_reply || null,
+                owner_note: item.owner_note || null,
+                resolved: Boolean(item.resolved),
+                created_at: item.created_at
+            })
+        });
+    } catch (_) {}
+}
+
+function syncAdminRepliesIntoMemberChat() {
+    const matched = getStoredReports().filter(r => r && r.admin_reply && String(r.admin_reply).trim());
+    matched.forEach(r => {
+        const key = `${r.ticket_id}::${String(r.admin_reply).trim()}`;
+        if (renderedAdminReplyTickets.has(key)) return;
+        renderedAdminReplyTickets.add(key);
+        appendCsChatMessage(
+            'bot',
+            `💬 Balasan Owner (${r.ticket_id}):\n${String(r.admin_reply).trim()}`,
+            formatClockNow()
+        );
+    });
+}
+
+async function syncAndRenderReports() {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports?select=*&order=created_at.desc&limit=50`, {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        });
+        if (res.ok) {
+            const remoteRows = await res.json();
+            if (Array.isArray(remoteRows)) {
+                const localList = getStoredReports();
+                const localMap = new Map(localList.map(r => [r.ticket_id, r]));
+                remoteRows.forEach(rr => {
+                    if (!rr.ticket_id) return;
+                    const existing = localMap.get(rr.ticket_id);
+                    localMap.set(rr.ticket_id, {
+                        ticket_id: rr.ticket_id,
+                        user_label: rr.user_label || existing?.user_label || 'Pengunjung',
+                        roblox_username: rr.user_label || existing?.roblox_username || '-',
+                        email: rr.email || existing?.email || '-',
+                        order_id: rr.order_id || existing?.order_id || '-',
+                        message: rr.message || existing?.message || '',
+                        admin_reply: rr.admin_reply || existing?.admin_reply || '',
+                        owner_note: rr.owner_note || existing?.owner_note || '',
+                        resolved: Boolean(rr.resolved || existing?.resolved),
+                        created_at: rr.created_at || existing?.created_at || new Date().toISOString(),
+                        read: existing ? existing.read : false
+                    });
+                });
+                const mergedList = Array.from(localMap.values())
+                    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+                    .slice(0, 60);
+                saveStoredReports(mergedList);
+            }
+        }
+    } catch (_) {}
+
+    syncReportBadges();
+    syncAdminRepliesIntoMemberChat();
+}
+
+const csMessagesList = document.getElementById('csMessagesList');
+const csChatForm = document.getElementById('csChatForm');
+const csChatInput = document.getElementById('csChatInput');
+const csSendSubmitBtn = document.getElementById('csSendSubmitBtn');
+const csSubmitReportBtn = document.getElementById('csSubmitReportBtn');
+const csCloseChatBtn = document.getElementById('csCloseChatBtn');
+const csResetChatBtn = document.getElementById('csResetChatBtn');
+const csFocusInputBtn = document.getElementById('csFocusInputBtn');
+const csNotifBadge = document.getElementById('csNotifBadge');
+const csStatusDot = document.getElementById('csStatusDot');
+const csCopyStatus = document.getElementById('csCopyStatus');
+
+function getCsHistory() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(CS_CHAT_STORAGE) || '[]');
+        return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function saveCsHistory(list) {
+    localStorage.setItem(CS_CHAT_STORAGE, JSON.stringify(list.slice(-60)));
+}
+
+function updateCsNotifUi() {
+    const t = I18N[currentLang];
+    if (csNotifBadge) {
+        csNotifBadge.textContent = csNotifCount > 0
+            ? (currentLang === 'en' ? `${csNotifCount} BOT NOTIFICATIONS` : `${csNotifCount} NOTIFIKASI BOT`)
+            : (currentLang === 'en' ? 'ONLINE' : 'AKTIF');
+    }
+    if (csStatusDot) csStatusDot.classList.toggle('closed', csChatClosed);
+    if (csCloseChatBtn) {
+        csCloseChatBtn.textContent = csChatClosed
+            ? (currentLang === 'en' ? 'Reopen Chat' : 'Buka Obrolan')
+            : (currentLang === 'en' ? 'Close Chat' : 'Tutup Obrolan');
+    }
+    if (csChatInput) {
+        csChatInput.disabled = csChatClosed;
+        csChatInput.placeholder = csChatClosed
+            ? (currentLang === 'en' ? 'Chat closed. Tap "Reopen Chat" to continue.' : 'Obrolan ditutup. Klik "Buka Obrolan" untuk lanjut.')
+            : t.phCsChat;
+    }
+    if (csSendSubmitBtn) csSendSubmitBtn.disabled = csChatClosed;
+    if (csSubmitReportBtn) csSubmitReportBtn.disabled = csChatClosed;
+}
+
+function renderCsMessages() {
+    if (!csMessagesList) return;
+    const list = getCsHistory();
+    csMessagesList.innerHTML = '';
+    list.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `chat-msg ${msg.role || 'bot'}`;
+        div.textContent = msg.text || '';
+        if (msg.time) {
+            const meta = document.createElement('span');
+            meta.className = 'chat-meta';
+            meta.textContent = msg.time;
+            div.appendChild(meta);
+        }
+        csMessagesList.appendChild(div);
+    });
+    smoothScrollToBottom(csMessagesList);
+}
+
+function appendCsChatMessage(role, text, timeStr = formatClockNow()) {
+    const list = getCsHistory();
+    list.push({ role, text, time: timeStr });
+    saveCsHistory(list);
+    renderCsMessages();
+}
+
+function ensureInitialBotGreeting(bumpNotif = false) {
+    const list = getCsHistory();
+    if (!list.length) {
+        const greeting = 'Halo! Saya Asisten AI Customer Service HANX HUB.\n\nKamu bisa tanya apa saja secara bebas seperti AI chat, atau tulis alasan kendala di kolom chat lalu klik "Kirim Laporan" untuk meneruskannya ke Owner.';
+        saveCsHistory([{ role: 'bot', text: greeting, time: formatClockNow() }]);
+        if (bumpNotif) csNotifCount = Math.max(1, csNotifCount);
+    } else if (bumpNotif) {
+        csNotifCount += 1;
+    }
+    renderCsMessages();
+    updateCsNotifUi();
+}
+
+function buildSmartAiReply(rawQuestion) {
+    const q = (rawQuestion || '').trim();
+    const low = q.toLowerCase();
+    const activeOrd = sessionActiveOrder;
+    const lastKey = sessionPurchasedRecord;
+
+    if (/^(halo|hai|hi|hey|pagi|siang|sore|malem|malam|assalamualaikum|permisi)\b/i.test(low)) {
+        return currentLang === 'en'
+            ? 'Hi! How can I help you with HANX HUB today? You can ask any question or write your issue and click "Send Report" to notify the Owner.'
+            : 'Halo! Ada yang bisa aku bantu seputar HANX HUB hari ini? Kamu bisa tanya apa saja atau tulis kendala kamu lalu klik "Kirim Laporan" ke Owner.';
+    }
+
+    if (low.includes('pending') || low.includes('bayar') || low.includes('saweria') || low.includes('order')) {
+        return currentLang === 'en'
+            ? `For Saweria orders${activeOrd ? ` (current Order ID: ${activeOrd.order_id}, Roblox: ${activeOrd.roblox_username || '-'}, amount: ${formatRp(activeOrd.amount)})` : ''}, paste your Order ID in the Saweria message and pay the exact total. Once PAID is detected, your VIP key is delivered once & cannot be redeemed again.`
+            : `Untuk order Saweria${activeOrd ? ` (Order ID aktif: ${activeOrd.order_id}, Roblox: ${activeOrd.roblox_username || '-'}, nominal: ${formatRp(activeOrd.amount)})` : ''}, tempel Order ID di pesan Saweria saat bayar. Begitu webhook PAID masuk, key muncul sekali & tidak bisa di-redeem lagi.`;
+    }
+
+    if (low.includes('vip') || low.includes('key') || low.includes('roblox') || low.includes('script') || low.includes('diskon') || low.includes('harga')) {
+        return currentLang === 'en'
+            ? `VIP keys start at Rp 3.000/day with automatic discounts: 10% (3–6 days), 20% (7–13 days), and 30% (14+ days). Each key binds to the Roblox Username entered at purchase & can only be redeemed once${lastKey?.key_code ? ` (last key: ${lastKey.key_code})` : ''}.`
+            : `Harga key VIP mulai Rp 3.000/hari dengan diskon otomatis: 10% (3–6 hari), 20% (7–13 hari), dan 30% (14+ hari). Key terikat ke Username Roblox yang diisi saat beli & hanya bisa di-redeem sekali${lastKey?.key_code ? ` (key terakhir: ${lastKey.key_code})` : ''}.`;
+    }
+
+    return currentLang === 'en'
+        ? `Regarding "${q}": HANX HUB runs daily VIP keys (Rp 3.000/day with discounts from 3 days) and single-use keys bound to your Roblox Username with no login. If you want the Owner to inspect a specific issue, write your reason clearly and click "Send Report".`
+        : `Terkait "${q}": di HANX HUB, key VIP mulai Rp 3.000/hari (diskon mulai 3 hari) dengan key sekali pakai terikat Username Roblox tanpa login. Jika butuh Owner memeriksa kendala tertentu, tulis alasan kamu di kolom chat lalu klik "Kirim Laporan".`;
+}
+
+async function askAiAssistant(userText) {
+    const activeOrd = sessionActiveOrder;
+    const systemPrompt = [
+        'Kamu adalah Asisten AI Customer Service resmi HANX HUB.',
+        'Jawab secara ramah, jelas, padat, dan natural dalam bahasa yang sama dengan pertanyaan user (default Bahasa Indonesia).',
+        'Informasi resmi HANX HUB: tanpa login, key VIP mulai Rp 3.000/hari, diskon otomatis 10% (3-6 hari), 20% (7-13 hari), 30% (14+ hari), key sekali pakai & terikat Username Roblox.',
+        activeOrd ? `Order aktif: ${activeOrd.order_id} (${activeOrd.days} hari, Roblox ${activeOrd.roblox_username || '-'}, ${formatRp(activeOrd.amount)}, status ${activeOrd.status || 'PENDING'}).` : ''
+    ].filter(Boolean).join(' ');
+
+    try {
+        const res = await fetch(GEMINI_CHAT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: GEMINI_MODEL,
+                systemInstruction: systemPrompt,
+                prompt: userText,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userText }
+                ]
+            })
+        });
+        if (res.ok) {
+            const data = await res.json().catch(() => null);
+            const replyText = data?.reply || data?.answer || data?.text || data?.message || '';
+            if (typeof replyText === 'string' && replyText.trim()) {
+                return replyText.trim();
+            }
+        }
+    } catch (_) {}
+
+    return buildSmartAiReply(userText);
+}
+
+async function submitReportWithReason(reasonText) {
+    const cleanReason = (reasonText || '').trim();
+    if (!cleanReason) {
+        if (csChatInput) {
+            csChatInput.classList.add('req-alert');
+            csChatInput.focus();
+            setTimeout(() => csChatInput.classList.remove('req-alert'), 1400);
+        }
+        if (csCopyStatus) {
+            csCopyStatus.textContent = currentLang === 'en'
+                ? '⚠ Write your report reason in the chat box first before clicking Send Report.'
+                : '⚠ Tulis dulu alasan laporan kamu di kolom chat sebelum klik Kirim Laporan.';
+        }
+        return;
+    }
+
+    if (isSubmittingReport) return;
+    const fp = cleanReason.toLowerCase();
+    const nowMs = Date.now();
+    if (fp === lastReportFingerprint && (nowMs - lastReportSentAt) < 4000) {
+        return;
+    }
+
+    isSubmittingReport = true;
+    lastReportFingerprint = fp;
+    lastReportSentAt = nowMs;
+    if (csSubmitReportBtn) csSubmitReportBtn.disabled = true;
+
+    try {
+        const activeOrd = sessionActiveOrder;
+        const robloxUsername = activeOrd?.roblox_username || '-';
+        const ticketId = 'HXTK-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+        const reportItem = {
+            ticket_id: ticketId,
+            user_label: robloxUsername !== '-' ? robloxUsername : 'Pengunjung',
+            roblox_username: robloxUsername,
+            email: activeOrd?.email || '-',
+            order_id: activeOrd?.order_id || '-',
+            message: cleanReason,
+            admin_reply: '',
+            owner_note: '',
+            resolved: false,
+            created_at: new Date().toISOString(),
+            read: false
+        };
+
+        const existing = getStoredReports();
+        existing.unshift(reportItem);
+        saveStoredReports(existing);
+        syncReportBadges();
+
+        appendCsChatMessage('user', `📌 Alasan Laporan: ${cleanReason}`, formatClockNow());
+        appendCsChatMessage(
+            'bot',
+            currentLang === 'en'
+                ? `✓ Report ${ticketId} sent to Owner.\nReason: "${cleanReason}"\nOwner replies will appear directly in your chat.`
+                : `✓ Laporan ${ticketId} terkirim ke Owner.\nAlasan: "${cleanReason}"\nBalasan Owner akan muncul langsung di pesan kamu.`,
+            formatClockNow()
+        );
+
+        if (csChatInput) csChatInput.value = '';
+        if (csCopyStatus) {
+            csCopyStatus.textContent = currentLang === 'en'
+                ? `✓ Report ${ticketId} sent to Owner.`
+                : `✓ Laporan ${ticketId} berhasil dikirim ke Owner.`;
+        }
+
+        await saveReportToSupabase(reportItem);
+        await syncAndRenderReports();
+    } finally {
+        isSubmittingReport = false;
+        if (csSubmitReportBtn && !csChatClosed) csSubmitReportBtn.disabled = false;
+    }
+}
+
+csChatForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    forcePlayAudio();
+    if (csChatClosed) return;
+    const text = (csChatInput?.value || '').trim();
+    if (!text) return;
+
+    csChatInput.value = '';
+    appendCsChatMessage('user', text, formatClockNow());
+
+    const aiReply = await askAiAssistant(text);
+    csNotifCount += 1;
+    appendCsChatMessage('bot', aiReply, formatClockNow());
+    updateCsNotifUi();
+});
+
+csSubmitReportBtn?.addEventListener('click', () => {
+    forcePlayAudio();
+    if (csChatClosed) return;
+    submitReportWithReason(csChatInput?.value || '');
+});
+
+document.querySelectorAll('#csQuickChips .cs-chip-btn[data-quick]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        forcePlayAudio();
+        if (csChatClosed) {
+            csChatClosed = false;
+            localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
+        }
+        const q = btn.getAttribute('data-quick') || '';
+        if (!q) return;
+        appendCsChatMessage('user', q, formatClockNow());
+        const aiReply = await askAiAssistant(q);
+        csNotifCount += 1;
+        appendCsChatMessage('bot', aiReply, formatClockNow());
+        updateCsNotifUi();
+    });
+});
+
+csCloseChatBtn?.addEventListener('click', () => {
+    forcePlayAudio();
+    csChatClosed = !csChatClosed;
+    localStorage.setItem(CS_CHAT_CLOSED_STORAGE, csChatClosed ? '1' : '0');
+    appendCsChatMessage(
+        'system',
+        csChatClosed
+            ? (currentLang === 'en' ? 'Chat session closed.' : 'Obrolan ditutup.')
+            : (currentLang === 'en' ? 'Chat session reopened.' : 'Obrolan dibuka kembali.'),
+        formatClockNow()
+    );
+    updateCsNotifUi();
+});
+
+csResetChatBtn?.addEventListener('click', () => {
+    forcePlayAudio();
+    csChatClosed = false;
+    localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
+    localStorage.removeItem(CS_CHAT_STORAGE);
+    csNotifCount = 1;
+    ensureInitialBotGreeting(false);
+    updateCsNotifUi();
+    if (csCopyStatus) {
+        csCopyStatus.textContent = currentLang === 'en' ? 'New AI chat started.' : 'Obrolan AI baru dimulai.';
+    }
+});
+
+csFocusInputBtn?.addEventListener('click', () => {
+    forcePlayAudio();
+    if (csChatClosed) {
+        csChatClosed = false;
+        localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
+        updateCsNotifUi();
+    }
+    csChatInput?.focus();
+});
+
+const txModalBackdrop = document.getElementById('txModalBackdrop');
+const txCloseBtn = document.getElementById('txCloseBtn');
+const txOrderIdLabel = document.getElementById('txOrderIdLabel');
+const txPlanLabel = document.getElementById('txPlanLabel');
+const txNormalLabel = document.getElementById('txNormalLabel');
+const txDiscountLabel = document.getElementById('txDiscountLabel');
+const txTotalLabel = document.getElementById('txTotalLabel');
+const txBuyerRobloxUsername = document.getElementById('txBuyerRobloxUsername');
+const txBuyerEmail = document.getElementById('txBuyerEmail');
+const txCreateOrderBtn = document.getElementById('txCreateOrderBtn');
+const step1Box = document.getElementById('step1Box');
+const qrisDanaBox = document.getElementById('qrisDanaBox');
+const saweriaOrderCodeBox = document.getElementById('saweriaOrderCodeBox');
+const saweriaCopyOrderIdBtn = document.getElementById('saweriaCopyOrderIdBtn');
+const saweriaPayLinkBtn = document.getElementById('saweriaPayLinkBtn');
+const qrisRobloxUsernameLabel = document.getElementById('qrisRobloxUsernameLabel');
+const qrisPayAmount = document.getElementById('qrisPayAmount');
+const qrisPollStatus = document.getElementById('qrisPollStatus');
+const txManualCheckBtn = document.getElementById('txManualCheckBtn');
+const txResultBox = document.getElementById('txResultBox');
+
+function generateOrderId() {
+    return 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+}
+
+function renderLastDeliveredBox() {
+    const box = document.getElementById('webDeliveredBox');
+    const codeEl = document.getElementById('deliveredKeyCode');
+    const metaEl = document.getElementById('deliveredMeta');
+    const redeemBtn = document.getElementById('activateDeliveredKeyBtn');
+    if (!box || !codeEl || !metaEl) return;
+
+    const lastRec = sessionPurchasedRecord;
+    if (!lastRec || !lastRec.key_code || isExpiredIso(lastRec.expires_at)) {
+        box.classList.remove('show');
+        return;
+    }
+
+    codeEl.textContent = lastRec.key_code;
+    const robLabel = lastRec.roblox_username ? ` • Roblox: ${lastRec.roblox_username}` : '';
+    const statusLabel = lastRec.already_redeemed
+        ? '1X REDEEM (SUDAH DIPAKAI)'
+        : 'SIAP REDEEM DI HANX HUB (1X PAKAI)';
+    metaEl.textContent = `Order: ${lastRec.order_id}${robLabel} • Paket: ${lastRec.plan_label || (lastRec.days + ' Hari')} • Exp: ${formatDateTimeIndo(lastRec.expires_at)} • Status: ${statusLabel}`;
+    if (redeemBtn) {
+        redeemBtn.disabled = Boolean(lastRec.already_redeemed);
+        redeemBtn.textContent = lastRec.already_redeemed
+            ? 'Sudah Di-Redeem (Gabisa Redeem Lagi)'
+            : 'Redeem Sekarang';
+    }
+    box.classList.add('show');
+}
+
+function renderBuyerConfirmationBanner() {
+    const activeOrd = sessionActiveOrder;
+    if (!activeOrd || activeOrd.status !== 'PAID') return;
+    if (lastConfirmedDeliveredOrderId === activeOrd.order_id) return;
+    lastConfirmedDeliveredOrderId = activeOrd.order_id;
+
+    appendCsChatMessage(
+        'bot',
+        `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${activeOrd.days} Hari (${activeOrd.key_code || '-'}) siap di-redeem 1x di HANX HUB.`,
+        formatClockNow()
+    );
+}
+
+function buildOrderSummaryText() {
+    const activeOrd = sessionActiveOrder;
+    const lastKey = sessionPurchasedRecord;
+    return [
+        `Order ID: ${activeOrd?.order_id || currentDraftOrder?.order_id || '-'}`,
+        `Roblox: ${activeOrd?.roblox_username || currentDraftOrder?.roblox_username || '-'}`,
+        `Paket: ${activeOrd?.days ? activeOrd.days + ' Hari' : (currentDraftOrder ? currentDraftOrder.days + ' Hari' : '-')}`,
+        `Nominal: ${activeOrd?.amount ? formatRp(activeOrd.amount) : (currentDraftOrder ? formatRp(currentDraftOrder.finalTotal) : '-')}`,
+        `Status: ${activeOrd?.status || 'PENDING'}`,
+        `Key: ${lastKey?.key_code || '-'}`
+    ].join(' | ');
+}
+
+function openTransactionModal(days) {
+    forcePlayAudio();
+    stopPolling();
+    const calc = calculatePricing(days);
+    const orderId = generateOrderId();
+    currentDraftOrder = {
+        order_id: orderId,
+        days: calc.days,
+        normalTotal: calc.normalTotal,
+        discountPercent: calc.discountPercent,
+        discountAmount: calc.discountAmount,
+        finalTotal: calc.finalTotal,
+        roblox_username: '',
+        email: ''
+    };
+
+    if (txOrderIdLabel) txOrderIdLabel.textContent = orderId;
+    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = orderId;
+    if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = SAWERIA_CHECKOUT_URL;
+    if (txPlanLabel) txPlanLabel.textContent = `${calc.days} Hari`;
+    if (txNormalLabel) txNormalLabel.textContent = formatRp(calc.normalTotal);
+    if (txDiscountLabel) {
+        txDiscountLabel.textContent = calc.discountPercent > 0
+            ? `${calc.discountPercent}% (-${formatRp(calc.discountAmount)})`
+            : '0% (Rp 0)';
+    }
+    if (txTotalLabel) txTotalLabel.textContent = formatRp(calc.finalTotal);
+    if (txBuyerRobloxUsername) txBuyerRobloxUsername.value = '';
+    if (txBuyerEmail) txBuyerEmail.value = '';
+    if (qrisPayAmount) qrisPayAmount.textContent = formatRp(calc.finalTotal);
+    if (qrisPollStatus) qrisPollStatus.textContent = 'Status: PENDING — Menunggu konfirmasi PAID dari Saweria...';
+
+    if (step1Box) step1Box.style.display = 'flex';
+    qrisDanaBox?.classList.remove('show');
+    if (txResultBox) {
+        txResultBox.className = 'tx-result';
+        txResultBox.innerHTML = '';
+    }
+    if (txCreateOrderBtn) {
+        txCreateOrderBtn.disabled = false;
+        txCreateOrderBtn.style.display = 'inline-flex';
+    }
+    txModalBackdrop?.classList.add('open');
+}
+
+function closeTransactionModal() {
+    stopPolling();
+    txModalBackdrop?.classList.remove('open');
+}
+
+txCloseBtn?.addEventListener('click', closeTransactionModal);
+txModalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === txModalBackdrop) closeTransactionModal();
+});
+
+saweriaCopyOrderIdBtn?.addEventListener('click', () => {
+    const oid = currentDraftOrder?.order_id || '';
+    if (oid) copyText(oid, saweriaCopyOrderIdBtn, '📋 Salin');
+});
+
+document.getElementById('modalCopyOrderBtn')?.addEventListener('click', () => {
+    copyText(buildOrderSummaryText(), document.getElementById('modalCopyOrderBtn'), currentLang === 'en' ? 'Copy Order' : 'Salin Order');
+});
+
+document.getElementById('modalOpenCsBtn')?.addEventListener('click', () => {
+    closeTransactionModal();
+    setActiveView('contact');
+});
+
+document.querySelectorAll('.open-tx-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        openTransactionModal(parseInt(btn.getAttribute('data-days') || '1', 10));
+    });
+});
+
+document.getElementById('buyCustomBtn')?.addEventListener('click', () => {
+    const val = parseInt(document.getElementById('customDaysInput')?.value || '5', 10);
+    openTransactionModal(isNaN(val) ? 5 : val);
+});
+
+async function createSaweriaOrderOnBackend(orderPayload) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            },
+            body: JSON.stringify({
+                order_id: orderPayload.order_id,
+                roblox_username: orderPayload.roblox_username,
+                email: orderPayload.email || null,
+                days: orderPayload.days,
+                amount: orderPayload.finalTotal,
+                payment_method: 'SAWERIA',
+                status: 'PENDING',
+                is_used: false
+            })
+        });
+        if (res.ok) {
+            const rows = await res.json().catch(() => []);
+            return Array.isArray(rows) && rows[0] ? rows[0] : null;
+        }
+    } catch (_) {}
+    return null;
+}
+
+async function fetchOrderStatusFromBackend(orderId) {
+    if (!orderId) return null;
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`, {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        });
+        if (!res.ok) return null;
+        const rows = await res.json().catch(() => []);
+        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+function handleOrderPaidConfirmed(orderRow) {
+    if (!currentDraftOrder) return;
+    stopPolling();
+
+    const days = Math.max(1, parseInt(orderRow?.days || currentDraftOrder.days || 1, 10) || 1);
+    const keyCode = (typeof orderRow?.key_code === 'string' && orderRow.key_code.trim() && orderRow.key_code.trim() !== '-')
+        ? orderRow.key_code.trim().toUpperCase()
+        : '';
+    if (!keyCode) return;
+
+    const robloxUsername = String(orderRow?.roblox_username || currentDraftOrder.roblox_username || '').trim();
+    const nowIso = new Date().toISOString();
+    const expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
+        ? orderRow.expires_at
+        : new Date(Date.now() + days * 86400000).toISOString();
+    const planLabel = `${days} Hari`;
+
+    sessionPurchasedRecord = {
+        order_id: currentDraftOrder.order_id,
+        key_code: keyCode,
+        roblox_username: robloxUsername,
+        days,
+        plan_label: planLabel,
+        discount_percent: currentDraftOrder.discountPercent,
+        price: currentDraftOrder.finalTotal,
+        method: 'SAWERIA',
+        already_redeemed: false,
+        activated_at: nowIso,
+        expires_at: expiresAt
+    };
+
+    sessionActiveOrder = {
+        order_id: currentDraftOrder.order_id,
+        roblox_username: robloxUsername,
+        email: currentDraftOrder.email,
+        days,
+        amount: currentDraftOrder.finalTotal,
+        status: 'PAID',
+        key_code: keyCode,
+        expires_at: expiresAt
+    };
+
+    renderLastDeliveredBox();
+    renderBuyerConfirmationBanner();
+
+    if (qrisPollStatus) {
+        qrisPollStatus.textContent = 'Status: PAID — Pembayaran Saweria terkonfirmasi & key VIP siap dipakai di HANX HUB.';
+        qrisPollStatus.style.color = '#6ee7b7';
+    }
+
+    if (txResultBox) {
+        txResultBox.className = 'tx-result show';
+        txResultBox.innerHTML = `
+            <div class="paid-success-card">
+                <div class="paid-top-row">
+                    <span class="paid-badge-ok">✓ STATUS: PAID (TERKONFIRMASI)</span>
+                    <span class="paid-all-vip-tag">HANX HUB VIP READY</span>
+                </div>
+                <div class="paid-key-box">
+                    <span class="paid-key-caption">SALIN KEY INI KE HANX HUB DI ROBLOX</span>
+                    <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
+                </div>
+                <div class="paid-meta-grid">
+                    <div class="paid-meta-item">
+                        <span>USERNAME ROBLOX</span>
+                        <b>${escapeHtml(robloxUsername)}</b>
+                    </div>
+                    <div class="paid-meta-item">
+                        <span>DURASI AKTIF</span>
+                        <b>${days} Hari (${escapeHtml(planLabel)})</b>
+                    </div>
+                    <div class="paid-meta-item full">
+                        <span>BERLAKU SAMPAI</span>
+                        <b>${escapeHtml(formatDateTimeIndo(expiresAt))}</b>
+                    </div>
+                </div>
+                <div class="paid-actions-row">
+                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">📋 Salin Key VIP</button>
+                    <button type="button" class="btn ghost" id="paidModalDoneBtn">Selesai</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('paidModalCopyKeyBtn')?.addEventListener('click', () => {
+            copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), '📋 Salin Key VIP');
+        });
+        document.getElementById('paidModalDoneBtn')?.addEventListener('click', closeTransactionModal);
+    }
+}
+
+function startRealtimeAndPolling(orderId) {
+    stopPolling();
+    try {
+        const wsUrl = SUPABASE_URL.replace(/^https?:\/\//, 'wss://') + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+        realtimeSocket = new WebSocket(wsUrl);
+        realtimeSocket.onopen = () => {
+            realtimeSocket.send(JSON.stringify({
+                topic: 'realtime:public:hanx_orders',
+                event: 'phx_join',
+                payload: { config: { broadcast: { ack: false }, presence: { key: '' } } },
+                ref: '1'
+            }));
+        };
+        realtimeSocket.onmessage = (evt) => {
+            try {
+                const msg = JSON.parse(evt.data);
+                const rec = msg?.payload?.data?.record || msg?.payload?.record;
+                if (rec && rec.order_id === orderId) {
+                    const st = String(rec.status || '').toUpperCase();
+                    if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
+                        handleOrderPaidConfirmed(rec);
+                    }
+                }
+            } catch (_) {}
+        };
+    } catch (_) {}
+
+    const checkOnce = async () => {
+        const row = await fetchOrderStatusFromBackend(orderId);
+        if (!row) return;
+        const st = String(row.status || '').toUpperCase();
+        if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
+            handleOrderPaidConfirmed(row);
+        } else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') {
+            stopPolling();
+            if (qrisPollStatus) {
+                qrisPollStatus.textContent = `Status: ${st}`;
+                qrisPollStatus.style.color = '#fb7185';
+            }
+        }
+    };
+
+    checkOnce();
+    pollTimerId = setInterval(checkOnce, 3000);
+}
+
+txCreateOrderBtn?.addEventListener('click', async () => {
+    forcePlayAudio();
+    if (!currentDraftOrder) return;
+
+    const robloxUsername = (txBuyerRobloxUsername?.value || '').trim();
+    if (!isValidRobloxUsername(robloxUsername)) {
+        if (txResultBox) {
+            txResultBox.className = 'tx-result show';
+            txResultBox.textContent = currentLang === 'en'
+                ? 'Enter a valid Roblox Username (3–20 letters, numbers, or _).'
+                : 'Masukkan Username Roblox yang valid (3–20 huruf, angka, atau _).';
+        }
+        txBuyerRobloxUsername?.focus();
+        return;
+    }
+
+    const buyerEmail = (txBuyerEmail?.value || '').trim().toLowerCase();
+    if (buyerEmail && !isValidEmail(buyerEmail)) {
+        if (txResultBox) {
+            txResultBox.className = 'tx-result show';
+            txResultBox.textContent = currentLang === 'en' ? 'Enter a valid email address or leave it blank.' : 'Masukkan alamat email yang valid atau kosongkan saja.';
+        }
+        return;
+    }
+
+    currentDraftOrder.roblox_username = robloxUsername;
+    currentDraftOrder.email = buyerEmail;
+    txCreateOrderBtn.disabled = true;
+    if (txResultBox) txResultBox.className = 'tx-result';
+
+    await createSaweriaOrderOnBackend(currentDraftOrder);
+    sessionActiveOrder = {
+        order_id: currentDraftOrder.order_id,
+        roblox_username: robloxUsername,
+        email: currentDraftOrder.email,
+        days: currentDraftOrder.days,
+        amount: currentDraftOrder.finalTotal,
+        status: 'PENDING'
+    };
+
+    if (step1Box) step1Box.style.display = 'none';
+    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = currentDraftOrder.order_id;
+    if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = robloxUsername;
+    if (qrisDanaBox) qrisDanaBox.classList.add('show');
+    if (qrisPayAmount) qrisPayAmount.textContent = formatRp(currentDraftOrder.finalTotal);
+    if (qrisPollStatus) {
+        qrisPollStatus.textContent = 'Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...';
+        qrisPollStatus.style.color = 'var(--purple-bright)';
+    }
+
+    startRealtimeAndPolling(currentDraftOrder.order_id);
+});
+
+txManualCheckBtn?.addEventListener('click', async () => {
+    forcePlayAudio();
+    if (!currentDraftOrder?.order_id) return;
+    if (qrisPollStatus) qrisPollStatus.textContent = 'Mengecek status pembayaran Saweria...';
+    const row = await fetchOrderStatusFromBackend(currentDraftOrder.order_id);
+    if (!row) {
+        if (qrisPollStatus) qrisPollStatus.textContent = 'Status: PENDING — Belum ada konfirmasi PAID masuk.';
+        return;
+    }
+    const st = String(row.status || '').toUpperCase();
+    if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
+        handleOrderPaidConfirmed(row);
+    } else {
+        if (qrisPollStatus) qrisPollStatus.textContent = `Status: ${st || 'PENDING'} — Menunggu webhook Saweria masuk.`;
+    }
+});
+
+document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', () => {
+    const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
+    if (k && k !== '-') copyText(k, document.getElementById('copyDeliveredKeyBtn'), currentLang === 'en' ? 'Copy Key' : 'Salin Key');
+});
+
+document.getElementById('activateDeliveredKeyBtn')?.addEventListener('click', () => {
+    const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
+    if (k && k !== '-') {
+        const inp = document.getElementById('redeemCodeInput');
+        if (inp) inp.value = k;
+        setActiveView('redeem');
+    }
+});
+
+const redeemForm = document.getElementById('redeemForm');
+const redeemMsg = document.getElementById('redeemMsg');
+
+redeemForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    forcePlayAudio();
+    if (!validateRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem', redeemMsg)) return;
+
+    const code = (document.getElementById('redeemCodeInput')?.value || '').trim().toUpperCase();
+    const submitBtn = document.getElementById('redeemSubmitBtn');
+    if (!code) return;
+
+    if (isKeyAlreadyUsedInSession(code)) {
+        redeemMsg.textContent = currentLang === 'en'
+            ? '⚠ This key has already been redeemed and cannot be redeemed again.'
+            : '⚠ Key ini sudah di-redeem dan tidak bisa di-redeem lagi.';
+        return;
+    }
+
+    submitBtn.disabled = true;
+    redeemMsg.textContent = currentLang === 'en' ? 'Activating VIP key...' : 'Mengaktifkan key VIP...';
+
+    try {
+        const robloxUsername = sessionActiveOrder?.roblox_username || sessionPurchasedRecord?.roblox_username || '';
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_redeem_key`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                p_key_code: code,
+                p_roblox_username: robloxUsername || null,
+                p_single_use: true
+            })
+        });
+
+        if (!res.ok) {
+            throw new Error('Gagal menghubungi server validasi key.');
+        }
+
+        const rpcRes = await res.json().catch(() => null);
+        if (!rpcRes || rpcRes.ok !== true) {
+            throw new Error(rpcRes?.error || 'Key tidak valid atau sudah di-redeem.');
+        }
+
+        const days = Math.max(1, parseInt(rpcRes.days || 1, 10) || 1);
+        const expiresAt = rpcRes.expires_at || new Date(Date.now() + days * 86400000).toISOString();
+
+        markKeyUsedInSession(code);
+        if (sessionPurchasedRecord && String(sessionPurchasedRecord.key_code || '').toUpperCase() === code) {
+            sessionPurchasedRecord.already_redeemed = true;
+            renderLastDeliveredBox();
+        }
+
+        document.getElementById('redeemCodeInput').value = '';
+        resetRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
+
+        const planLabel = `${days} Hari`;
+        redeemMsg.textContent = currentLang === 'en'
+            ? `✓ Key redeemed (${planLabel}) until ${formatDateTimeIndo(expiresAt)} — HANX HUB VIP is ready for ${rpcRes.roblox_username || robloxUsername || 'your Roblox account'}.`
+            : `✓ Key berhasil di-redeem (${planLabel}) sampai ${formatDateTimeIndo(expiresAt)} — akses VIP HANX HUB siap dipakai untuk ${rpcRes.roblox_username || robloxUsername || 'akun Roblox kamu'}.`;
+    } catch (err) {
+        redeemMsg.textContent = `⚠ ${err.message}`;
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
+
+document.getElementById('copyOrderInfoBtn')?.addEventListener('click', () => {
+    forcePlayAudio();
+    copyText(buildOrderSummaryText(), document.getElementById('copyOrderInfoBtn'), currentLang === 'en' ? '📋 Copy Order Info' : '📋 Salin Detail Order');
+    if (csCopyStatus) {
+        csCopyStatus.textContent = currentLang === 'en'
+            ? '✓ Order details copied.'
+            : '✓ Detail order berhasil disalin.';
+    }
+});
+
+bindRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
+
+purgeSessionTraces();
+initAudioSource();
+applyLanguage(currentLang);
+renderLastDeliveredBox();
+renderBuyerConfirmationBanner();
+updateCustomPreview();
+ensureInitialBotGreeting(false);
+syncAndRenderReports();
+window.addEventListener('focus', () => {
+    forcePlayAudio();
+    syncAdminRepliesIntoMemberChat();
+});
+</script>
+</body>
+</html>
