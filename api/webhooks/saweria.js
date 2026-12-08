@@ -1,23 +1,17 @@
-const { createClient } = require("@supabase/supabase-js");
-
-function getSupabaseAdmin() {
-  const url =
+function getEnvConfig() {
+  const url = (
     process.env.SUPABASE_URL ||
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    "";
+    ""
+  ).replace(/\/+$/, "");
+
   const key =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     "";
 
-  if (!url || !key) {
-    throw new Error("Missing Supabase URL or Service Role Key in Vercel env.");
-  }
-
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  return { url, key };
 }
 
 function extractOrderCode(body) {
@@ -51,13 +45,40 @@ function generateVipKey(days) {
   return `HANX-${safeDays}D-${rand}`;
 }
 
+async function sbFetch(url, key, path, options = {}) {
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(options.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch (_) {
+    json = null;
+  }
+  return { ok: res.ok, status: res.status, json, text };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
   try {
-    const supabase = getSupabaseAdmin();
+    const { url, key } = getEnvConfig();
+    if (!url || !key) {
+      return res.status(500).json({
+        ok: false,
+        error: "SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum di-set di Vercel.",
+      });
+    }
 
     let body = req.body;
     if (typeof body === "string") {
@@ -87,28 +108,26 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    let order = null;
-    const byCode = await supabase
-      .from("hanx_orders")
-      .select("*")
-      .eq("order_code", orderCode)
-      .maybeSingle();
+    const encodedCode = encodeURIComponent(orderCode);
+    const lookup = await sbFetch(
+      url,
+      key,
+      `hanx_orders?order_code=eq.${encodedCode}&select=*&limit=1`,
+      { method: "GET" }
+    );
 
-    if (byCode.data) {
-      order = byCode.data;
-    } else {
-      const byId = await supabase
-        .from("hanx_orders")
-        .select("*")
-        .eq("id", orderCode)
-        .maybeSingle();
-      order = byId.data || null;
+    if (!lookup.ok) {
+      return res.status(500).json({
+        ok: false,
+        error: `Supabase lookup error (${lookup.status}): ${lookup.text}`,
+      });
     }
 
+    const order = Array.isArray(lookup.json) ? lookup.json[0] : null;
     if (!order) {
       return res.status(404).json({
         ok: false,
-        error: `Order ${orderCode} tidak ditemukan di tabel hanx_orders.`,
+        error: `Order ${orderCode} tidak ditemukan di hanx_orders.`,
       });
     }
 
@@ -128,25 +147,29 @@ module.exports = async function handler(req, res) {
       order.expires_at ||
       new Date(Date.now() + days * 86400 * 1000).toISOString();
 
-    const updatePayload = {
-      status: "PAID",
-      key_code: keyCode,
-      expires_at: expiresAt,
-    };
+    const filterCol = order.id !== undefined && order.id !== null
+      ? `id=eq.${encodeURIComponent(String(order.id))}`
+      : `order_code=eq.${encodedCode}`;
 
-    const { data: updated, error: updErr } = await supabase
-      .from("hanx_orders")
-      .update(updatePayload)
-      .eq("id", order.id)
-      .select()
-      .single();
+    const patched = await sbFetch(url, key, `hanx_orders?${filterCol}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "PAID",
+        key_code: keyCode,
+        expires_at: expiresAt,
+      }),
+    });
 
-    if (updErr) {
+    if (!patched.ok) {
       return res.status(500).json({
         ok: false,
-        error: updErr.message || "Gagal memperbarui status order menjadi PAID.",
+        error: `Supabase update error (${patched.status}): ${patched.text}`,
       });
     }
+
+    const updated = Array.isArray(patched.json) && patched.json[0]
+      ? patched.json[0]
+      : { ...order, status: "PAID", key_code: keyCode, expires_at: expiresAt };
 
     return res.status(200).json({
       ok: true,
@@ -160,7 +183,7 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({
       ok: false,
-      error: (err && err.message) || "Internal webhook error",
+      error: (err && err.message) || "Unhandled webhook error",
     });
   }
 };
