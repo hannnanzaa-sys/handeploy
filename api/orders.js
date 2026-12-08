@@ -1,0 +1,128 @@
+function getEnvConfig() {
+  const url = (
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    ""
+  ).replace(/\/+$/, "");
+
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "";
+
+  return { url, key };
+}
+
+function calcPrice(days) {
+  const d = Math.max(1, Math.min(365, Math.floor(Number(days) || 1)));
+  const base = d * 2000;
+  let discountPct = 0;
+  if (d >= 30) discountPct = 40;
+  else if (d >= 14) discountPct = 30;
+  else if (d >= 7) discountPct = 20;
+  else if (d >= 3) discountPct = 10;
+
+  const discountAmount = Math.round((base * discountPct) / 100);
+  const totalPrice = Math.max(2000, base - discountAmount);
+  return { days: d, base, discountPct, discountAmount, totalPrice };
+}
+
+function makeOrderId() {
+  const partA = Date.now().toString(36).toUpperCase();
+  const partB = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `HXORD-${partA}-${partB}`;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  try {
+    const { url, key } = getEnvConfig();
+    if (!url || !key) {
+      return res.status(500).json({
+        ok: false,
+        error: "SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum di-set di Vercel.",
+      });
+    }
+
+    let body = req.body;
+    if (typeof body === "string") {
+      try {
+        body = JSON.parse(body || "{}");
+      } catch (_) {
+        body = {};
+      }
+    }
+    body = body && typeof body === "object" ? body : {};
+
+    const robloxUsername = String(
+      body.roblox_username || body.robloxUsername || body.username || ""
+    ).trim();
+    const email = body.email ? String(body.email).trim() : null;
+    const paymentMethod = String(body.payment_method || "SAWERIA").trim().toUpperCase();
+    const pricing = calcPrice(body.days);
+    const orderId = makeOrderId();
+
+    if (!robloxUsername) {
+      return res.status(400).json({
+        ok: false,
+        error: "Username Roblox wajib diisi.",
+      });
+    }
+
+    const insertPayload = {
+      order_id: orderId,
+      roblox_username: robloxUsername,
+      email,
+      days: pricing.days,
+      amount: pricing.totalPrice,
+      payment_method: paymentMethod,
+      status: "PENDING",
+    };
+
+    const dbRes = await fetch(`${url}/rest/v1/hanx_orders`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(insertPayload),
+    });
+
+    const rawText = await dbRes.text();
+    let parsed = null;
+    try {
+      parsed = rawText ? JSON.parse(rawText) : null;
+    } catch (_) {
+      parsed = null;
+    }
+
+    if (!dbRes.ok) {
+      return res.status(500).json({
+        ok: false,
+        error: `Gagal menyimpan order ke hanx_orders (${dbRes.status}): ${rawText}`,
+      });
+    }
+
+    const row = Array.isArray(parsed) && parsed[0] ? parsed[0] : insertPayload;
+    return res.status(200).json({
+      ok: true,
+      order: row,
+      order_id: row.order_id || orderId,
+      roblox_username: row.roblox_username || robloxUsername,
+      days: pricing.days,
+      amount: pricing.totalPrice,
+      status: row.status || "PENDING",
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      error: (err && err.message) || "Gagal membuat order.",
+    });
+  }
+};
