@@ -15,7 +15,11 @@ function getEnvConfig() {
 }
 
 function calcPrice(days) {
-  const d = Math.max(1, Math.min(365, Math.floor(Number(days) || 1)));
+  const raw = Number(days);
+  const d = Number.isFinite(raw)
+    ? Math.max(1, Math.min(365, Math.floor(raw)))
+    : 1;
+
   const base = d * 2000;
   let discountPct = 0;
   if (d >= 30) discountPct = 40;
@@ -34,7 +38,27 @@ function makeOrderId() {
   return `HXORD-${partA}-${partB}`;
 }
 
+function parseJsonBody(req) {
+  let body = req.body;
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body || "{}");
+    } catch (_) {
+      body = {};
+    }
+  }
+  return body && typeof body === "object" ? body : {};
+}
+
 module.exports = async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
@@ -48,21 +72,14 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    let body = req.body;
-    if (typeof body === "string") {
-      try {
-        body = JSON.parse(body || "{}");
-      } catch (_) {
-        body = {};
-      }
-    }
-    body = body && typeof body === "object" ? body : {};
-
+    const body = parseJsonBody(req);
     const robloxUsername = String(
       body.roblox_username || body.robloxUsername || body.username || ""
     ).trim();
     const email = body.email ? String(body.email).trim() : null;
-    const paymentMethod = String(body.payment_method || "SAWERIA").trim().toUpperCase();
+    const paymentMethod = String(body.payment_method || "SAWERIA")
+      .trim()
+      .toUpperCase();
     const pricing = calcPrice(body.days);
     const orderId = makeOrderId();
 
@@ -116,6 +133,9 @@ module.exports = async function handler(req, res) {
       order_id: row.order_id || orderId,
       roblox_username: row.roblox_username || robloxUsername,
       days: pricing.days,
+      base_price: pricing.base,
+      discount_pct: pricing.discountPct,
+      discount_amount: pricing.discountAmount,
       amount: pricing.totalPrice,
       status: row.status || "PENDING",
     });
