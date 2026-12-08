@@ -10,19 +10,19 @@
 
 :root {
     --bg: #05020d;
-    --bg-card: rgba(14, 7, 32, 0.78);
+    --bg-card: rgba(15, 8, 34, 0.8);
     --bg-card-solid: #0f0722;
-    --bg-card-hover: rgba(25, 12, 56, 0.92);
+    --bg-card-hover: rgba(28, 13, 62, 0.94);
     --purple: #a855f7;
     --purple-bright: #c084fc;
     --purple-soft: #e9d5ff;
     --purple-deep: #4c1d95;
     --gold: #fbbf24;
     --text: #f8f5ff;
-    --muted: #b9aed6;
-    --line: rgba(192, 132, 252, 0.24);
-    --line-strong: rgba(216, 180, 254, 0.55);
-    --glow: rgba(168, 85, 247, 0.38);
+    --muted: #bfb4dc;
+    --line: rgba(192, 132, 252, 0.25);
+    --line-strong: rgba(216, 180, 254, 0.58);
+    --glow: rgba(168, 85, 247, 0.42);
     --danger: #fb7185;
     --ok: #34d399;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -83,7 +83,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     z-index: 0;
     pointer-events: none;
     background: #05020d;
-    filter: brightness(0.66) contrast(1.1) saturate(1.15);
+    filter: brightness(0.65) contrast(1.1) saturate(1.18);
     transform: translateZ(0);
 }
 
@@ -93,8 +93,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     z-index: 1;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 75% 50% at 80% 15%, rgba(168, 85, 247, 0.28), transparent 65%),
-        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(109, 40, 217, 0.24), transparent 65%),
+        radial-gradient(ellipse 75% 50% at 80% 15%, rgba(168, 85, 247, 0.3), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(109, 40, 217, 0.25), transparent 65%),
         linear-gradient(180deg, rgba(5, 2, 13, 0.68) 0%, rgba(5, 2, 13, 0.44) 48%, rgba(5, 2, 13, 0.94) 90%, #05020d 100%);
 }
 
@@ -172,7 +172,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     justify-content: space-between;
     gap: 10px;
     padding: calc(10px + env(safe-area-inset-top)) clamp(14px, 4vw, 44px) 10px;
-    background: rgba(7, 3, 18, 0.78);
+    background: rgba(7, 3, 18, 0.8);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--line);
@@ -360,16 +360,18 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .drawer {
     position: fixed;
     top: 0; right: 0; bottom: 0;
-    width: min(360px, 86vw);
+    width: min(390px, 90vw);
     z-index: 34;
-    background: linear-gradient(175deg, rgba(16, 7, 36, 0.98), rgba(7, 3, 17, 0.99));
+    background: linear-gradient(175deg, rgba(18, 8, 40, 0.99), rgba(7, 3, 17, 0.995));
     border-left: 1px solid var(--line-strong);
-    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.75);
-    padding: calc(74px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.78);
+    padding: calc(74px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
     transform: translate3d(104%, 0, 0);
-    transition: transform 0.3s var(--ease-out);
+    transition: transform 0.32s var(--ease-out);
     visibility: hidden;
+    scroll-behavior: smooth;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
 }
@@ -387,7 +389,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .drawer nav button.menu-link {
     position: relative;
     width: 100%;
-    min-height: 52px;
+    min-height: 50px;
     background: transparent;
     border: 0;
     text-align: left;
@@ -396,9 +398,9 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     grid-template-columns: 36px 1fr auto;
     align-items: center;
     gap: 8px;
-    padding: 14px 22px;
+    padding: 13px 22px;
     border-bottom: 1px solid rgba(192, 132, 252, 0.12);
-    font-size: 15.5px;
+    font-size: 15px;
     transition: background-color 0.2s, padding-left 0.2s var(--ease-out);
 }
 .drawer nav button.menu-link em {
@@ -419,6 +421,81 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     width: 3px;
     background: linear-gradient(180deg, #fff, var(--purple));
 }
+
+.drawer-key-checker {
+    margin: 14px 18px 0;
+    padding: 15px;
+    border-radius: 18px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(160deg, rgba(32, 14, 72, 0.78), rgba(9, 4, 22, 0.96));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.drawer-kc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.drawer-kc-head b {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    color: #fff;
+}
+.drawer-kc-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    background: rgba(168, 85, 247, 0.2);
+    color: var(--purple-soft);
+}
+.drawer-kc-input-row {
+    display: flex;
+    gap: 7px;
+}
+.drawer-kc-input-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(192, 132, 252, 0.36);
+    background: rgba(5, 2, 14, 0.95);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+}
+.drawer-kc-input-row input:focus {
+    border-color: var(--purple-bright);
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.22);
+}
+.drawer-kc-result {
+    padding: 11px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(192, 132, 252, 0.26);
+    background: rgba(5, 2, 13, 0.92);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.62;
+    color: var(--purple-soft);
+    word-break: break-word;
+}
+.drawer-kc-result.ok {
+    border-color: rgba(52, 211, 153, 0.62);
+    background: rgba(16, 185, 129, 0.14);
+    color: #d1fae5;
+}
+.drawer-kc-result.err {
+    border-color: rgba(251, 113, 133, 0.58);
+    background: rgba(251, 113, 133, 0.12);
+    color: #fecdd3;
+}
+
 .d-foot {
     margin-top: auto;
     padding: 20px 22px 0;
@@ -1068,6 +1145,13 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     animation: fadeUp 0.24s var(--ease-out) both;
 }
 
+.tx-modal.paid-focus #txSummaryBox,
+.tx-modal.paid-focus #step1Box,
+.tx-modal.paid-focus #qrisDanaBox,
+.tx-modal.paid-focus #modalCsBox {
+    display: none !important;
+}
+
 .tx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tx-head h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18.5px; }
 .tx-close {
@@ -1187,15 +1271,20 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     display: none;
 }
 .tx-result.show { display: block; }
+.tx-modal.paid-focus .tx-result {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
 
 .paid-success-card {
     display: flex;
     flex-direction: column;
     gap: 13px;
-    padding: 16px;
-    border-radius: 18px;
-    border: 1px solid rgba(52, 211, 153, 0.68);
-    background: linear-gradient(155deg, rgba(16, 185, 129, 0.22), rgba(14, 6, 30, 0.99));
+    padding: 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(52, 211, 153, 0.72);
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.24), rgba(14, 6, 30, 0.99));
     animation: fadeUp 0.24s var(--ease-out) both;
 }
 .paid-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -1221,10 +1310,10 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     font-weight: 700;
 }
 .paid-key-box {
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(192, 132, 252, 0.5);
-    background: rgba(5, 2, 13, 0.95);
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid rgba(192, 132, 252, 0.55);
+    background: rgba(5, 2, 13, 0.96);
     text-align: center;
 }
 .paid-key-caption {
@@ -1236,7 +1325,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 }
 .paid-key-hero {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 700;
     color: #fff;
     word-break: break-all;
@@ -1427,7 +1516,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     </div>
 </div>
 
-<audio id="hanxAudio" loop autoplay preload="auto"></audio>
+<audio id="hanxAudio" loop autoplay playsinline preload="auto"></audio>
 
 <header class="topbar" id="topbar">
     <a href="#home" data-view="home" class="brand">
@@ -1480,6 +1569,19 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
         <button type="button" class="menu-link" data-view="contact"><em>05</em><b id="navContact">Customer Service</b><span class="arrow-right">→</span></button>
         <button type="button" class="menu-link redeem-item" data-view="redeem"><em>06</em><b id="navRedeem">Redeem Key</b><span class="arrow-right">→</span></button>
     </nav>
+
+    <div class="drawer-key-checker" id="drawerKeyChecker">
+        <div class="drawer-kc-head">
+            <b id="drawerKcTitle">⏱ Cek Key &amp; Waktu</b>
+            <span class="drawer-kc-pill" id="drawerKcBadge">TIMER LIVE</span>
+        </div>
+        <div class="drawer-kc-input-row">
+            <input type="text" id="drawerKcInput" placeholder="HANX-3D-XXXXXXXX" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn primary" id="drawerKcBtn" style="min-height:40px;padding:8px 12px;font-size:11px;">Cek</button>
+        </div>
+        <div class="drawer-kc-result" id="drawerKcResult">Masukkan kode key atau Order ID untuk melihat status, username Roblox, dan sisa waktu aktif.</div>
+    </div>
+
     <div class="d-foot">HANX HUB © 2026</div>
 </aside>
 
@@ -1623,14 +1725,13 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
     <div class="delivered-box" id="webDeliveredBox">
         <div class="delivered-header">
-            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — Key Tercatat</h4>
-            <span class="delivered-pill">1X REDEEM • GABISA REDEEM LAGI</span>
+            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — Key VIP</h4>
+            <span class="delivered-pill">HANX HUB VIP</span>
         </div>
         <div class="delivered-key-line" id="deliveredKeyCode">-</div>
         <div class="delivered-meta-text" id="deliveredMeta"></div>
         <div class="actions">
-            <button type="button" class="btn primary" id="copyDeliveredKeyBtn">Salin Key</button>
-            <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Sudah Di-Redeem (Terkunci)</button>
+            <button type="button" class="btn primary" id="copyDeliveredKeyBtn">📋 Salin Key VIP</button>
         </div>
     </div>
 </section>
@@ -1747,7 +1848,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 </section>
 
 <div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
-    <div class="tx-modal">
+    <div class="tx-modal" id="txModalCard">
         <div class="tx-head">
             <h3 id="txModalTitle">Pembayaran Saweria — HANX HUB</h3>
             <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
@@ -1913,6 +2014,8 @@ const I18N = {
         navAbout: 'About',
         navContact: 'Customer Service',
         navRedeem: 'Redeem Key',
+        drawerKcTitle: '⏱ Cek Key & Waktu',
+        drawerKcBadge: 'TIMER LIVE',
         heroDesc: 'HANX HUB script loader, key VIP harian mulai Rp 3.000/hari dengan diskon mulai 3 hari, dan 1 key bisa akses semua script & fitur VIP tanpa login.',
         heroScriptsBtn: 'Daftar Script →',
         heroBuyBtn: '🔑 Beli Key',
@@ -1968,6 +2071,7 @@ const I18N = {
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Contoh: HanxPlayer123',
         phCsChat: 'Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan...',
+        phDrawerKc: 'HANX-3D-XXXX atau HXORD-...',
         robotText: 'Saya bukan robot'
     },
     en: {
@@ -1980,6 +2084,8 @@ const I18N = {
         navAbout: 'About',
         navContact: 'Customer Service',
         navRedeem: 'Redeem Key',
+        drawerKcTitle: '⏱ Key & Time Check',
+        drawerKcBadge: 'LIVE TIMER',
         heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 3.000/day with discounts from 3 days, and 1 key unlocks all VIP scripts & features with no login.',
         heroScriptsBtn: 'Script List →',
         heroBuyBtn: '🔑 Buy Key',
@@ -2035,6 +2141,7 @@ const I18N = {
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Example: HanxPlayer123',
         phCsChat: 'Ask anything or write your report reason first before clicking Send Report...',
+        phDrawerKc: 'HANX-3D-XXXX or HXORD-...',
         robotText: "I'm not a robot"
     }
 };
@@ -2043,6 +2150,8 @@ let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
 let currentDraftOrder = null;
 let pollTimerId = null;
 let realtimeSocket = null;
+let drawerCountdownId = null;
+let lastCheckedOrderRecord = null;
 let csNotifCount = 1;
 let csChatClosed = localStorage.getItem(CS_CHAT_CLOSED_STORAGE) === '1';
 let isSubmittingReport = false;
@@ -2093,6 +2202,23 @@ function formatDateTimeIndo(isoStr) {
         hour: '2-digit',
         minute: '2-digit'
     }) + ' WIB';
+}
+
+function formatRemainingTime(expiresAtIso) {
+    if (!expiresAtIso) return currentLang === 'en' ? 'Not set' : 'Belum aktif';
+    const diffMs = new Date(expiresAtIso).getTime() - Date.now();
+    if (isNaN(diffMs) || diffMs <= 0) {
+        return currentLang === 'en' ? 'Expired' : 'Kedaluwarsa';
+    }
+    const totalSec = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const parts = [];
+    if (days > 0) parts.push(`${days}${currentLang === 'en' ? 'd' : 'h'}`);
+    parts.push(`${String(hours).padStart(2, '0')}j ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}d`);
+    return parts.join(' ');
 }
 
 function formatClockNow() {
@@ -2204,6 +2330,8 @@ function applyLanguage(lang) {
     document.getElementById('redeemCodeInput').placeholder = t.phRedeem;
     const robInp = document.getElementById('txBuyerRobloxUsername');
     if (robInp) robInp.placeholder = t.phRobloxUsername;
+    const dkcInp = document.getElementById('drawerKcInput');
+    if (dkcInp) dkcInp.placeholder = t.phDrawerKc;
 
     if (!csChatClosed) {
         document.getElementById('csChatInput').placeholder = t.phCsChat;
@@ -2218,6 +2346,7 @@ function applyLanguage(lang) {
     renderBuyerConfirmationBanner();
     updateCustomPreview();
     renderLastDeliveredBox();
+    renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
 }
 
 const langBtn = document.getElementById('langBtn');
@@ -2240,6 +2369,10 @@ function toggleMenu(force) {
     menuBtn.classList.toggle('open', open);
     if (open) {
         drawer.scrollTo({ top: 0, behavior: 'smooth' });
+        const seed = sessionPurchasedRecord?.key_code || sessionActiveOrder?.order_id || '';
+        const inp = document.getElementById('drawerKcInput');
+        if (inp && seed && !inp.value.trim()) inp.value = seed;
+        renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
     }
 }
 
@@ -2363,6 +2496,106 @@ audio?.addEventListener('canplay', () => {
 });
 
 unlockEvents.forEach(evt => window.addEventListener(evt, tryPlayMedia, { passive: true }));
+
+function renderDrawerKeyInfo(record) {
+    const resEl = document.getElementById('drawerKcResult');
+    if (!resEl) return;
+    if (!record) {
+        resEl.className = 'drawer-kc-result';
+        resEl.textContent = currentLang === 'en'
+            ? 'Enter a key code or Order ID to view status, Roblox username, and remaining time.'
+            : 'Masukkan kode key atau Order ID untuk melihat status, username Roblox, dan sisa waktu aktif.';
+        return;
+    }
+
+    const code = record.key_code ? String(record.key_code).toUpperCase() : '-';
+    const oid = record.order_id ? String(record.order_id).toUpperCase() : '-';
+    const rob = record.roblox_username || '-';
+    const days = record.days ? `${record.days} ${currentLang === 'en' ? 'Days' : 'Hari'}` : '-';
+    const status = String(record.status || (record.key_code ? 'PAID' : 'PENDING')).toUpperCase();
+    const rem = record.expires_at ? formatRemainingTime(record.expires_at) : '-';
+    const expStr = record.expires_at ? formatDateTimeIndo(record.expires_at) : '-';
+
+    const isActive = status === 'PAID' && record.expires_at && !isExpiredIso(record.expires_at);
+    resEl.className = `drawer-kc-result ${isActive ? 'ok' : (status === 'PENDING' ? '' : 'err')}`;
+    resEl.innerHTML =
+        `KEY: <b>${escapeHtml(code)}</b><br/>` +
+        `ORDER: <b>${escapeHtml(oid)}</b><br/>` +
+        `ROBLOX: <b>${escapeHtml(rob)}</b> • ${escapeHtml(days)}<br/>` +
+        `STATUS: <b>${escapeHtml(status)}</b><br/>` +
+        `SISA WAKTU: <b>${escapeHtml(rem)}</b><br/>` +
+        `BERLAKU S/D: <b>${escapeHtml(expStr)}</b>`;
+}
+
+async function lookupKeyOrOrder(rawQuery) {
+    const q = String(rawQuery || '').trim().toUpperCase();
+    const resEl = document.getElementById('drawerKcResult');
+    if (!q) {
+        renderDrawerKeyInfo(sessionPurchasedRecord || sessionActiveOrder);
+        return;
+    }
+    if (resEl) {
+        resEl.className = 'drawer-kc-result';
+        resEl.textContent = currentLang === 'en' ? 'Checking key & timer...' : 'Mengecek key & waktu aktif...';
+    }
+
+    const filterField = q.startsWith('HXORD-') ? 'order_id' : 'key_code';
+    try {
+        const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/hanx_orders?${filterField}=eq.${encodeURIComponent(q)}&select=*&limit=1`,
+            {
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                }
+            }
+        );
+        if (res.ok) {
+            const rows = await res.json().catch(() => []);
+            if (Array.isArray(rows) && rows[0]) {
+                lastCheckedOrderRecord = rows[0];
+                renderDrawerKeyInfo(lastCheckedOrderRecord);
+                return;
+            }
+        }
+    } catch (_) {}
+
+    if (
+        sessionPurchasedRecord &&
+        (String(sessionPurchasedRecord.key_code || '').toUpperCase() === q ||
+            String(sessionPurchasedRecord.order_id || '').toUpperCase() === q)
+    ) {
+        lastCheckedOrderRecord = sessionPurchasedRecord;
+        renderDrawerKeyInfo(lastCheckedOrderRecord);
+        return;
+    }
+
+    if (resEl) {
+        resEl.className = 'drawer-kc-result err';
+        resEl.textContent = currentLang === 'en'
+            ? `Key/Order "${q}" not found.`
+            : `Key atau Order "${q}" tidak ditemukan.`;
+    }
+}
+
+document.getElementById('drawerKcBtn')?.addEventListener('click', () => {
+    forcePlayAudio();
+    lookupKeyOrOrder(document.getElementById('drawerKcInput')?.value || '');
+});
+
+document.getElementById('drawerKcInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        forcePlayAudio();
+        lookupKeyOrOrder(e.currentTarget.value);
+    }
+});
+
+drawerCountdownId = setInterval(() => {
+    if (drawer?.classList.contains('show')) {
+        renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
+    }
+}, 1000);
 
 const reportToast = document.getElementById('reportToast');
 const reportToastDismissBtn = document.getElementById('reportToastDismissBtn');
@@ -2782,6 +3015,7 @@ csFocusInputBtn?.addEventListener('click', () => {
 });
 
 const txModalBackdrop = document.getElementById('txModalBackdrop');
+const txModalCard = document.getElementById('txModalCard');
 const txCloseBtn = document.getElementById('txCloseBtn');
 const txOrderIdLabel = document.getElementById('txOrderIdLabel');
 const txPlanLabel = document.getElementById('txPlanLabel');
@@ -2810,7 +3044,6 @@ function renderLastDeliveredBox() {
     const box = document.getElementById('webDeliveredBox');
     const codeEl = document.getElementById('deliveredKeyCode');
     const metaEl = document.getElementById('deliveredMeta');
-    const redeemBtn = document.getElementById('activateDeliveredKeyBtn');
     if (!box || !codeEl || !metaEl) return;
 
     const lastRec = sessionPurchasedRecord;
@@ -2821,16 +3054,7 @@ function renderLastDeliveredBox() {
 
     codeEl.textContent = lastRec.key_code;
     const robLabel = lastRec.roblox_username ? ` • Roblox: ${lastRec.roblox_username}` : '';
-    const statusLabel = lastRec.already_redeemed
-        ? '1X REDEEM (SUDAH DIPAKAI)'
-        : 'SIAP REDEEM DI HANX HUB (1X PAKAI)';
-    metaEl.textContent = `Order: ${lastRec.order_id}${robLabel} • Paket: ${lastRec.plan_label || (lastRec.days + ' Hari')} • Exp: ${formatDateTimeIndo(lastRec.expires_at)} • Status: ${statusLabel}`;
-    if (redeemBtn) {
-        redeemBtn.disabled = Boolean(lastRec.already_redeemed);
-        redeemBtn.textContent = lastRec.already_redeemed
-            ? 'Sudah Di-Redeem (Gabisa Redeem Lagi)'
-            : 'Redeem Sekarang';
-    }
+    metaEl.textContent = `Order: ${lastRec.order_id}${robLabel} • Paket: ${lastRec.plan_label || (lastRec.days + ' Hari')} • Sisa: ${formatRemainingTime(lastRec.expires_at)} • Exp: ${formatDateTimeIndo(lastRec.expires_at)}`;
     box.classList.add('show');
 }
 
@@ -2842,7 +3066,7 @@ function renderBuyerConfirmationBanner() {
 
     appendCsChatMessage(
         'bot',
-        `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${activeOrd.days} Hari (${activeOrd.key_code || '-'}) siap di-redeem 1x di HANX HUB.`,
+        `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${activeOrd.days} Hari (${activeOrd.key_code || '-'}) siap dipakai di HANX HUB.`,
         formatClockNow()
     );
 }
@@ -2863,6 +3087,7 @@ function buildOrderSummaryText() {
 function openTransactionModal(days) {
     forcePlayAudio();
     stopPolling();
+    txModalCard?.classList.remove('paid-focus');
     const calc = calculatePricing(days);
     const orderId = generateOrderId();
     currentDraftOrder = {
@@ -2903,10 +3128,12 @@ function openTransactionModal(days) {
         txCreateOrderBtn.style.display = 'inline-flex';
     }
     txModalBackdrop?.classList.add('open');
+    txModalCard?.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeTransactionModal() {
     stopPolling();
+    txModalCard?.classList.remove('paid-focus');
     txModalBackdrop?.classList.remove('open');
 }
 
@@ -3012,6 +3239,7 @@ function handleOrderPaidConfirmed(orderRow) {
         discount_percent: currentDraftOrder.discountPercent,
         price: currentDraftOrder.finalTotal,
         method: 'SAWERIA',
+        status: 'PAID',
         already_redeemed: false,
         activated_at: nowIso,
         expires_at: expiresAt
@@ -3028,24 +3256,22 @@ function handleOrderPaidConfirmed(orderRow) {
         expires_at: expiresAt
     };
 
+    lastCheckedOrderRecord = sessionPurchasedRecord;
     renderLastDeliveredBox();
     renderBuyerConfirmationBanner();
+    renderDrawerKeyInfo(sessionPurchasedRecord);
 
-    if (qrisPollStatus) {
-        qrisPollStatus.textContent = 'Status: PAID — Pembayaran Saweria terkonfirmasi & key VIP siap dipakai di HANX HUB.';
-        qrisPollStatus.style.color = '#6ee7b7';
-    }
-
+    txModalCard?.classList.add('paid-focus');
     if (txResultBox) {
         txResultBox.className = 'tx-result show';
         txResultBox.innerHTML = `
-            <div class="paid-success-card">
+            <div class="paid-success-card" id="paidFocusCard">
                 <div class="paid-top-row">
                     <span class="paid-badge-ok">✓ STATUS: PAID (TERKONFIRMASI)</span>
                     <span class="paid-all-vip-tag">HANX HUB VIP READY</span>
                 </div>
                 <div class="paid-key-box">
-                    <span class="paid-key-caption">SALIN KEY INI KE HANX HUB DI ROBLOX</span>
+                    <span class="paid-key-caption">SALIN KEY VIP KAMU</span>
                     <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                 </div>
                 <div class="paid-meta-grid">
@@ -3072,6 +3298,8 @@ function handleOrderPaidConfirmed(orderRow) {
             copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), '📋 Salin Key VIP');
         });
         document.getElementById('paidModalDoneBtn')?.addEventListener('click', closeTransactionModal);
+        const focusCard = document.getElementById('paidFocusCard');
+        focusCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 }
 
@@ -3193,16 +3421,7 @@ txManualCheckBtn?.addEventListener('click', async () => {
 
 document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', () => {
     const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
-    if (k && k !== '-') copyText(k, document.getElementById('copyDeliveredKeyBtn'), currentLang === 'en' ? 'Copy Key' : 'Salin Key');
-});
-
-document.getElementById('activateDeliveredKeyBtn')?.addEventListener('click', () => {
-    const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
-    if (k && k !== '-') {
-        const inp = document.getElementById('redeemCodeInput');
-        if (inp) inp.value = k;
-        setActiveView('redeem');
-    }
+    if (k && k !== '-') copyText(k, document.getElementById('copyDeliveredKeyBtn'), currentLang === 'en' ? '📋 Copy Key VIP' : '📋 Salin Key VIP');
 });
 
 const redeemForm = document.getElementById('redeemForm');
@@ -3290,12 +3509,14 @@ bindRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
 
 purgeSessionTraces();
 initAudioSource();
+forcePlayAudio();
 applyLanguage(currentLang);
 renderLastDeliveredBox();
 renderBuyerConfirmationBanner();
 updateCustomPreview();
 ensureInitialBotGreeting(false);
 syncAndRenderReports();
+window.addEventListener('load', forcePlayAudio, { once: true });
 window.addEventListener('focus', () => {
     forcePlayAudio();
     syncAdminRepliesIntoMemberChat();
