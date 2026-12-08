@@ -14,60 +14,51 @@ function getEnvConfig() {
   return { url, key };
 }
 
-function extractOrderId(body) {
-  const src = body && typeof body === "object" ? body : {};
-  const nested = src.data && typeof src.data === "object" ? src.data : {};
-  const candidates = [
-    src.message,
-    src.note,
-    src.comment,
-    src.order_id,
-    src.orderId,
-    src.order_code,
-    src.orderCode,
-    nested.message,
-    nested.note,
-    nested.order_id,
-    nested.order_code,
-  ];
+function calcPrice(days) {
+  const raw = Number(days);
+  const d = Number.isFinite(raw)
+    ? Math.max(1, Math.min(365, Math.floor(raw)))
+    : 1;
 
-  for (const val of candidates) {
-    if (typeof val === "string") {
-      const match = val.toUpperCase().match(/HXORD-[A-Z0-9-]+/);
-      if (match) return match[0];
+  const base = d * 2000;
+  let discountPct = 0;
+  if (d >= 30) discountPct = 40;
+  else if (d >= 14) discountPct = 30;
+  else if (d >= 7) discountPct = 20;
+  else if (d >= 3) discountPct = 10;
+
+  const discountAmount = Math.round((base * discountPct) / 100);
+  const totalPrice = Math.max(2000, base - discountAmount);
+  return { days: d, base, discountPct, discountAmount, totalPrice };
+}
+
+function makeOrderId() {
+  const partA = Date.now().toString(36).toUpperCase();
+  const partB = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `HXORD-${partA}-${partB}`;
+}
+
+function parseJsonBody(req) {
+  let body = req.body;
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body || "{}");
+    } catch (_) {
+      body = {};
     }
   }
-  return "";
-}
-
-function generateVipKey(days) {
-  const safeDays = Math.max(1, Math.min(365, Number(days) || 1));
-  const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
-  return `HANX-${safeDays}D-${rand}`;
-}
-
-async function sbFetch(url, key, path, options = {}) {
-  const res = await fetch(`${url}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-      ...(options.headers || {}),
-    },
-  });
-  const text = await res.text();
-  let json = null;
-  try {
-    json = text ? JSON.parse(text) : null;
-  } catch (_) {
-    json = null;
-  }
-  return { ok: res.ok, status: res.status, json, text };
+  return body && typeof body === "object" ? body : {};
 }
 
 module.exports = async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
@@ -81,121 +72,77 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    let body = req.body;
-    if (typeof body === "string") {
-      try {
-        body = JSON.parse(body || "{}");
-      } catch (_) {
-        body = {};
-      }
-    }
-    if (!body || typeof body !== "object") {
-      body = {};
-    }
+    const body = parseJsonBody(req);
+    const robloxUsername = String(
+      body.roblox_username || body.robloxUsername || body.username || ""
+    ).trim();
+    const email = body.email ? String(body.email).trim() : null;
+    const paymentMethod = String(body.payment_method || "SAWERIA")
+      .trim()
+      .toUpperCase();
+    const pricing = calcPrice(body.days);
+    const orderId = makeOrderId();
 
-    const orderCode = extractOrderId(body);
-    const amount = Number(
-      body.amount_raw ??
-        body.amount ??
-        (body.data && body.data.amount_raw) ??
-        (body.data && body.data.amount) ??
-        0
-    );
-
-    if (!orderCode) {
+    if (!robloxUsername) {
       return res.status(400).json({
         ok: false,
-        error: "Order ID (HXORD-...) tidak ditemukan di pesan/catatan webhook.",
+        error: "Username Roblox wajib diisi.",
       });
     }
 
-    const encodedCode = encodeURIComponent(orderCode);
-    const lookup = await sbFetch(
-      url,
-      key,
-      `hanx_orders?order_id=eq.${encodedCode}&select=*&limit=1`,
-      { method: "GET" }
-    );
-
-    if (!lookup.ok) {
-      return res.status(500).json({
-        ok: false,
-        error: `Supabase lookup error (${lookup.status}): ${lookup.text}`,
-      });
-    }
-
-    const order = Array.isArray(lookup.json) ? lookup.json[0] : null;
-    if (!order) {
-      return res.status(404).json({
-        ok: false,
-        error: `Order ${orderCode} tidak ditemukan di hanx_orders.`,
-      });
-    }
-
-    const expectedAmount = Number(
-      order.total_price ?? order.amount ?? order.price ?? 0
-    );
-    if (expectedAmount > 0 && amount > 0 && amount < expectedAmount) {
-      return res.status(400).json({
-        ok: false,
-        error: `Nominal pembayaran (${amount}) kurang dari tagihan (${expectedAmount}).`,
-      });
-    }
-
-    const days = Math.max(1, Number(order.days) || 1);
-    const keyCode = order.key_code || generateVipKey(days);
-    const nowIso = new Date().toISOString();
-    const expiresAt =
-      order.expires_at ||
-      new Date(Date.now() + days * 86400 * 1000).toISOString();
-
-    const patchFields = {
-      status: "PAID",
-      paid_at: order.paid_at || nowIso,
-      key_code: keyCode,
-      expires_at: expiresAt,
+    const insertPayload = {
+      order_id: orderId,
+      roblox_username: robloxUsername,
+      email,
+      days: pricing.days,
+      amount: pricing.totalPrice,
+      payment_method: paymentMethod,
+      status: "PENDING",
     };
 
-    let patched = await sbFetch(url, key, `hanx_orders?order_id=eq.${encodedCode}`, {
-      method: "PATCH",
-      body: JSON.stringify(patchFields),
+    const dbRes = await fetch(`${url}/rest/v1/hanx_orders`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(insertPayload),
     });
 
-    if (!patched.ok && /paid_at|expires_at/i.test(patched.text || "")) {
-      patched = await sbFetch(url, key, `hanx_orders?order_id=eq.${encodedCode}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          status: "PAID",
-          key_code: keyCode,
-        }),
-      });
+    const rawText = await dbRes.text();
+    let parsed = null;
+    try {
+      parsed = rawText ? JSON.parse(rawText) : null;
+    } catch (_) {
+      parsed = null;
     }
 
-    if (!patched.ok) {
+    if (!dbRes.ok) {
       return res.status(500).json({
         ok: false,
-        error: `Supabase update error (${patched.status}): ${patched.text}`,
+        error: `Gagal menyimpan order ke hanx_orders (${dbRes.status}): ${rawText}`,
       });
     }
 
-    const updated =
-      Array.isArray(patched.json) && patched.json[0]
-        ? patched.json[0]
-        : { ...order, status: "PAID", paid_at: patchFields.paid_at, key_code: keyCode, expires_at: expiresAt };
-
+    const row = Array.isArray(parsed) && parsed[0] ? parsed[0] : insertPayload;
     return res.status(200).json({
       ok: true,
-      order_id: updated.order_id || orderCode,
-      status: updated.status,
-      key_code: updated.key_code,
-      roblox_username: updated.roblox_username || updated.bound_username || "",
-      days,
-      expires_at: updated.expires_at || expiresAt,
+      order: row,
+      order_id: row.order_id || orderId,
+      roblox_username: row.roblox_username || robloxUsername,
+      days: pricing.days,
+      base_price: pricing.base,
+      discount_pct: pricing.discountPct,
+      discount_amount: pricing.discountAmount,
+      amount: pricing.totalPrice,
+      status: row.status || "PENDING",
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
-      error: (err && err.message) || "Unhandled webhook error",
+      error: (err && err.message) || "Gagal membuat order.",
     });
   }
 };
