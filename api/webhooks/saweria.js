@@ -144,12 +144,14 @@ module.exports = async function handler(req, res) {
 
     const days = Math.max(1, Number(order.days) || 1);
     const keyCode = order.key_code || generateVipKey(days);
+    const nowIso = new Date().toISOString();
     const expiresAt =
       order.expires_at ||
       new Date(Date.now() + days * 86400 * 1000).toISOString();
 
     const patchFields = {
       status: "PAID",
+      paid_at: order.paid_at || nowIso,
       key_code: keyCode,
       expires_at: expiresAt,
     };
@@ -159,8 +161,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify(patchFields),
     });
 
-    // Jika kolom expires_at belum ada di tabel, coba update tanpa expires_at
-    if (!patched.ok && /expires_at/i.test(patched.text || "")) {
+    if (!patched.ok && /paid_at|expires_at/i.test(patched.text || "")) {
       patched = await sbFetch(url, key, `hanx_orders?order_id=eq.${encodedCode}`, {
         method: "PATCH",
         body: JSON.stringify({
@@ -180,7 +181,7 @@ module.exports = async function handler(req, res) {
     const updated =
       Array.isArray(patched.json) && patched.json[0]
         ? patched.json[0]
-        : { ...order, status: "PAID", key_code: keyCode, expires_at: expiresAt };
+        : { ...order, status: "PAID", paid_at: patchFields.paid_at, key_code: keyCode, expires_at: expiresAt };
 
     return res.status(200).json({
       ok: true,
