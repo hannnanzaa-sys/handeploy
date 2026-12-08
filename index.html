@@ -707,24 +707,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
     gap: 14px;
-    align-items: stretch;
-    width: 100%;
-}
-
-@media (max-width: 640px) {
-    .grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-}
-
-@media (max-width: 640px) {
-    .grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
 }
 
 .card {
@@ -1686,7 +1670,6 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     </div>
     <div class="grid">
         <div class="card featured">
-            <div class="card featured">
             <div class="proj-thumb">
                 <img
                     src="assets/vd-v5.jpg"
@@ -1727,6 +1710,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
             </div>
         </div>
     </div>
+</section>
 </section>
 
 <section class="view-page" id="view-buy">
