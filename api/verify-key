@@ -9,7 +9,7 @@ const supabase = createClient(
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const keyCode = String(body.key || "").trim().toUpperCase();
+    const keyCode = String(body.key || body.keyCode || body.code || "").trim().toUpperCase();
     const username = String(body.username || "").trim();
     const singleUse = body.singleUse !== false;
 
@@ -35,15 +35,21 @@ export async function POST(req: NextRequest) {
 
     const payload = typeof data === "object" && data !== null ? data : {};
     const isValid = payload.valid === true || payload.ok === true;
+    const days = Number(payload.days ?? 1) || 1;
+    const durationSeconds = Number(payload.durationSeconds ?? days * 86400) || 86400;
 
     return NextResponse.json({
       valid: isValid,
       key_code: payload.key_code || keyCode,
       roblox_username: payload.roblox_username || username,
-      days: payload.days ?? 1,
-      durationSeconds: payload.durationSeconds ?? 86400,
+      days,
+      durationSeconds,
       expires_at: payload.expires_at ?? null,
-      message: payload.message || (isValid ? "Key VIP aktif." : "Key tidak valid."),
+      message:
+        payload.message ||
+        (isValid
+          ? "Key VIP aktif."
+          : "Key tidak valid, sudah terpakai, atau username Roblox tidak cocok."),
     });
   } catch (err: any) {
     return NextResponse.json(
