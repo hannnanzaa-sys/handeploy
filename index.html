@@ -707,7 +707,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
     gap: 14px;
 }
 
@@ -737,6 +737,60 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     background: linear-gradient(160deg, rgba(46, 16, 101, 0.65), rgba(14, 7, 32, 0.88));
 }
 
+.card.coming-soon {
+    border-style: dashed;
+    border-color: rgba(192, 132, 252, 0.32);
+    background: rgba(11, 5, 26, 0.68);
+}
+
+.proj-thumb {
+    position: relative;
+    width: 100%;
+    height: 136px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    background: radial-gradient(circle at 30% 25%, rgba(168, 85, 247, 0.35), rgba(8, 3, 20, 0.96));
+    display: grid;
+    place-items: center;
+}
+.proj-thumb img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.38s var(--ease-out);
+}
+.card:hover .proj-thumb img {
+    transform: scale(1.05);
+}
+.proj-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: linear-gradient(180deg, rgba(5, 2, 13, 0.08) 0%, rgba(5, 2, 13, 0.68) 100%);
+    pointer-events: none;
+}
+.proj-thumb-placeholder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--purple-soft);
+    opacity: 0.78;
+}
+.proj-thumb-placeholder span {
+    font-size: 20px;
+}
+
 .card-top-badges {
     display: flex;
     align-items: center;
@@ -758,6 +812,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .price-tag { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: #ffffff; }
 
 .status {
+    width: fit-content;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     padding: 4px 10px;
@@ -765,6 +820,11 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border: 1px solid var(--line-strong);
     background: rgba(168, 85, 247, 0.16);
     color: var(--purple-soft);
+}
+.status.soon {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.12);
+    color: #fde68a;
 }
 .disc-badge {
     font-family: 'JetBrains Mono', monospace;
@@ -1516,7 +1576,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     </div>
 </div>
 
-<audio id="hanxAudio" loop autoplay playsinline preload="auto"></audio>
+<audio id="hanxAudio" src="assets/music.mp3" loop autoplay playsinline preload="auto"></audio>
 
 <header class="topbar" id="topbar">
     <a href="#home" data-view="home" class="brand">
@@ -1526,8 +1586,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
                 id="brandImg"
                 src="assets/logo.png"
                 alt="HANX HUB Logo"
-                data-alt="deploy/assets/logo.png"
-                onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
+                onerror="this.style.display='none';"
             />
         </div>
         <div class="bt">
@@ -1611,30 +1670,44 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     </div>
     <div class="grid">
         <div class="card featured">
-            <span class="status">ACTIVE • ALL VIP</span>
-            <h3>HANX Hub V5</h3>
-            <p id="p1Desc">Loader utama HANX HUB dengan antarmuka dark purple untuk mobile &amp; PC.</p>
+            <div class="proj-thumb">
+                <div class="proj-thumb-placeholder"><span>⚡</span><div>VIOLENCE DISTRICT</div></div>
+                <img
+                    src="assets/vd-v5.jpg"
+                    alt="Violence District — HANX Hub V5"
+                    onerror="if(!this.dataset.pngTried){this.dataset.pngTried='1';this.src='assets/vd-v5.png';}else{this.style.display='none';}"
+                />
+            </div>
+            <span class="status">VIOLENCE DISTRICT • ACTIVE</span>
+            <h3>Violence District — V5</h3>
+            <p id="p1Desc">Script utama HANX HUB untuk Violence District (Auto Parry, Skillcheck, ESP, Twist of Fate) di mobile &amp; PC.</p>
             <div class="row">
                 <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'>Salin</button>
                 <button type="button" class="btn primary" data-view="buy">Beli Key</button>
             </div>
         </div>
-        <div class="card">
-            <span class="status">ACTIVE • ALL VIP</span>
-            <h3>Auto Parry Pro</h3>
-            <p id="p2Desc">Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.</p>
+
+        <div class="card coming-soon">
+            <div class="proj-thumb">
+                <div class="proj-thumb-placeholder"><span>⏳</span><div>COMING SOON</div></div>
+            </div>
+            <span class="status soon">COMING SOON</span>
+            <h3>Project #02</h3>
+            <p id="p2Desc">Script game berikutnya sedang dalam tahap pengembangan &amp; pengujian oleh tim HANX HUB.</p>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost" disabled>Coming Soon</button>
             </div>
         </div>
-        <div class="card">
-            <span class="status">ACTIVE • ALL VIP</span>
-            <h3>Auto Skillcheck</h3>
-            <p id="p3Desc">Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.</p>
+
+        <div class="card coming-soon">
+            <div class="proj-thumb">
+                <div class="proj-thumb-placeholder"><span>⏳</span><div>COMING SOON</div></div>
+            </div>
+            <span class="status soon">COMING SOON</span>
+            <h3>Project #03</h3>
+            <p id="p3Desc">Modul dan game baru akan otomatis terbuka dengan 1 key VIP HANX HUB yang sama setelah rilis.</p>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost" disabled>Coming Soon</button>
             </div>
         </div>
     </div>
@@ -1981,9 +2054,7 @@ function isKeyAlreadyUsedInSession(code) {
 }
 
 const SCRIPT_LOADERS = {
-    'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()',
-    'Auto Parry Pro': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()',
-    'Auto Skillcheck': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'
+    'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'
 };
 
 function calculatePricing(days) {
@@ -2024,9 +2095,9 @@ const I18N = {
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script & fitur VIP.',
-        p1Desc: 'Loader utama HANX HUB dengan antarmuka dark purple untuk mobile & PC.',
-        p2Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.',
-        p3Desc: 'Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.',
+        p1Desc: 'Script utama HANX HUB untuk Violence District (Auto Parry, Skillcheck, ESP, Twist of Fate) di mobile & PC.',
+        p2Desc: 'Script game berikutnya sedang dalam tahap pengembangan & pengujian oleh tim HANX HUB.',
+        p3Desc: 'Modul dan game baru akan otomatis terbuka dengan 1 key VIP HANX HUB yang sama setelah rilis.',
         buyKicker: 'Buy Key',
         buyHeading: 'Beli Key HANX HUB',
         buySub: 'Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.',
@@ -2094,9 +2165,9 @@ const I18N = {
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'HANX HUB script list for mobile and PC — 1 active VIP key unlocks all VIP scripts & features.',
-        p1Desc: 'Main HANX HUB loader with dark purple UI for mobile & PC.',
-        p2Desc: 'HANX HUB auto parry module with fast and steady attack detection.',
-        p3Desc: 'HANX HUB auto skillcheck module with normal, perfect, and instant modes.',
+        p1Desc: 'Main HANX HUB script for Violence District (Auto Parry, Skillcheck, ESP, Twist of Fate) on mobile & PC.',
+        p2Desc: 'The next game script is currently under development and testing by the HANX HUB team.',
+        p3Desc: 'Upcoming games and modules will unlock automatically with the same HANX HUB VIP key upon release.',
         buyKicker: 'Buy Key',
         buyHeading: 'Buy HANX HUB Key',
         buySub: 'Enter your Roblox Username when buying — only that username can use the key with no login hassle.',
@@ -2435,23 +2506,13 @@ document.querySelectorAll('.copy-script').forEach(btn => {
     });
 });
 
-const AUDIO_CANDIDATES = ['assets/music.mp3', 'deploy/assets/music.mp3', './music.mp3'];
-let audioCandidateIdx = 0;
 let userMutedMusic = false;
 
 function initAudioSource() {
     if (!audio) return;
-    if (!audio.src) audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
+    if (!audio.getAttribute('src')) audio.setAttribute('src', 'assets/music.mp3');
     audio.volume = 0.85;
 }
-
-audio?.addEventListener('error', () => {
-    audioCandidateIdx += 1;
-    if (audioCandidateIdx < AUDIO_CANDIDATES.length) {
-        audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
-        if (!userMutedMusic) audio.play().then(syncMusicUi).catch(() => {});
-    }
-});
 
 function syncMusicUi() {
     if (!musicBtn || !audio) return;
