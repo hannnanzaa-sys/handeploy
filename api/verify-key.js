@@ -1,17 +1,18 @@
-const { createClient } = require("@supabase/supabase-js");
-
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Hanx-Hub, X-Hanx-UserId");
 
   if (req.method === "OPTIONS") return res.status(200).end();
 
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+
   if (req.method === "GET") {
     return res.status(200).json({
       ok: true,
-      hasUrl: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL),
-      hasServiceKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
+      hasUrl: Boolean(supabaseUrl),
+      hasServiceKey: Boolean(serviceKey)
     });
   }
 
@@ -20,17 +21,13 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
+    if (!supabaseUrl || !serviceKey) {
       return res.status(500).json({
         valid: false,
-        message: "ENV SUPABASE belum diset di Vercel"
+        message: "ENV Supabase belum lengkap di Vercel."
       });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const keyCode = String(body.key || body.keyCode || body.key_code || body.code || "").trim().toUpperCase();
     const username = String(body.username || body.roblox_username || "").trim();
@@ -39,15 +36,24 @@ module.exports = async (req, res) => {
       return res.status(400).json({ valid: false, message: "Key dan username wajib diisi." });
     }
 
-    const { data: order, error: findErr } = await supabase
-      .from("hanx_orders")
-      .select("*")
-      .eq("key_code", keyCode)
-      .maybeSingle();
+    const headers = {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json"
+    };
 
-    if (findErr) {
-      return res.status(500).json({ valid: false, message: "DB select error: " + findErr.message });
+    const findRes = await fetch(
+      `${supabaseUrl}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(keyCode)}&select=*&limit=1`,
+      { method: "GET", headers }
+    );
+
+    if (!findRes.ok) {
+      const errText = await findRes.text();
+      return res.status(500).json({ valid: false, message: "DB select error: " + errText });
     }
+
+    const rows = await findRes.json();
+    const order = Array.isArray(rows) ? rows[0] : null;
 
     if (!order) {
       return res.status(404).json({ valid: false, message: "Key tidak ditemukan." });
@@ -63,24 +69,29 @@ module.exports = async (req, res) => {
     }
 
     if (order.roblox_username && String(order.roblox_username).toLowerCase() !== username.toLowerCase()) {
-      return res.status(403).json({ valid: false, message: "Key terdaftar untuk user lain: " + order.roblox_username });
+      return res.status(403).json({ valid: false, message: "Key milik user lain: " + order.roblox_username });
     }
 
     const days = Number(order.duration_days || order.days || 1);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + days * 86400 * 1000).toISOString();
 
-    const { error: updErr } = await supabase
-      .from("hanx_orders")
-      .update({
-        redeemed_at: now.toISOString(),
-        expires_at: expiresAt,
-        roblox_username: order.roblox_username || username
-      })
-      .eq("id", order.id);
+    const updRes = await fetch(
+      `${supabaseUrl}/rest/v1/hanx_orders?id=eq.${encodeURIComponent(order.id)}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=representation" },
+        body: JSON.stringify({
+          redeemed_at: now.toISOString(),
+          expires_at: expiresAt,
+          roblox_username: order.roblox_username || username
+        })
+      }
+    );
 
-    if (updErr) {
-      return res.status(500).json({ valid: false, message: "DB update error: " + updErr.message });
+    if (!updRes.ok) {
+      const errText = await updRes.text();
+      return res.status(500).json({ valid: false, message: "DB update error: " + errText });
     }
 
     return res.status(200).json({
@@ -90,7 +101,7 @@ module.exports = async (req, res) => {
       days,
       duration_days: days,
       expires_at: expiresAt,
-      message: "VIP aktif (" + days + " hari)"
+      message: `VIP aktif (${days} hari)`
     });
   } catch (err) {
     return res.status(500).json({
@@ -98,4 +109,4 @@ module.exports = async (req, res) => {
       message: "Crash: " + (err && err.message ? err.message : String(err))
     });
   }
-};
+}
