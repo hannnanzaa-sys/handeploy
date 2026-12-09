@@ -18,8 +18,8 @@ export default async function handler(req, res) {
     });
   }
 
-  if (req.method !== "POST") {
-    return res.status(405).json({
+  const deny = (status, message) =>
+    res.status(status).json({
       ok: false,
       success: false,
       valid: false,
@@ -27,39 +27,35 @@ export default async function handler(req, res) {
       isVip: false,
       is_vip: false,
       role: "FREE",
-      message: "Method not allowed"
+      tier: "FREE",
+      message
     });
+
+  if (req.method !== "POST") {
+    return deny(405, "Method not allowed");
   }
 
   try {
     if (!supabaseUrl || !serviceKey) {
-      return res.status(500).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "ENV Supabase belum lengkap di Vercel."
-      });
+      return deny(500, "ENV Supabase belum lengkap di Vercel.");
     }
 
-    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    let body = {};
+    if (typeof req.body === "string") {
+      try {
+        body = JSON.parse(req.body || "{}");
+      } catch {
+        return deny(400, "Format JSON request tidak valid.");
+      }
+    } else if (req.body && typeof req.body === "object") {
+      body = req.body;
+    }
+
     const keyCode = String(body.key || body.keyCode || body.key_code || body.code || "").trim().toUpperCase();
     const username = String(body.username || body.roblox_username || "").trim();
 
     if (!keyCode || !username) {
-      return res.status(400).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key dan username Roblox wajib diisi."
-      });
+      return deny(400, "Key dan username Roblox wajib diisi.");
     }
 
     const headers = {
@@ -68,7 +64,6 @@ export default async function handler(req, res) {
       "Content-Type": "application/json"
     };
 
-    // 1. Cari order berdasarkan key_code
     const findRes = await fetch(
       `${supabaseUrl}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(keyCode)}&select=*&limit=1`,
       { method: "GET", headers }
@@ -76,100 +71,44 @@ export default async function handler(req, res) {
 
     if (!findRes.ok) {
       const errText = await findRes.text();
-      return res.status(500).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "DB select error: " + errText
-      });
+      return deny(500, "DB select error: " + errText);
     }
 
     const rows = await findRes.json();
     const order = Array.isArray(rows) ? rows[0] : null;
 
     if (!order) {
-      return res.status(404).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key tidak ditemukan."
-      });
+      return deny(404, "Key tidak ditemukan.");
     }
 
-    // 2. Cek status pembayaran
-    const status = String(order.status || "").toLowerCase();
+    const status = String(order.status || "").trim().toLowerCase();
     if (status !== "paid" && status !== "completed" && status !== "active") {
-      return res.status(400).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Order belum dibayar (status: " + status + ")."
-      });
+      return deny(400, `Order belum dibayar (status: ${status || "unknown"}).`);
     }
 
-    // 3. Tolak jika sudah expired
     if (order.expires_at && new Date(order.expires_at).getTime() <= Date.now()) {
-      return res.status(400).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key sudah expired."
-      });
+      return deny(400, "Key sudah expired.");
     }
 
-    // 4. Tolak jika sudah pernah di-redeem (1x pakai)
     if (order.redeemed_at || order.is_redeemed === true) {
-      return res.status(400).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key sudah digunakan (1x pakai)."
-      });
+      return deny(400, "Key sudah digunakan (1x pakai).");
     }
 
-    // 5. Cek binding username Roblox (anti double akun)
-    const boundUsername = String(order.roblox_username || "").trim();
-    if (boundUsername && boundUsername.toLowerCase() !== username.toLowerCase()) {
-      return res.status(403).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key terikat ke username lain (" + boundUsername + ")."
-      });
+    const rawBoundUsername = order.roblox_username == null ? "" : String(order.roblox_username).trim();
+    if (rawBoundUsername && rawBoundUsername.toLowerCase() !== username.toLowerCase()) {
+      return deny(403, `Key terikat ke username lain (${rawBoundUsername}).`);
     }
 
-    const days = Number(order.duration_days || order.days || 1);
+    const rawDays = Number(order.duration_days ?? order.days ?? 1);
+    const days = Number.isFinite(rawDays) && rawDays > 0 ? rawDays : 1;
+    const durationSeconds = Math.round(days * 86400);
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + days * 86400 * 1000).toISOString();
+    const expiresAt = new Date(now.getTime() + durationSeconds * 1000).toISOString();
+    const finalUsername = rawBoundUsername || username;
 
-    // 6. Atomic conditional PATCH: hanya sukses jika belum di-redeem
-    const filterUsername = boundUsername
-      ? `&roblox_username=eq.${encodeURIComponent(boundUsername)}`
-      : `&roblox_username=is.null`;
+    const filterUsername = rawBoundUsername
+      ? `&roblox_username=eq.${encodeURIComponent(rawBoundUsername)}`
+      : `&or=(roblox_username.is.null,roblox_username.eq.)`;
 
     const updRes = await fetch(
       `${supabaseUrl}/rest/v1/hanx_orders?id=eq.${encodeURIComponent(order.id)}&redeemed_at=is.null${filterUsername}`,
@@ -177,7 +116,7 @@ export default async function handler(req, res) {
         method: "PATCH",
         headers: { ...headers, Prefer: "return=representation" },
         body: JSON.stringify({
-          roblox_username: boundUsername || username,
+          roblox_username: finalUsername,
           redeemed_at: now.toISOString(),
           expires_at: expiresAt
         })
@@ -186,30 +125,12 @@ export default async function handler(req, res) {
 
     if (!updRes.ok) {
       const errText = await updRes.text();
-      return res.status(500).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "DB update error: " + errText
-      });
+      return deny(500, "DB update error: " + errText);
     }
 
     const updatedRows = await updRes.json();
     if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
-      return res.status(409).json({
-        ok: false,
-        success: false,
-        valid: false,
-        vip: false,
-        isVip: false,
-        is_vip: false,
-        role: "FREE",
-        message: "Key sedang diproses atau sudah terpakai."
-      });
+      return deny(409, "Key sedang diproses atau sudah terpakai.");
     }
 
     return res.status(200).json({
@@ -222,22 +143,15 @@ export default async function handler(req, res) {
       role: "VIP",
       tier: "VIP",
       key: keyCode,
-      username: boundUsername || username,
+      username: finalUsername,
       days,
       duration_days: days,
+      durationSeconds,
+      duration_seconds: durationSeconds,
       expires_at: expiresAt,
-      message: `VIP aktif (${days} hari) untuk ${boundUsername || username}`
+      message: `VIP aktif (${days} hari) untuk ${finalUsername}`
     });
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      success: false,
-      valid: false,
-      vip: false,
-      isVip: false,
-      is_vip: false,
-      role: "FREE",
-      message: "Crash: " + (err && err.message ? err.message : String(err))
-    });
+    return deny(500, "Crash: " + (err && err.message ? err.message : String(err)));
   }
 }
