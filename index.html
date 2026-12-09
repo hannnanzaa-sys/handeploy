@@ -10,9 +10,9 @@
 
 :root {
     --bg: #05020d;
-    --bg-card: rgba(15, 8, 34, 0.8);
+    --bg-card: rgba(16, 8, 36, 0.78);
     --bg-card-solid: #0f0722;
-    --bg-card-hover: rgba(28, 13, 62, 0.94);
+    --bg-card-hover: rgba(31, 14, 68, 0.94);
     --purple: #a855f7;
     --purple-bright: #c084fc;
     --purple-soft: #e9d5ff;
@@ -20,12 +20,13 @@
     --gold: #fbbf24;
     --text: #f8f5ff;
     --muted: #bfb4dc;
-    --line: rgba(192, 132, 252, 0.25);
-    --line-strong: rgba(216, 180, 254, 0.58);
+    --line: rgba(192, 132, 252, 0.24);
+    --line-strong: rgba(216, 180, 254, 0.56);
     --glow: rgba(168, 85, 247, 0.42);
     --danger: #fb7185;
     --ok: #34d399;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after {
@@ -36,6 +37,7 @@
 html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 html, body {
@@ -49,41 +51,60 @@ html, body {
     overflow: hidden;
     overscroll-behavior: none;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+    background: rgba(168, 85, 247, 0.38);
+    color: #ffffff;
 }
 
 a { color: inherit; text-decoration: none; }
-button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
 
 @keyframes fadeUp {
-    0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
+    0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.992); }
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes floatSlow {
     0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(0, -14px, 0) scale(1.03); }
+    50% { transform: translate3d(0, -16px, 0) scale(1.04); }
 }
 
 @keyframes shimmerSweep {
-    0% { transform: translateX(-120%) skewX(-20deg); }
-    100% { transform: translateX(220%) skewX(-20deg); }
+    0% { transform: translateX(-130%) skewX(-20deg); }
+    100% { transform: translateX(230%) skewX(-20deg); }
 }
 
 @keyframes pulseRing {
     0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.36); }
-    50% { box-shadow: 0 0 18px 2px rgba(52, 211, 153, 0.25); }
+    50% { box-shadow: 0 0 18px 2px rgba(52, 211, 153, 0.24); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 .bgvid {
     position: fixed;
     inset: 0;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     object-fit: cover;
     z-index: 0;
     pointer-events: none;
     background: #05020d;
-    filter: brightness(0.65) contrast(1.1) saturate(1.18);
+    filter: brightness(0.62) contrast(1.1) saturate(1.18);
     transform: translateZ(0);
 }
 
@@ -93,28 +114,29 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     z-index: 1;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 75% 50% at 80% 15%, rgba(168, 85, 247, 0.3), transparent 65%),
-        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(109, 40, 217, 0.25), transparent 65%),
-        linear-gradient(180deg, rgba(5, 2, 13, 0.68) 0%, rgba(5, 2, 13, 0.44) 48%, rgba(5, 2, 13, 0.94) 90%, #05020d 100%);
+        radial-gradient(ellipse 75% 50% at 80% 15%, rgba(168, 85, 247, 0.32), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(109, 40, 217, 0.26), transparent 65%),
+        linear-gradient(180deg, rgba(5, 2, 13, 0.72) 0%, rgba(5, 2, 13, 0.46) 48%, rgba(5, 2, 13, 0.94) 90%, #05020d 100%);
 }
 
 .aura-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(72px);
+    filter: blur(76px);
     pointer-events: none;
     z-index: 2;
     opacity: 0.42;
+    will-change: transform;
     animation: floatSlow 9s ease-in-out infinite;
 }
 .aura-orb.one {
-    width: 320px; height: 320px;
-    top: -60px; right: -40px;
+    width: 340px; height: 340px;
+    top: -65px; right: -45px;
     background: radial-gradient(circle, rgba(168, 85, 247, 0.65), transparent 70%);
 }
 .aura-orb.two {
-    width: 280px; height: 280px;
-    bottom: 60px; left: -60px;
+    width: 300px; height: 300px;
+    bottom: 65px; left: -65px;
     background: radial-gradient(circle, rgba(124, 58, 237, 0.55), transparent 70%);
     animation-delay: -4.5s;
 }
@@ -124,7 +146,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    opacity: 0.12;
+    opacity: 0.11;
     background-image:
         linear-gradient(to right, rgba(192, 132, 252, 0.2) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(192, 132, 252, 0.2) 1px, transparent 1px);
@@ -134,7 +156,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
 .report-toast {
     position: fixed;
-    top: calc(68px + env(safe-area-inset-top));
+    top: calc(70px + env(safe-area-inset-top));
     right: clamp(12px, 4vw, 32px);
     z-index: 60;
     width: min(380px, calc(100vw - 24px));
@@ -142,7 +164,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border-radius: 16px;
     border: 1px solid rgba(251, 191, 36, 0.72);
     background: linear-gradient(150deg, rgba(38, 20, 9, 0.96), rgba(11, 5, 26, 0.98));
-    backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
     display: none;
     flex-direction: column;
@@ -161,7 +184,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 }
 .report-toast-body { font-size: 12.6px; line-height: 1.5; color: #fefce8; }
 .report-toast-actions { display: flex; justify-content: flex-end; }
-.report-toast-actions .btn { min-height: 34px; padding: 5px 11px; font-size: 10.8px; border-radius: 10px; }
+.report-toast-actions .btn { min-height: 36px; padding: 6px 12px; font-size: 11px; border-radius: 10px; }
 
 .topbar {
     position: fixed;
@@ -172,9 +195,9 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     justify-content: space-between;
     gap: 10px;
     padding: calc(10px + env(safe-area-inset-top)) clamp(14px, 4vw, 44px) 10px;
-    background: rgba(7, 3, 18, 0.8);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(7, 3, 18, 0.78);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
     border-bottom: 1px solid var(--line);
 }
 
@@ -243,14 +266,15 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .desktop-nav button {
     border: 0;
     background: transparent;
-    padding: 7px 12px;
+    padding: 7px 13px;
+    min-height: 36px;
     border-radius: 10px;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 13px;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
-    transition: all 0.2s var(--ease-out);
+    transition: all 0.22s var(--ease-out);
 }
 .desktop-nav button:hover {
     color: #fff;
@@ -274,7 +298,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     background: rgba(34, 14, 72, 0.85);
     border-radius: 11px;
     padding: 7px 11px;
-    min-height: 36px;
+    min-height: 38px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 700;
@@ -313,9 +337,12 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.05);
     cursor: pointer;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, background-color 0.2s;
 }
-.menu-btn:hover { border-color: var(--purple-bright); }
+.menu-btn:hover {
+    border-color: var(--purple-bright);
+    background: rgba(168, 85, 247, 0.14);
+}
 .menu-btn i {
     width: 18px;
     height: 2px;
@@ -349,11 +376,12 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     z-index: 33;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.24s var(--ease-out);
+    transition: opacity 0.26s var(--ease-out);
 }
 .overlay.show { opacity: 1; pointer-events: auto; }
 
@@ -362,15 +390,16 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     top: 0; right: 0; bottom: 0;
     width: min(390px, 90vw);
     z-index: 34;
-    background: linear-gradient(175deg, rgba(18, 8, 40, 0.99), rgba(7, 3, 17, 0.995));
+    background: linear-gradient(175deg, rgba(19, 8, 42, 0.99), rgba(7, 3, 17, 0.995));
     border-left: 1px solid var(--line-strong);
     box-shadow: -18px 0 48px rgba(0, 0, 0, 0.78);
     padding: calc(74px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
     transform: translate3d(104%, 0, 0);
-    transition: transform 0.32s var(--ease-out);
+    transition: transform 0.34s var(--ease-spring);
     visibility: hidden;
     scroll-behavior: smooth;
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
@@ -389,7 +418,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .drawer nav button.menu-link {
     position: relative;
     width: 100%;
-    min-height: 50px;
+    min-height: 52px;
     background: transparent;
     border: 0;
     text-align: left;
@@ -401,7 +430,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     padding: 13px 22px;
     border-bottom: 1px solid rgba(192, 132, 252, 0.12);
     font-size: 15px;
-    transition: background-color 0.2s, padding-left 0.2s var(--ease-out);
+    transition: background-color 0.2s, padding-left 0.22s var(--ease-out);
 }
 .drawer nav button.menu-link em {
     font: 600 11px 'JetBrains Mono', monospace;
@@ -460,15 +489,16 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .drawer-kc-input-row input {
     flex: 1;
     min-width: 0;
-    min-height: 40px;
-    padding: 8px 11px;
+    min-height: 42px;
+    padding: 8px 12px;
     border-radius: 11px;
     border: 1px solid rgba(192, 132, 252, 0.36);
     background: rgba(5, 2, 14, 0.95);
     color: #fff;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: 13px;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 .drawer-kc-input-row input:focus {
     border-color: var(--purple-bright);
@@ -531,7 +561,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 .view-page.active {
     display: flex;
     flex-direction: column;
-    animation: fadeUp 0.28s var(--ease-out) both;
+    animation: fadeUp 0.3s var(--ease-out) both;
 }
 
 .view-page.active .card,
@@ -555,15 +585,17 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     align-items: center;
     gap: 8px;
     width: fit-content;
-    padding: 6px 13px;
+    padding: 6px 14px;
     margin-bottom: 14px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
-    background: rgba(28, 12, 62, 0.72);
-    backdrop-filter: blur(10px);
+    background: rgba(28, 12, 62, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     color: var(--purple-soft);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 .hero-badge .pulse-dot {
     width: 7px; height: 7px;
@@ -585,14 +617,14 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45));
+    filter: drop-shadow(0 0 26px rgba(168, 85, 247, 0.48));
 }
 
 .hero-content p {
-    max-width: 560px;
+    max-width: 580px;
     font-size: clamp(14.5px, 2vw, 17px);
-    line-height: 1.7;
-    color: #e8e0fc;
+    line-height: 1.72;
+    color: #ede6ff;
     margin: 0 0 22px;
 }
 
@@ -606,11 +638,17 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     padding: 9px 14px;
     border-radius: 13px;
     border: 1px solid var(--line);
-    background: rgba(14, 7, 32, 0.72);
-    backdrop-filter: blur(10px);
+    background: rgba(14, 7, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     color: var(--muted);
+    transition: border-color 0.2s, transform 0.2s var(--ease-out);
+}
+.stat-chip:hover {
+    border-color: var(--purple-bright);
+    transform: translateY(-1px);
 }
 .stat-chip b { color: #fff; }
 
@@ -717,9 +755,9 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border: 1px solid var(--line);
     border-radius: 20px;
     background: var(--bg-card);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.11);
     display: flex;
     flex-direction: column;
     gap: 11px;
@@ -729,24 +767,24 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     transform: translateY(-3px);
     border-color: var(--purple-bright);
     background: var(--bg-card-hover);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.22);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), 0 0 24px rgba(168, 85, 247, 0.24);
 }
 
 .card.featured {
     border-color: rgba(192, 132, 252, 0.55);
-    background: linear-gradient(160deg, rgba(46, 16, 101, 0.65), rgba(14, 7, 32, 0.88));
+    background: linear-gradient(160deg, rgba(46, 16, 101, 0.68), rgba(14, 7, 32, 0.9));
 }
 
 .card.coming-soon {
     border-style: dashed;
     border-color: rgba(192, 132, 252, 0.32);
-    background: rgba(11, 5, 26, 0.68);
+    background: rgba(11, 5, 26, 0.72);
 }
 
 .proj-thumb {
     position: relative;
     width: 100%;
-    height: 142px;
+    height: 144px;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid rgba(192, 132, 252, 0.34);
@@ -771,7 +809,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     position: absolute;
     inset: 0;
     z-index: 3;
-    background: linear-gradient(180deg, rgba(5, 2, 13, 0.05) 0%, rgba(5, 2, 13, 0.45) 100%);
+    background: linear-gradient(180deg, rgba(5, 2, 13, 0.05) 0%, rgba(5, 2, 13, 0.48) 100%);
     pointer-events: none;
 }
 .proj-thumb-placeholder {
@@ -847,7 +885,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border-radius: 22px;
     border: 1px solid var(--line-strong);
     background: var(--bg-card);
-    backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .auth-form { display: flex; flex-direction: column; gap: 13px; }
@@ -901,6 +940,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border: 1px solid rgba(192, 132, 252, 0.38);
     background: rgba(9, 4, 22, 0.95);
     user-select: none;
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 .robot-captcha-box.verified {
     border-color: rgba(52, 211, 153, 0.65);
@@ -930,6 +970,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     background: rgba(24, 10, 54, 0.92);
     cursor: pointer;
     flex-shrink: 0;
+    transition: background-color 0.18s, border-color 0.18s;
 }
 .robot-checkbox:checked {
     border-color: var(--ok);
@@ -1007,7 +1048,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     border-radius: 20px;
     border: 1px solid var(--line);
     background: var(--bg-card);
-    backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 .about-card p, .contact-box p { color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
@@ -1092,6 +1134,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     min-height: 200px;
     max-height: 310px;
     scroll-behavior: smooth;
+    overscroll-behavior: contain;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -1106,6 +1149,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     line-height: 1.58;
     white-space: pre-line;
     word-break: break-word;
+    animation: fadeUp 0.2s var(--ease-out) both;
 }
 .chat-msg.bot {
     align-self: flex-start;
@@ -1134,7 +1178,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
 .cs-quick-chips { padding: 0 13px 11px; display: flex; gap: 7px; flex-wrap: wrap; }
 .cs-chip-btn {
-    min-height: 36px;
+    min-height: 38px;
     border: 1px solid rgba(192, 132, 252, 0.34);
     background: rgba(24, 10, 54, 0.88);
     color: var(--purple-soft);
@@ -1143,6 +1187,12 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     cursor: pointer;
+    transition: border-color 0.18s, background-color 0.18s, transform 0.18s var(--ease-out);
+}
+.cs-chip-btn:hover {
+    border-color: var(--purple-bright);
+    background: rgba(168, 85, 247, 0.24);
+    transform: translateY(-1px);
 }
 .cs-chip-btn.accent-ok {
     border-color: rgba(52, 211, 153, 0.58);
@@ -1168,6 +1218,11 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     color: var(--text);
     font-size: 16px;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.cs-input-bar input:focus {
+    border-color: var(--purple-bright);
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.22);
 }
 .cs-input-bar input.req-alert {
     border-color: var(--danger);
@@ -1179,12 +1234,15 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     inset: 0;
     z-index: 45;
     background: rgba(3, 1, 9, 0.85);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 14px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 .tx-modal-backdrop.open { display: flex; }
 
@@ -1192,6 +1250,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     width: min(460px, 100%);
     max-height: 90dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     padding: 20px;
@@ -1257,6 +1316,12 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     font-weight: 700;
     display: grid;
     place-items: center;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.18s var(--ease-out);
+}
+.tx-close:hover {
+    border-color: var(--purple-bright);
+    background: rgba(168, 85, 247, 0.2);
+    transform: scale(1.04);
 }
 
 .tx-summary {
@@ -1350,7 +1415,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 }
 .modal-cs-note b { color: var(--purple-soft); }
 .modal-cs-actions { display: flex; gap: 8px; }
-.modal-cs-actions .btn { flex: 1; min-height: 38px; padding: 8px 10px; font-size: 11px; }
+.modal-cs-actions .btn { flex: 1; min-height: 40px; padding: 8px 10px; font-size: 11px; }
 
 .tx-result {
     padding: 12px 14px;
@@ -1455,7 +1520,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     gap: 8px;
     border-top: 1px solid rgba(192, 132, 252, 0.2);
     background: rgba(5, 2, 13, 0.88);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 .footer b { color: var(--purple-soft); letter-spacing: 1px; }
 .footer a { color: var(--purple-soft); text-decoration: underline; }
@@ -1476,7 +1542,11 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     display: grid;
     place-items: center;
     cursor: pointer;
-    transition: transform 0.18s;
+    transition: transform 0.18s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
+}
+.musicbtn:hover {
+    transform: translateY(-2px);
+    border-color: var(--purple-bright);
 }
 .musicbtn.playing {
     border-color: #f3e8ff;
@@ -1489,20 +1559,20 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
 @media (max-width: 640px) {
     .aura-orb, .grid-mesh { display: none; }
-    .bgvid { filter: brightness(0.6) contrast(1.05); }
+    .bgvid { filter: brightness(0.62) contrast(1.06); }
 
     .topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
-    .hx-logo { width: 32px; height: 32px; border-radius: 10px; }
-    .brand .bt b { font-size: 13px; }
+    .hx-logo { width: 34px; height: 34px; border-radius: 10px; }
+    .brand .bt b { font-size: 13.5px; }
     .brand .bt small { display: none; }
     .cs-alert-chip { display: none !important; }
 
     .view-page {
-        padding: calc(66px + env(safe-area-inset-top)) 13px calc(118px + env(safe-area-inset-bottom));
+        padding: calc(68px + env(safe-area-inset-top)) 13px calc(122px + env(safe-area-inset-bottom));
     }
     .view-page#view-home {
         justify-content: flex-start;
-        padding-top: calc(78px + env(safe-area-inset-top));
+        padding-top: calc(82px + env(safe-area-inset-top));
     }
 
     .view-page#view-home .actions {
@@ -1525,6 +1595,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
     .cs-quick-chips {
         flex-wrap: nowrap;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         padding: 0 11px 10px;
     }
@@ -1544,9 +1616,9 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
         padding: 6px;
         border-radius: 18px;
         border: 1px solid var(--line-strong);
-        background: rgba(11, 5, 26, 0.92);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: rgba(11, 5, 26, 0.94);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
     }
 
@@ -1554,7 +1626,8 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
         border: 0;
         background: transparent;
         border-radius: 12px;
-        padding: 7px 4px;
+        padding: 8px 4px;
+        min-height: 44px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1576,15 +1649,15 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 
     .musicbtn {
         right: 12px;
-        bottom: calc(74px + env(safe-area-inset-bottom));
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
     }
 
     .report-toast {
         top: auto;
-        bottom: calc(78px + env(safe-area-inset-bottom));
+        bottom: calc(80px + env(safe-area-inset-bottom));
         left: 12px;
         right: 12px;
         width: auto;
@@ -1671,7 +1744,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
         </div>
         <div class="drawer-kc-input-row">
             <input type="text" id="drawerKcInput" placeholder="HANX-3D-XXXXXXXX" autocomplete="off" spellcheck="false" />
-            <button type="button" class="btn primary" id="drawerKcBtn" style="min-height:40px;padding:8px 12px;font-size:11px;">Cek</button>
+            <button type="button" class="btn primary" id="drawerKcBtn" style="min-height:42px;padding:8px 12px;font-size:11px;">Cek</button>
         </div>
         <div class="drawer-kc-result" id="drawerKcResult">Masukkan kode key atau Order ID untuk melihat status, username Roblox, dan sisa waktu aktif.</div>
     </div>
@@ -3420,7 +3493,7 @@ function handleOrderPaidConfirmed(orderRow) {
                     <span class="paid-all-vip-tag">HANX HUB VIP FULL ACCESS</span>
                 </div>
                 <div class="paid-key-box">
-          <span class="paid-key-caption">KEY VIP (REDEEM • USERNAME: <b>${escapeHtml(robloxUsername)}</b>)</span>
+                    <span class="paid-key-caption">KEY VIP (REDEEM • KHUSUS USN: <b>${escapeHtml(robloxUsername)}</b>)</span>
                     <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                 </div>
                 <div class="paid-meta-grid">
