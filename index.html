@@ -1957,7 +1957,7 @@ button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-hig
 <div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="tx-modal" id="txModalCard">
         <div class="tx-head">
-            <h3 id="txModalTitle">Pembayaran Saweria — HANX HUB</h3>
+            <h3 id="txModalTitle">Pembayaran Selesai — HANX HUB</h3>
             <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
         </div>
 
@@ -3416,20 +3416,20 @@ function handleOrderPaidConfirmed(orderRow) {
         txResultBox.innerHTML = `
             <div class="paid-success-card" id="paidFocusCard">
                 <div class="paid-top-row">
-                    <span class="paid-badge-ok">✓ PEMBAYARAN BERHASIL • STATUS: PAID</span>
+                    <span class="paid-badge-ok">✓ PEMBAYARAN BERHASIL • STATUS: ACTIVE</span>
                     <span class="paid-all-vip-tag">HANX HUB VIP FULL ACCESS</span>
                 </div>
                 <div class="paid-key-box">
-                    <span class="paid-key-caption">KEY VIP KAMU (1X REDEEM • TERIKAT USN)</span>
+          <span class="paid-key-caption">KEY VIP (REDEEM • USERNAME: <b>${escapeHtml(robloxUsername)}</b>)</span>
                     <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                 </div>
                 <div class="paid-meta-grid">
                     <div class="paid-meta-item">
-                        <span>SERIAL NUMBER (SN)</span>
+                        <span>SERIAL NUMBER</span>
                         <b>${escapeHtml(serialNumber)}</b>
                     </div>
                     <div class="paid-meta-item">
-                        <span>USERNAME ROBLOX (USN)</span>
+                        <span>USERNAME ROBLOX</span>
                         <b>${escapeHtml(robloxUsername)}</b>
                     </div>
                     <div class="paid-meta-item">
@@ -3441,16 +3441,16 @@ function handleOrderPaidConfirmed(orderRow) {
                         <b>${escapeHtml(formatRp(currentDraftOrder.finalTotal))}</b>
                     </div>
                     <div class="paid-meta-item full">
-                        <span>TANGGAL &amp; WAKTU KONFIRMASI (WIB / WITA / WIT)</span>
+                        <span>TANGGAL &amp; WAKTU KONFIRMASI</span>
                         <span class="paid-tz-line">${escapeHtml(formatAllTimezones(paidAtIso).replace(/ • /g, '\n'))}</span>
                     </div>
                     <div class="paid-meta-item full">
-                        <span>BERLAKU SAMPAI (WIB / WITA / WIT)</span>
+                        <span>BERLAKU SAMPAI</span>
                         <span class="paid-tz-line">${escapeHtml(formatAllTimezones(expiresAt).replace(/ • /g, '\n'))}</span>
                     </div>
                 </div>
                 <div class="paid-actions-row">
-                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">📋 Salin Key VIP</button>
+                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">Copy Key</button>
                     <button type="button" class="btn ghost" id="paidModalDoneBtn">Selesai</button>
                 </div>
             </div>
