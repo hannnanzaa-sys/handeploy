@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#05020d" />
 <title>HANX HUB — VIP Script & Key Hub</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23581c87'/%3E%3Cstop offset='55%25' stop-color='%231e093b'/%3E%3Cstop offset='100%25' stop-color='%23090314'/%3E%3C/linearGradient%3E%3ClinearGradient id='t' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23d8b4fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23c084fc' stroke-opacity='0.65' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='url(%23t)' font-family='Arial,sans-serif' font-weight='800' font-size='25' letter-spacing='-1'%3EHX%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23581c87'/%3E%3Cstop offset='55%25' stop-color='%231e093b'/%3E%3Cstop offset='100%25' stop-color='%23090314'/%3E%3C/linearGradient%3E%3ClinearGradient id='t' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23d8b4fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Crect x='3' y='3' width='174' height='174' rx='39' fill='none' stroke='%23c084fc' stroke-opacity='0.65' stroke-width='4'/%3E%3Ctext x='90' y='112' text-anchor='middle' fill='url(%23t)' font-family='Arial,sans-serif' font-weight='800' font-size='68' letter-spacing='-2'%3EHX%3C/text%3E%3C/svg%3E" />
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -2114,6 +2116,8 @@ const SUPABASE_URL = 'https://ojcugwrlqqyfjikyslts.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_GeyoTIlqx8iBDBrGSl8dyA_duGMXKue';
 const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
 
+const MEDIA_ARTWORK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7' stop-opacity='0.55'/%3E%3Cstop offset='70%25' stop-color='%232e1065' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%2305020d' stop-opacity='1'/%3E%3C/radialGradient%3E%3ClinearGradient id='hx' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e9d5ff'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='96' fill='%2305020d'/%3E%3Crect width='512' height='512' rx='96' fill='url(%23glow)'/%3E%3Crect x='14' y='14' width='484' height='484' rx='84' fill='none' stroke='%23c084fc' stroke-opacity='0.55' stroke-width='6'/%3E%3Ctext x='256' y='282' text-anchor='middle' fill='url(%23hx)' font-family='Arial,sans-serif' font-weight='900' font-size='168' letter-spacing='-8'%3EHX%3C/text%3E%3Ctext x='256' y='366' text-anchor='middle' fill='%23e9d5ff' font-family='monospace' font-weight='700' font-size='32' letter-spacing='10'%3EHANX HUB%3C/text%3E%3C/svg%3E";
+
 const LEGACY_SESSION_KEYS = [
     'hanx_purchased_keys',
     'hanx_last_delivered_key',
@@ -2552,6 +2556,7 @@ function applyLanguage(lang) {
     updateCustomPreview();
     renderLastDeliveredBox();
     renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
+    syncMediaSessionState();
 }
 
 const langBtn = document.getElementById('langBtn');
@@ -2642,10 +2647,61 @@ document.querySelectorAll('.copy-script').forEach(btn => {
 
 let userMutedMusic = false;
 
+function getResolvedArtworkUrl() {
+    try {
+        return new URL('assets/logo.png', window.location.href).href;
+    } catch (_) {
+        return MEDIA_ARTWORK_SVG;
+    }
+}
+
+function syncMediaSessionState() {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    try {
+        const logoUrl = getResolvedArtworkUrl();
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'HANX HUB — VIP Script & Key',
+            artist: 'HANX HUB',
+            album: 'HANX HUB Background Audio',
+            artwork: [
+                { src: logoUrl, sizes: '192x192', type: 'image/png' },
+                { src: logoUrl, sizes: '512x512', type: 'image/png' },
+                { src: MEDIA_ARTWORK_SVG, sizes: '512x512', type: 'image/svg+xml' }
+            ]
+        });
+        navigator.mediaSession.playbackState = (audio && !audio.paused) ? 'playing' : 'paused';
+    } catch (_) {}
+}
+
+function bindMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+        navigator.mediaSession.setActionHandler('play', () => {
+            userMutedMusic = false;
+            initAudioSource();
+            audio?.play().then(syncMusicUi).catch(syncMusicUi);
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+            userMutedMusic = true;
+            audio?.pause();
+            syncMusicUi();
+        });
+        navigator.mediaSession.setActionHandler('stop', () => {
+            userMutedMusic = true;
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            syncMusicUi();
+        });
+    } catch (_) {}
+}
+
 function initAudioSource() {
     if (!audio) return;
     if (!audio.getAttribute('src')) audio.setAttribute('src', 'assets/music.mp3');
     audio.volume = 0.85;
+    syncMediaSessionState();
 }
 
 function syncMusicUi() {
@@ -2653,6 +2709,7 @@ function syncMusicUi() {
     const playing = !audio.paused;
     musicBtn.classList.toggle('playing', playing);
     musicBtn.textContent = playing ? '♪' : '🔇';
+    syncMediaSessionState();
 }
 
 function forcePlayAudio() {
@@ -2686,7 +2743,9 @@ musicBtn?.addEventListener('click', (e) => {
 
 audio?.addEventListener('play', syncMusicUi);
 audio?.addEventListener('pause', syncMusicUi);
+audio?.addEventListener('loadedmetadata', syncMediaSessionState);
 audio?.addEventListener('canplay', () => {
+    syncMediaSessionState();
     if (!userMutedMusic && audio.paused) audio.play().then(syncMusicUi).catch(syncMusicUi);
 });
 
@@ -3762,6 +3821,7 @@ document.getElementById('copyOrderInfoBtn')?.addEventListener('click', () => {
 });
 
 bindRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
+bindMediaSessionHandlers();
 
 purgeSessionTraces();
 initAudioSource();
@@ -3772,8 +3832,12 @@ renderBuyerConfirmationBanner();
 updateCustomPreview();
 ensureInitialBotGreeting(false);
 syncAndRenderReports();
-window.addEventListener('load', forcePlayAudio, { once: true });
+window.addEventListener('load', () => {
+    syncMediaSessionState();
+    forcePlayAudio();
+}, { once: true });
 window.addEventListener('focus', () => {
+    syncMediaSessionState();
     forcePlayAudio();
     syncAdminRepliesIntoMemberChat();
 });
