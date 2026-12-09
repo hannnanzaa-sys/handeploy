@@ -5,13 +5,10 @@ function getEnvConfig() {
     ""
   ).replace(/\/+$/, "");
 
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "";
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  const webhookSecret = process.env.SAWERIA_WEBHOOK_SECRET || "";
 
-  return { url, key };
+  return { url, serviceKey, webhookSecret };
 }
 
 function parseJsonBody(req) {
@@ -68,7 +65,7 @@ function makeKeyCode(days) {
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Webhook-Token");
 
   if (req.method === "OPTIONS") {
     return res.status(204).end();
@@ -79,8 +76,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { url, key } = getEnvConfig();
-    if (!url || !key) {
+    const { url, serviceKey, webhookSecret } = getEnvConfig();
+    if (!url || !serviceKey) {
       return res.status(500).json({
         ok: false,
         error: "SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum di-set di Vercel.",
@@ -88,8 +85,22 @@ module.exports = async function handler(req, res) {
     }
 
     const body = parseJsonBody(req);
-    const orderId = extractOrderId(body);
 
+    if (webhookSecret) {
+      const providedSecret =
+        req.headers["x-webhook-token"] ||
+        req.query?.token ||
+        body.token ||
+        "";
+      if (String(providedSecret) !== String(webhookSecret)) {
+        return res.status(401).json({
+          ok: false,
+          error: "Webhook token tidak valid.",
+        });
+      }
+    }
+
+    const orderId = extractOrderId(body);
     if (!orderId) {
       return res.status(400).json({
         ok: false,
@@ -98,12 +109,11 @@ module.exports = async function handler(req, res) {
     }
 
     const headers = {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
       "Content-Type": "application/json",
     };
 
-    // 1. Ambil data order dari hanx_orders
     const lookupRes = await fetch(
       `${url}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`,
       { method: "GET", headers }
@@ -126,12 +136,10 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 2. Ambil roblox_username dari order di database (fallback ke body jika kosong)
     const robloxUsername = String(
       order.roblox_username ||
         body.roblox_username ||
         body.robloxUsername ||
-        body.donator_name ||
         ""
     ).trim();
 
@@ -142,7 +150,6 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Jika order sudah PAID dan sudah punya key_code, kembalikan idempotent
     if (String(order.status || "").toUpperCase() === "PAID" && order.key_code) {
       return res.status(200).json({
         ok: true,
@@ -155,7 +162,6 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 3. Validasi nominal bila amount_raw/amount dikirim
     const paidAmount = extractAmount(body);
     const expectedAmount = Number(order.amount || 0);
     if (paidAmount > 0 && expectedAmount > 0 && paidAmount < expectedAmount) {
@@ -165,18 +171,14 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 4. Generate key_code & expires_at, lalu update order menjadi PAID
-    const days = Math.max(1, parseInt(order.days, 10) || 1);
+    const days = Math.max(1, parseInt(order.days || order.duration_days, 10) || 1);
     const keyCode = order.key_code || makeKeyCode(days);
-    const expiresAt =
-      order.expires_at ||
-      new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
+    // Biarkan expires_at null sampai di-redeem di /api/verify-key agar durasi penuh saat dipakai
     const updatePayload = {
       roblox_username: robloxUsername,
       status: "PAID",
       key_code: keyCode,
-      expires_at: expiresAt,
       paid_at: new Date().toISOString(),
     };
 
@@ -217,7 +219,7 @@ module.exports = async function handler(req, res) {
       roblox_username: robloxUsername,
       days,
       key_code: updatedOrder.key_code || keyCode,
-      expires_at: updatedOrder.expires_at || expiresAt,
+      expires_at: updatedOrder.expires_at || null,
       status: "PAID",
     });
   } catch (err) {
