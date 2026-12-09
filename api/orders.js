@@ -5,13 +5,9 @@ function getEnvConfig() {
     ""
   ).replace(/\/+$/, "");
 
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "";
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-  return { url, key };
+  return { url, serviceKey };
 }
 
 function calcPrice(days) {
@@ -64,8 +60,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { url, key } = getEnvConfig();
-    if (!url || !key) {
+    const { url, serviceKey } = getEnvConfig();
+    if (!url || !serviceKey) {
       return res.status(500).json({
         ok: false,
         error: "SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum di-set di Vercel.",
@@ -76,12 +72,6 @@ module.exports = async function handler(req, res) {
     const robloxUsername = String(
       body.roblox_username || body.robloxUsername || body.username || ""
     ).trim();
-    const email = body.email ? String(body.email).trim() : null;
-    const paymentMethod = String(body.payment_method || "SAWERIA")
-      .trim()
-      .toUpperCase();
-    const pricing = calcPrice(body.days);
-    const orderId = makeOrderId();
 
     if (!robloxUsername) {
       return res.status(400).json({
@@ -89,6 +79,19 @@ module.exports = async function handler(req, res) {
         error: "Username Roblox wajib diisi.",
       });
     }
+
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(robloxUsername)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Format username Roblox tidak valid (3–20 karakter huruf, angka, atau _).",
+      });
+    }
+
+    const email = body.email ? String(body.email).trim() : null;
+    const rawMethod = String(body.payment_method || "SAWERIA").trim().toUpperCase();
+    const paymentMethod = rawMethod || "SAWERIA";
+    const pricing = calcPrice(body.days);
+    const orderId = makeOrderId();
 
     const insertPayload = {
       order_id: orderId,
@@ -103,8 +106,8 @@ module.exports = async function handler(req, res) {
     const dbRes = await fetch(`${url}/rest/v1/hanx_orders`, {
       method: "POST",
       headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
         Prefer: "return=representation",
       },
