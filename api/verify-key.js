@@ -1,60 +1,46 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+const { createClient } = require("@supabase/supabase-js");
 
 const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-export async function POST(req: NextRequest) {
+module.exports = async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Hanx-Hub, X-Hanx-UserId");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ valid: false, message: "Method not allowed" });
+
   try {
-    const body = await req.json().catch(() => ({}));
-    const keyCode = String(body.key || body.keyCode || body.code || "").trim().toUpperCase();
-    const username = String(body.username || "").trim();
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const keyCode = String(body.key || body.keyCode || body.key_code || body.code || "").trim().toUpperCase();
+    const username = String(body.username || body.roblox_username || "").trim();
     const singleUse = body.singleUse !== false;
 
     if (!keyCode || !username) {
-      return NextResponse.json(
-        { valid: false, message: "Key dan username Roblox wajib diisi." },
-        { status: 400 }
-      );
+      return res.status(400).json({ valid: false, message: "Key dan username Roblox wajib diisi." });
     }
 
     const { data, error } = await supabase.rpc("hanx_redeem_key", {
       p_key_code: keyCode,
-      p_roblox_username: username,
-      p_single_use: singleUse,
+      p_username: username,
+      p_single_use: singleUse
     });
 
     if (error) {
-      return NextResponse.json(
-        { valid: false, message: error.message || "Gagal verifikasi key di database." },
-        { status: 500 }
-      );
+      console.error("Supabase RPC error:", error);
+      return res.status(500).json({ valid: false, message: error.message });
     }
 
-    const payload = typeof data === "object" && data !== null ? data : {};
-    const isValid = payload.valid === true || payload.ok === true;
-    const days = Number(payload.days ?? 1) || 1;
-    const durationSeconds = Number(payload.durationSeconds ?? days * 86400) || 86400;
+    if (!data || data.valid !== true) {
+      return res.status(400).json({ valid: false, message: (data && data.message) || "Key tidak valid." });
+    }
 
-    return NextResponse.json({
-      valid: isValid,
-      key_code: payload.key_code || keyCode,
-      roblox_username: payload.roblox_username || username,
-      days,
-      durationSeconds,
-      expires_at: payload.expires_at ?? null,
-      message:
-        payload.message ||
-        (isValid
-          ? "Key VIP aktif."
-          : "Key tidak valid, sudah terpakai, atau username Roblox tidak cocok."),
-    });
-  } catch (err: any) {
-    return NextResponse.json(
-      { valid: false, message: err?.message || "Server error saat verifikasi key." },
-      { status: 500 }
-    );
+    return res.status(200).json(data);
+  } catch (err) {
+    console.error("Verify key crash:", err);
+    return res.status(500).json({ valid: false, message: err.message || "Internal Server Error" });
   }
-}
+};
