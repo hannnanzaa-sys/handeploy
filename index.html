@@ -53,6 +53,7 @@ html, body {
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -70,7 +71,7 @@ button, input, select, textarea {
 }
 
 @keyframes fadeUp {
-    0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.992); }
+    0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.994); }
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
@@ -277,7 +278,7 @@ button, input, select, textarea {
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
-    transition: all 0.22s var(--ease-out);
+    transition: all 0.24s var(--ease-out);
 }
 .desktop-nav button:hover {
     color: #fff;
@@ -311,7 +312,7 @@ button, input, select, textarea {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: transform 0.18s var(--ease-out), border-color 0.18s, background-color 0.18s;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s;
 }
 .lang-btn:hover, .cs-alert-chip:hover {
     border-color: var(--purple-bright);
@@ -351,7 +352,7 @@ button, input, select, textarea {
     height: 2px;
     border-radius: 2px;
     background: var(--purple-soft);
-    transition: transform 0.24s var(--ease-out), width 0.2s, opacity 0.2s;
+    transition: transform 0.26s var(--ease-out), width 0.22s, opacity 0.22s;
 }
 .menu-btn i:nth-child(2) { width: 12px; }
 .menu-btn.open i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -384,7 +385,7 @@ button, input, select, textarea {
     z-index: 33;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.26s var(--ease-out);
+    transition: opacity 0.28s var(--ease-out);
 }
 .overlay.show { opacity: 1; pointer-events: auto; }
 
@@ -398,7 +399,7 @@ button, input, select, textarea {
     box-shadow: -18px 0 48px rgba(0, 0, 0, 0.78);
     padding: calc(74px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
     transform: translate3d(104%, 0, 0);
-    transition: transform 0.34s var(--ease-spring);
+    transition: transform 0.36s var(--ease-spring);
     visibility: hidden;
     scroll-behavior: smooth;
     overflow-y: auto;
@@ -435,7 +436,7 @@ button, input, select, textarea {
     padding: 13px 22px;
     border-bottom: 1px solid rgba(192, 132, 252, 0.12);
     font-size: 15px;
-    transition: background-color 0.2s, padding-left 0.22s var(--ease-out);
+    transition: background-color 0.22s, padding-left 0.24s var(--ease-out);
 }
 .drawer nav button.menu-link em {
     font: 600 11px 'JetBrains Mono', monospace;
@@ -547,7 +548,7 @@ button, input, select, textarea {
     height: 100dvh;
     max-width: 1140px;
     margin: 0 auto;
-    padding: calc(84px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(116px + env(safe-area-inset-bottom));
+    padding: calc(84px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(122px + env(safe-area-inset-bottom));
     scroll-behavior: smooth;
     overflow-y: auto;
     overflow-x: hidden;
@@ -566,19 +567,20 @@ button, input, select, textarea {
 .view-page.active {
     display: flex;
     flex-direction: column;
-    animation: fadeUp 0.3s var(--ease-out) both;
+    animation: fadeUp 0.28s var(--ease-out) both;
 }
 
 .view-page.active .card,
 .view-page.active .auth-panel,
 .view-page.active .about-card,
-.view-page.active .contact-box {
-    animation: fadeUp 0.36s var(--ease-out) both;
+.view-page.active .contact-box,
+.view-page.active .buy-policy-note {
+    animation: fadeUp 0.34s var(--ease-out) both;
 }
-.view-page.active .grid .card:nth-child(1) { animation-delay: 0.03s; }
-.view-page.active .grid .card:nth-child(2) { animation-delay: 0.07s; }
-.view-page.active .grid .card:nth-child(3) { animation-delay: 0.11s; }
-.view-page.active .grid .card:nth-child(4) { animation-delay: 0.15s; }
+.view-page.active .grid .card:nth-child(1) { animation-delay: 0.02s; }
+.view-page.active .grid .card:nth-child(2) { animation-delay: 0.05s; }
+.view-page.active .grid .card:nth-child(3) { animation-delay: 0.08s; }
+.view-page.active .grid .card:nth-child(4) { animation-delay: 0.11s; }
 
 .view-page#view-home {
     justify-content: center;
@@ -698,7 +700,7 @@ button, input, select, textarea {
     border: 1px solid var(--line);
     background: rgba(28, 12, 62, 0.88);
     cursor: pointer;
-    transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    transition: transform 0.22s var(--ease-out), border-color 0.22s, background-color 0.22s, box-shadow 0.22s;
 }
 .btn:hover {
     transform: translateY(-2px);
@@ -762,7 +764,7 @@ button, input, select, textarea {
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s var(--ease-out);
+    transition: all 0.22s var(--ease-out);
 }
 .method-pill-btn:hover {
     border-color: var(--purple-bright);
@@ -815,7 +817,7 @@ button, input, select, textarea {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    transition: transform 0.22s var(--ease-out), border-color 0.22s, background-color 0.22s, box-shadow 0.22s;
+    transition: transform 0.24s var(--ease-out), border-color 0.24s, background-color 0.24s, box-shadow 0.24s;
 }
 .card:hover {
     transform: translateY(-3px);
@@ -926,43 +928,40 @@ button, input, select, textarea {
 }
 .price-sub {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    color: var(--muted);
-}
-
-.status {
-    width: fit-content;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: rgba(168, 85, 247, 0.16);
+    font-size: 11px;
     color: var(--purple-soft);
-}
-.status.soon {
-    border-color: rgba(251, 191, 36, 0.45);
-    background: rgba(251, 191, 36, 0.12);
-    color: #fde68a;
-}
-.disc-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 4px 9px;
-    border-radius: 999px;
-    border: 1px solid rgba(192, 132, 252, 0.34);
-    background: rgba(168, 85, 247, 0.14);
-    color: var(--purple-soft);
-}
-.disc-badge.hot {
-    border-color: rgba(52, 211, 153, 0.52);
-    background: rgba(16, 185, 129, 0.18);
-    color: #a7f3d0;
 }
 
 .card .row { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
 .card .row .btn { flex: 1; padding: 10px 12px; }
+
+.buy-policy-note {
+    margin-top: 18px;
+    padding: 15px 17px;
+    border-radius: 18px;
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    background: linear-gradient(155deg, rgba(36, 17, 10, 0.86), rgba(10, 5, 24, 0.96));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.buy-policy-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fde68a;
+}
+.buy-policy-text {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #fef3c7;
+}
 
 .auth-panel {
     max-width: 540px;
@@ -1337,6 +1336,7 @@ button, input, select, textarea {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
+    scroll-behavior: smooth;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     padding: 20px;
@@ -1363,6 +1363,7 @@ button, input, select, textarea {
     padding: calc(18px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) calc(22px + env(safe-area-inset-bottom));
     justify-content: flex-start;
     overflow-y: auto;
+    scroll-behavior: smooth;
     background:
         radial-gradient(ellipse 75% 50% at 75% 15%, rgba(52, 211, 153, 0.18), transparent 60%),
         radial-gradient(ellipse 75% 55% at 20% 85%, rgba(168, 85, 247, 0.28), transparent 65%),
@@ -1731,7 +1732,7 @@ button, input, select, textarea {
     display: grid;
     place-items: center;
     cursor: pointer;
-    transition: transform 0.18s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
 }
 .musicbtn:hover {
     transform: translateY(-2px);
@@ -1757,7 +1758,7 @@ button, input, select, textarea {
     .cs-alert-chip { display: none !important; }
 
     .view-page {
-        padding: calc(68px + env(safe-area-inset-top)) 13px calc(122px + env(safe-area-inset-bottom));
+        padding: calc(68px + env(safe-area-inset-top)) 13px calc(126px + env(safe-area-inset-bottom));
     }
     .view-page#view-home {
         justify-content: flex-start;
@@ -2034,9 +2035,8 @@ button, input, select, textarea {
             <h3 id="title1d">1-Day Key</h3>
             <div class="price-block">
                 <div class="price-tag" id="price1d">Rp 2.000</div>
-                <div class="price-sub" id="sub1d">24h VIP • Instant sync</div>
+                <div class="price-sub" id="sub1d">1 Day • Rp 2.000/day</div>
             </div>
-            <p id="d1Desc">Quick 24-hour VIP pass tied straight to your Roblox Username after payment.</p>
             <div class="row">
                 <button type="button" class="btn primary open-tx-btn" data-days="1" id="btnBuy1d">Buy Rp 2.000</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
@@ -2052,8 +2052,8 @@ button, input, select, textarea {
             <div class="price-block">
                 <span class="price-old" id="old3d">Rp 6.000</span>
                 <div class="price-tag" id="price3d">Rp 5.700</div>
+                <div class="price-sub" id="sub3d">3 Days • Save 5%</div>
             </div>
-            <p id="d3Desc">Three full days of VIP with a 5% discount, locked to your Roblox Username.</p>
             <div class="row">
                 <button type="button" class="btn primary open-tx-btn" data-days="3" id="btnBuy3d">Buy Rp 5.700</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
@@ -2069,8 +2069,8 @@ button, input, select, textarea {
             <div class="price-block">
                 <span class="price-old" id="old7d">Rp 14.000</span>
                 <div class="price-tag" id="price7d">Rp 11.900</div>
+                <div class="price-sub" id="sub7d">7 Days • Save 15%</div>
             </div>
-            <p id="d7Desc">A full week of VIP at 15% off — your key unlocks right after payment clears.</p>
             <div class="row">
                 <button type="button" class="btn primary open-tx-btn" data-days="7" id="btnBuy7d">Buy Rp 11.900</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
@@ -2086,6 +2086,7 @@ button, input, select, textarea {
             <div class="price-block">
                 <span class="price-old" id="customOldPrice">Rp 10.000</span>
                 <div class="price-tag" id="customPreviewPrice">Rp 9.500 (5 Days)</div>
+                <div class="price-sub" id="customSubNote">Base Rp 2.000 / day</div>
             </div>
             <div class="field">
                 <label for="customDaysInput" id="lblCustomDays">DAYS (3–6d: 5% • 7–13d: 15% • 14+d: 25%)</label>
@@ -2096,6 +2097,11 @@ button, input, select, textarea {
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
+    </div>
+
+    <div class="buy-policy-note" id="buyPolicyNote">
+        <div class="buy-policy-title" id="buyPolicyTitle">⚠ PAYMENT &amp; ORDER NOTICE</div>
+        <p class="buy-policy-text" id="buyPolicyText">Any mistake in Roblox Username, Order ID, or payment method entered by the user is the user's responsibility — HANX HUB is not responsible. Payments that do not match the exact invoice amount may be voided/forfeited (hangus) and will not auto-process.</p>
     </div>
 
     <div class="delivered-box" id="webDeliveredBox">
@@ -2570,19 +2576,21 @@ const I18N = {
         badge1d: '1 DAY',
         disc1d: 'STARTER',
         title1d: '1-Day Key',
-        sub1d: '24h VIP • Instant sync',
-        d1Desc: 'Quick 24-hour VIP pass tied straight to your Roblox Username after payment.',
+        sub1d: '1 Day • Rp 2.000 / day',
         badge3d: '3 DAYS',
         disc3d: '5% OFF',
         title3d: '3-Day Key',
-        d3Desc: 'Three full days of VIP with a 5% discount, locked to your Roblox Username.',
+        sub3d: '3 Days • 5% OFF (Rp 1.900 / day)',
         badge7d: '7 DAYS • POPULAR',
         disc7d: '15% OFF',
         title7d: '7-Day Key',
-        d7Desc: 'A full week of VIP at 15% off — your key unlocks right after payment clears.',
+        sub7d: '7 Days • 15% OFF (Rp 1.700 / day)',
         titleCustom: 'Custom Days',
+        customSubNote: 'Base Rp 2.000 / day',
         lblCustomDays: 'DAYS (3–6d: 5% • 7–13d: 15% • 14+d: 25%)',
         buyCustomBtn: 'Checkout',
+        buyPolicyTitle: '⚠ PAYMENT & ORDER NOTICE',
+        buyPolicyText: 'Any mistake in Roblox Username, Order ID, or payment method entered by the user is the user\'s responsibility — HANX HUB is not responsible. Payments that do not match the exact invoice amount may be voided/forfeited (hangus) and will not auto-process.',
         deliveredTitle: '✓ Latest Payment Receipt & VIP Key',
         copyDeliveredKeyBtn: '📋 Copy VIP Key',
         aboutKicker: 'About',
@@ -2684,19 +2692,21 @@ const I18N = {
         badge1d: '1 HARI',
         disc1d: 'STARTER',
         title1d: 'Key 1 Hari',
-        sub1d: 'VIP 24 jam • Sinkron instan',
-        d1Desc: 'Akses VIP 24 jam yang langsung terhubung ke Username Roblox kamu setelah bayar.',
+        sub1d: '1 Hari • Rp 2.000 / hari',
         badge3d: '3 HARI',
         disc3d: 'DISKON 5%',
         title3d: 'Key 3 Hari',
-        d3Desc: 'VIP 3 hari dengan potongan 5%, terkunci ke Username Roblox yang kamu masukkan.',
+        sub3d: '3 Hari • Diskon 5% (Rp 1.900 / hari)',
         badge7d: '7 HARI • POPULER',
         disc7d: 'DISKON 15%',
         title7d: 'Key 7 Hari',
-        d7Desc: 'VIP seminggu penuh diskon 15% — key langsung muncul setelah pembayaran masuk.',
+        sub7d: '7 Hari • Diskon 15% (Rp 1.700 / hari)',
         titleCustom: 'Custom Hari',
+        customSubNote: 'Tarif dasar Rp 2.000 / hari',
         lblCustomDays: 'HARI (3–6h: 5% • 7–13h: 15% • 14+h: 25%)',
         buyCustomBtn: 'Checkout',
+        buyPolicyTitle: '⚠ KETENTUAN PEMBAYARAN & ORDER',
+        buyPolicyText: 'Kesalahan input Username Roblox, Order ID, atau metode bayar oleh user menjadi tanggung jawab user — HANX HUB tidak bertanggung jawab. Pembayaran yang tidak sesuai nominal tagihan dianggap hangus / gagal diproses otomatis dan wajib menyertakan Order ID.',
         deliveredTitle: '✓ Struk Pembayaran & Key VIP Terbaru',
         copyDeliveredKeyBtn: '📋 Salin Key VIP',
         aboutKicker: 'About',
@@ -3352,7 +3362,7 @@ async function fetchGeminiSmartReply(userQuestion, conversationHistory) {
         'You are the intelligent AI Assistant and Customer Service helper for HANX HUB (Roblox script & daily VIP key hub).',
         `Respond naturally, helpfully, and clearly in ${currentLang === 'en' ? 'English' : 'Indonesian'}.`,
         'Answer ANY question the user asks (general questions, coding/Roblox help, or HANX HUB questions) freely like a smart AI assistant.',
-        'Key facts about HANX HUB if relevant: Daily VIP keys start at Rp 2,000/day; 3–6 days get a 5% discount; 7–13 days get 15% discount; 14+ days get 25% discount; no login required (keys bind directly to the Roblox Username entered at checkout); payments use Saweria (IDR) and PayPal (auto-converted from IDR to USD for any duration from 1 day to months) by pasting the Order ID (HXORD-...) into the payment message/note; each VIP key is single-use on Redeem; if paid exact amount but still PENDING, user can type their reason and click Send Report to notify the Owner.',
+        'Key facts about HANX HUB if relevant: Daily VIP keys start at Rp 2,000/day; 3–6 days get a 5% discount; 7–13 days get 15% discount; 14+ days get 25% discount; no login required (keys bind directly to the Roblox Username entered at checkout); payments use Saweria (IDR) and PayPal (auto-converted from IDR to USD for any duration from 1 day to months) by pasting the Order ID (HXORD-...) into the payment message/note; each VIP key is single-use on Redeem; user input errors are the user\'s responsibility and payments not matching the exact amount may be voided/forfeited.',
         `Current user order context: ${orderContext}`
     ].join(' ');
 
@@ -3391,15 +3401,15 @@ function generateSmartFallbackReply(rawQuestion) {
     const lower = q.toLowerCase();
     const ord = getCurrentContextOrder();
 
-    if (/pending|belum masuk|bayar|paid|saweria|paypal|invoice|tagihan|order/i.test(lower)) {
+    if (/pending|belum masuk|bayar|paid|saweria|paypal|invoice|tagihan|order|hangus|nominal/i.test(lower)) {
         if (ord) {
             return currentLang === 'en'
-                ? `I checked your current session order (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Make sure your Order ID (${ord.order_id}) was pasted in the Saweria or PayPal message/note with the exact amount. If you already paid, write your reason in the box below and click "Send Report" so the Owner can verify it.`
-                : `Saya cek order aktifmu (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Pastikan Order ID (${ord.order_id}) sudah ditempel di pesan/catatan Saweria atau PayPal sesuai nominal. Jika sudah bayar tapi masih PENDING, tulis alasanmu di kotak bawah lalu klik "Kirim Laporan" agar dicek Owner.`;
+                ? `I checked your current session order (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Make sure your Order ID (${ord.order_id}) was pasted in the Saweria or PayPal message/note with the exact amount. Wrong user input is the user's responsibility, and mismatched amounts may be voided.`
+                : `Saya cek order aktifmu (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Pastikan Order ID (${ord.order_id}) sudah ditempel di pesan/catatan Saweria atau PayPal sesuai nominal. Kesalahan input user menjadi tanggung jawab user, dan nominal tidak sesuai bisa hangus.`;
         }
         return currentLang === 'en'
-            ? 'Orders stay PENDING until the payment webhook receives your exact payment with the Order ID (HXORD-...) in the Saweria or PayPal message/note. If you already paid, type your Order ID & reason below and click "Send Report".'
-            : 'Order berstatus PENDING sampai pembayaran masuk sesuai nominal dengan Order ID (HXORD-...) di pesan/catatan Saweria atau PayPal. Jika sudah bayar, ketik Order ID & alasanmu di bawah lalu klik "Kirim Laporan".';
+            ? 'Orders stay PENDING until payment arrives with the exact amount and Order ID (HXORD-...) in the Saweria or PayPal message/note. User input mistakes are the user\'s responsibility and mismatched amounts may be voided.'
+            : 'Order berstatus PENDING sampai pembayaran masuk sesuai nominal dengan Order ID (HXORD-...) di pesan/catatan Saweria atau PayPal. Salah input tanggung jawab user dan nominal tidak sesuai bisa hangus.';
     }
 
     if (/harga|price|diskon|discount|promo|murah|berapa|biaya|cost|usd|kurs/i.test(lower)) {
@@ -3622,6 +3632,7 @@ function updateCustomPricePreview() {
     const oldEl = document.getElementById('customOldPrice');
     const priceEl = document.getElementById('customPreviewPrice');
     const badgeEl = document.getElementById('customDiscBadge');
+    const subNoteEl = document.getElementById('customSubNote');
     if (!input || !priceEl) return;
 
     const pricing = calculatePricing(input.value);
@@ -3634,6 +3645,12 @@ function updateCustomPricePreview() {
         }
     }
     priceEl.textContent = `${formatPriceByMethod(pricing.finalTotal)} (${formatDayLabel(pricing.days)})`;
+    if (subNoteEl) {
+        const perDayFinal = Math.round(pricing.finalTotal / pricing.days);
+        subNoteEl.textContent = currentLang === 'en'
+            ? `${formatDayLabel(pricing.days)} • ${formatPriceByMethod(perDayFinal)} / day`
+            : `${formatDayLabel(pricing.days)} • ${formatPriceByMethod(perDayFinal)} / hari`;
+    }
     if (badgeEl) {
         badgeEl.className = `disc-badge ${pricing.discountPercent >= 15 ? 'hot' : ''}`;
         if (pricing.discountPercent > 0) {
@@ -3700,7 +3717,11 @@ function switchView(viewName) {
     activeView = target;
 
     document.querySelectorAll('.view-page').forEach(sec => {
-        sec.classList.toggle('active', sec.id === `view-${target}`);
+        const isTarget = sec.id === `view-${target}`;
+        sec.classList.toggle('active', isTarget);
+        if (isTarget) {
+            sec.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     });
 
     document.querySelectorAll('[data-view]').forEach(btn => {
@@ -3898,6 +3919,7 @@ function showPaidReceiptInModal(orderObj) {
     renderDeliveredKeyBox();
 
     modalCard.classList.add('paid-focus');
+    modalCard.scrollTo({ top: 0, behavior: 'smooth' });
     resultBox.className = 'tx-result show';
     resultBox.innerHTML = buildPaidReceiptHtml(orderObj);
 
@@ -3977,6 +3999,7 @@ function openCheckoutModal(days) {
     const createBtn = document.getElementById('txCreateOrderBtn');
 
     modalCard?.classList.remove('paid-focus');
+    modalCard?.scrollTo({ top: 0, behavior: 'smooth' });
     qrisBox?.classList.remove('show');
     if (resultBox) {
         resultBox.className = 'tx-result';
@@ -4096,6 +4119,7 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
 
     updatePaymentMethodUI();
     qrisBox?.classList.add('show');
+    qrisBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     startOrderPolling();
 });
 
