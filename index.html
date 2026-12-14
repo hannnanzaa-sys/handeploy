@@ -747,18 +747,18 @@ button, input, select, textarea {
 
 .method-selector {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
 }
 .method-pill-btn {
-    min-height: 42px;
-    padding: 8px 10px;
+    min-height: 44px;
+    padding: 8px 12px;
     border-radius: 12px;
     border: 1px solid rgba(192, 132, 252, 0.32);
     background: rgba(10, 4, 24, 0.92);
     color: var(--muted);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s var(--ease-out);
@@ -1478,12 +1478,9 @@ button, input, select, textarea {
 
 .qris-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
     width: 100%;
-}
-.qris-actions .full-btn {
-    grid-column: 1 / -1;
 }
 
 .modal-cs-note {
@@ -1776,10 +1773,8 @@ button, input, select, textarea {
     .grid { grid-template-columns: 1fr; gap: 12px; }
     .card { padding: 16px; border-radius: 18px; }
     .auth-panel { padding: 16px; border-radius: 18px; }
-    .method-selector { grid-template-columns: 1fr; }
 
     .tx-modal:not(.paid-focus) { padding: 16px; border-radius: 20px; }
-    .qris-actions { grid-template-columns: 1fr; }
     .receipt-card { padding: 18px 16px; border-radius: 20px; }
     .receipt-row { flex-direction: column; gap: 3px; }
     .receipt-row-v, .receipt-tz-stack { text-align: left; align-items: flex-start; }
@@ -2256,11 +2251,10 @@ button, input, select, textarea {
             </div>
 
             <div class="field">
-                <label id="lblPaymentMethod">PAYMENT METHOD</label>
+                <label id="lblPaymentMethod">PAYMENT METHOD (AUTO BY LANGUAGE)</label>
                 <div class="method-selector" role="group" aria-label="Payment Method">
-                    <button type="button" class="method-pill-btn active" data-method="SAWERIA">SAWERIA</button>
-                    <button type="button" class="method-pill-btn" data-method="PAYPAL">PAYPAL</button>
-                    <button type="button" class="method-pill-btn" data-method="BOTH">SAWERIA + PAYPAL</button>
+                    <button type="button" class="method-pill-btn active" data-method="SAWERIA">SAWERIA (ID)</button>
+                    <button type="button" class="method-pill-btn" data-method="PAYPAL">PAYPAL (EN)</button>
                 </div>
             </div>
 
@@ -2279,9 +2273,9 @@ button, input, select, textarea {
             <div><span id="qrisRobloxLabelPrefix">Locked Roblox Account:</span> <b id="qrisRobloxUsernameLabel">-</b></div>
 
             <div class="qris-actions" id="payGatewayActions">
-                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary full-btn">2. Pay via Saweria ↗</a>
-                <a id="paypalPayLinkBtn" href="https://www.paypal.me/HANXHUB" target="_blank" rel="noopener" class="btn paypal-btn full-btn">2. Pay via PayPal ↗</a>
-                <button type="button" class="btn ghost full-btn" id="txManualCheckBtn">3. Already Paid? Check PAID Status 🔄</button>
+                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">2. Pay via Saweria ↗</a>
+                <a id="paypalPayLinkBtn" href="https://www.paypal.me/HANXHUB" target="_blank" rel="noopener" class="btn paypal-btn" style="display:none;">2. Pay via PayPal ↗</a>
+                <button type="button" class="btn ghost" id="txManualCheckBtn">3. Already Paid? Check PAID Status 🔄</button>
             </div>
 
             <div id="qrisPollStatus" style="color:var(--purple-bright);">Status: PENDING — Waiting for payment confirmation...</div>
@@ -2351,6 +2345,36 @@ const DAILY_RATE = 2000;
 let sessionPurchasedRecord = null;
 let sessionActiveOrder = null;
 const sessionUsedKeys = new Set();
+
+function detectDeviceLanguage() {
+    try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'id' || saved === 'en') return saved;
+    } catch (_) {}
+
+    const navLangs = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || navigator.userLanguage || ''];
+
+    for (const raw of navLangs) {
+        const code = String(raw || '').trim().toLowerCase();
+        if (code === 'id' || code.startsWith('id-') || code.startsWith('in-')) {
+            return 'id';
+        }
+        if (code.startsWith('en')) {
+            return 'en';
+        }
+    }
+
+    try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (/^(Asia\/Jakarta|Asia\/Makassar|Asia\/Jayapura|Asia\/Pontianak)$/i.test(tz)) {
+            return 'id';
+        }
+    } catch (_) {}
+
+    return 'en';
+}
 
 function purgeSessionTraces() {
     LEGACY_SESSION_KEYS.forEach((k) => {
@@ -2490,14 +2514,14 @@ const I18N = {
         drawerKcBadge: 'LIVE TIMER',
         drawerKcBtn: 'Check',
         heroBadgeText: 'INSTANT KEY • NO LOGIN • 1X KEY',
-        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, via Saweria or PayPal with no login.',
+        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, auto-routed to PayPal (EN) or Saweria (ID) with no login.',
         heroScriptsBtn: 'Script List →',
         heroBuyBtn: '🔑 Buy Key',
         copyBtn: '📋 Copy Loadstring',
         copied: '✓ Copied',
         statPriceChip: 'From <b>Rp 2.000</b> / day',
         statDiscChip: 'Light cut <b>3–6d</b>, promo <b>7+d</b>',
-        statPayChip: '<b>Saweria &amp; PayPal</b> • DB + Backup',
+        statPayChip: '<b>PayPal (EN) / Saweria (ID)</b> • DB + Backup',
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'HANX HUB script list for mobile and PC — 1 active VIP key unlocks all VIP scripts & features.',
@@ -2506,7 +2530,7 @@ const I18N = {
         p3Desc: 'Upcoming games and modules will unlock automatically with the same HANX HUB VIP key upon release.',
         buyKicker: 'Buy Key',
         buyHeading: 'Buy HANX HUB Key',
-        buySub: 'Enter your Roblox Username when buying — only that username can use the key with no login hassle.',
+        buySub: 'Enter your Roblox Username when buying — English auto-selects PayPal and Indonesian auto-selects Saweria.',
         stripTier1: '3–6 Days: 5% LIGHT CUT',
         stripTier2: '7–13 Days: 15% DISCOUNT',
         stripTier3: '14+ Days: 25% DISCOUNT',
@@ -2531,7 +2555,7 @@ const I18N = {
         aboutKicker: 'About',
         aboutHeading: 'About HANX HUB',
         aboutSub: 'Daily key & script management hub for HANX HUB with no login.',
-        aboutBody: 'After buying a VIP key via Saweria or PayPal with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login, backed by Supabase database and local/JSON backup.',
+        aboutBody: 'After buying a VIP key via Saweria (Indonesian) or PayPal (English) with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login, backed by Supabase database and local/JSON backup.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & HANX HUB Support',
         contactSub: 'Ask anything freely like an AI chat or write your reason before sending a report about payments and VIP keys to the Owner.',
@@ -2559,11 +2583,12 @@ const I18N = {
         step1Pill: 'STEP 1 • ROBLOX USERNAME & PAYMENT',
         lblTxRobloxUsername: 'ROBLOX USERNAME (MUST MATCH ROBLOX ACCOUNT)',
         lblTxEmail: 'KEY DELIVERY EMAIL (OPTIONAL)',
-        lblPaymentMethod: 'PAYMENT METHOD',
+        lblPaymentMethod: 'PAYMENT METHOD (AUTO BY LANGUAGE)',
         txCreateOrderBtn: '1. Create Invoice Now',
         step2Pill: 'STEP 2 • COPY ORDER ID & PAY',
         qrisRobloxLabelPrefix: 'Locked Roblox Account:',
         saweriaPayLinkBtn: '2. Pay via Saweria ↗',
+        paypalPayLinkBtn: '2. Pay via PayPal ↗',
         txManualCheckBtn: '3. Already Paid? Check PAID Status 🔄',
         modalCsTitle: 'Need Customer Service Help?',
         modalCsDesc: 'If you forgot to paste your Order ID or status is still PENDING, copy your order info and open Customer Service.',
@@ -2599,223 +2624,203 @@ const I18N = {
         mNavBuy: 'Buy Key',
         mNavCs: 'CS',
         mNavRedeem: 'Redeem',
-        drawerKcTitle: '⏱ Cek Key & Waktu',
-        drawerKcBadge: 'TIMER LIVE',
+        drawerKcTitle: '⏱ Cek Key & Sisa Waktu',
+        drawerKcBadge: 'LIVE TIMER',
         drawerKcBtn: 'Cek',
         heroBadgeText: 'KEY INSTAN • TANPA LOGIN • 1X KEY',
-        heroDesc: 'HANX HUB script loader, key VIP harian mulai Rp 2.000/hari dengan potongan ringan 5% di 3–6 hari dan promo lebih besar mulai 7 hari, via Saweria atau PayPal tanpa login.',
+        heroDesc: 'Loadstring script HANX HUB, key VIP harian mulai Rp 2.000/hari dengan potongan ringan 5% di 3–6 hari & promo lebih besar mulai 7 hari, otomatis Saweria (ID) atau PayPal (EN) tanpa login.',
         heroScriptsBtn: 'Daftar Script →',
         heroBuyBtn: '🔑 Beli Key',
         copyBtn: '📋 Salin Loadstring',
         copied: '✓ Tersalin',
         statPriceChip: 'Mulai <b>Rp 2.000</b> / hari',
-        statDiscChip: 'Potongan <b>3–6h</b>, promo <b>7+h</b>',
-        statPayChip: '<b>Saweria &amp; PayPal</b> • DB + Backup',
+        statDiscChip: 'Potongan ringan <b>3–6h</b>, promo <b>7+h</b>',
+        statPayChip: '<b>Saweria (ID) / PayPal (EN)</b> • DB + Backup',
         projKicker: 'Projects',
-        projHeading: 'HANX HUB Scripts',
-        projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script & fitur VIP.',
+        projHeading: 'Script HANX HUB',
+        projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka semua script & fitur VIP.',
         p1Desc: 'Script utama HANX HUB untuk Violence District (Auto Parry, Skillcheck, ESP, Twist of Fate) di mobile & PC.',
-        p2Desc: 'Script game berikutnya sedang dalam tahap pengembangan & pengujian oleh tim HANX HUB.',
-        p3Desc: 'Modul dan game baru akan otomatis terbuka dengan 1 key VIP HANX HUB yang sama setelah rilis.',
+        p2Desc: 'Script game berikutnya sedang dalam tahap pengembangan dan pengujian oleh tim HANX HUB.',
+        p3Desc: 'Game dan modul berikutnya akan otomatis terbuka dengan key VIP HANX HUB yang sama setelah rilis.',
         buyKicker: 'Buy Key',
         buyHeading: 'Beli Key HANX HUB',
-        buySub: 'Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.',
+        buySub: 'Masukkan Username Roblox saat beli — Bahasa Indonesia otomatis Saweria dan Bahasa Inggris otomatis PayPal.',
         stripTier1: '3–6 Hari: POTONGAN 5%',
         stripTier2: '7–13 Hari: DISKON 15%',
         stripTier3: '14+ Hari: DISKON 25%',
         badge1d: '1 HARI',
-        disc1d: 'NORMAL',
+        disc1d: 'STANDAR',
         title1d: 'Key 1 Hari',
         sub1d: 'Akses 24 jam • Semua fitur VIP',
-        d1Desc: 'VIP aktif 1 hari (24 jam) & otomatis tersinkron ke Username Roblox setelah PAID.',
+        d1Desc: 'VIP aktif 1 hari (24 jam) & otomatis terhubung ke Username Roblox setelah PAID.',
         badge3d: '3 HARI',
         disc3d: 'POTONGAN 5%',
         title3d: 'Key 3 Hari',
-        d3Desc: 'Potongan ringan 5% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.',
+        d3Desc: 'Potongan ringan 5% untuk VIP 3 hari. Dikunci ke Username Roblox yang diisi saat beli.',
         badge7d: '7 HARI • POPULER',
         disc7d: 'DISKON 15%',
         title7d: 'Key 7 Hari',
-        d7Desc: 'Diskon 15% mulai paket 7 hari VIP. Key muncul di web setelah PAID.',
+        d7Desc: 'Diskon 15% mulai dari VIP 7 hari. Key muncul di web setelah PAID.',
         titleCustom: 'Custom Hari',
-        lblCustomDays: 'JUMLAH HARI (3–6h: 5% • 7–13h: 15% • 14+h: 25%)',
+        lblCustomDays: 'HARI (3–6h: 5% • 7–13h: 15% • 14+h: 25%)',
         buyCustomBtn: 'Checkout',
-        deliveredTitle: '✓ Bukti Pembayaran & Key VIP Terakhir',
+        deliveredTitle: '✓ Struk Pembayaran & Key VIP Terbaru',
         copyDeliveredKeyBtn: '📋 Salin Key VIP',
         aboutKicker: 'About',
         aboutHeading: 'Tentang HANX HUB',
-        aboutSub: 'Hub script dan manajemen key harian HANX HUB tanpa login.',
-        aboutBody: 'Setelah beli key VIP lewat Saweria atau PayPal dengan Username Roblox, key langsung tersambung ke username tersebut dan aktif di script HANX HUB & Roblox tanpa login, didukung database Supabase serta backup lokal/JSON.',
+        aboutSub: 'Hub manajemen key & script harian untuk HANX HUB tanpa login.',
+        aboutBody: 'Setelah membeli key VIP lewat Saweria (Bahasa Indonesia) atau PayPal (Bahasa Inggris) dengan Username Roblox kamu, key terikat ke username tersebut dan tersinkron ke HANX HUB & Roblox tanpa login, didukung database Supabase serta backup lokal/JSON.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & Bantuan HANX HUB',
-        contactSub: 'Tanya apa saja secara bebas seperti AI chat atau tulis alasan kendala lalu kirim laporan pembayaran dan key VIP ke Owner.',
-        contactBoxTitle: 'Pusat Bantuan Customer Service',
-        contactBoxDesc: 'Asisten AI siap menjawab pertanyaan apa pun, dan laporan kamu akan diteruskan ke Owner serta balasannya tampil di pesan kamu.',
+        contactSub: 'Tanya apa saja bebas seperti chat AI atau tulis alasanmu sebelum kirim laporan soal pembayaran dan key VIP ke Owner.',
+        contactBoxTitle: 'Meja Bantuan Customer Service',
+        contactBoxDesc: 'Asisten AI menjawab pertanyaan secara natural, dan laporanmu dikirim ke Owner dengan balasan muncul di pesanmu.',
         csBillingKicker: 'PEMBAYARAN & ORDER',
         csBillingTitle: 'Status PENDING / Saweria & PayPal',
-        csBillingDesc: 'Sudah bayar sesuai nominal tapi status belum PAID? Tulis alasan & Order ID lalu klik Kirim Laporan.',
+        csBillingDesc: 'Sudah bayar sesuai nominal tapi masih PENDING? Tulis alasan & Order ID lalu klik Kirim Laporan.',
         csKeyKicker: 'KEY VIP & SCRIPT',
-        csKeyTitle: 'VIP Otomatis & Loader',
-        csKeyDesc: 'Bantuan aktivasi key VIP harian dan penggunaan script di mobile maupun PC.',
-        csBotNotifText: '🔔 Notifikasi AI CS: Tanya apa saja secara bebas di kolom chat.',
+        csKeyTitle: 'Auto VIP & Loader',
+        csKeyDesc: 'Bantuan aktivasi key VIP harian dan cara menjalankan script di HP maupun PC.',
+        csBotNotifText: '🔔 Notifikasi AI CS: Silakan tanya apa saja di kolom chat.',
         csFocusInputBtn: 'Tanya AI CS',
-        csChatTitle: 'Chat AI Pintar & Pesan Customer Service',
+        csChatTitle: 'Pesan Smart AI & Customer Service',
         csNotifBadge: '1 NOTIFIKASI BOT',
         csSubmitReportBtn: 'Kirim Laporan',
-        csCloseChatBtn: 'Tutup Obrolan',
-        csResetChatBtn: 'Obrolan Baru',
+        csCloseChatBtn: 'Tutup Chat',
+        csResetChatBtn: 'Chat Baru',
         csSendSubmitBtn: 'Kirim',
-        copyOrderInfoBtn: '📋 Salin Detail Order',
-        exportBackupBtn: '💾 Ekspor Backup',
-        importBackupBtn: '📥 Pulihkan Backup',
+        copyOrderInfoBtn: '📋 Salin Info Order',
+        exportBackupBtn: '💾 Export Backup',
+        importBackupBtn: '📥 Restore Backup',
         txModalTitle: 'Checkout Key VIP — HANX HUB',
         txPerkLabel: 'Semua Fitur VIP',
         step1Pill: 'LANGKAH 1 • USERNAME ROBLOX & PEMBAYARAN',
         lblTxRobloxUsername: 'USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)',
-        lblTxEmail: 'EMAIL PENERIMA KEY (OPSIONAL)',
-        lblPaymentMethod: 'METODE PEMBAYARAN',
+        lblTxEmail: 'EMAIL PENGIRIMAN KEY (OPSIONAL)',
+        lblPaymentMethod: 'METODE PEMBAYARAN (OTOMATIS SESUAI BAHASA)',
         txCreateOrderBtn: '1. Buat Tagihan Sekarang',
         step2Pill: 'LANGKAH 2 • SALIN ORDER ID & BAYAR',
         qrisRobloxLabelPrefix: 'Akun Roblox Terkunci:',
         saweriaPayLinkBtn: '2. Bayar via Saweria ↗',
+        paypalPayLinkBtn: '2. Pay via PayPal ↗',
         txManualCheckBtn: '3. Sudah Bayar? Cek Status PAID 🔄',
         modalCsTitle: 'Butuh Bantuan Customer Service?',
-        modalCsDesc: 'Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service.',
+        modalCsDesc: 'Jika lupa tempel Order ID atau status masih PENDING, salin info order lalu buka Customer Service.',
         modalCopyOrderBtn: 'Salin Order',
         modalOpenCsBtn: 'Customer Service',
         redeemKicker: 'HANX HUB KEY',
         redeemHeading: 'Redeem Kode VIP',
-        redeemSub: 'Masukkan kode key sekali pakai untuk mengaktifkan akses VIP ke HANX HUB (key yang sudah di-redeem tidak bisa dipakai ulang).',
-        redeemTitle: 'Redeem Kode Key HANX HUB',
+        redeemSub: 'Masukkan kode key sekali pakai untuk mengaktifkan akses VIP di HANX HUB (key yang sudah diredeem tidak bisa dipakai ulang).',
+        redeemTitle: 'Redeem Key HANX HUB',
         lblRedeemCode: 'KODE KEY',
         redeemSubmitBtn: 'Aktifkan Key VIP',
-        creditPrefix: 'Server Discord',
-        creditMid: 'from',
+        creditPrefix: 'Discord Server',
+        creditMid: 'dari',
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Contoh: HanxPlayer123',
-        phEmail: 'email@kamu.com',
+        phEmail: 'kamu@email.com',
         phCsChat: 'Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan...',
         phDrawerKc: 'HANX-3D-XXXX atau HXORD-...',
         robotText: 'Saya bukan robot'
     }
 };
 
-let currentLang = localStorage.getItem(LANG_KEY) === 'id' ? 'id' : 'en';
-let selectedPaymentMethod = 'SAWERIA';
-let currentDraftOrder = null;
-let pollTimerId = null;
-let realtimeSocket = null;
-let drawerCountdownId = null;
-let lastCheckedOrderRecord = null;
-let csNotifCount = 1;
-let csChatClosed = localStorage.getItem(CS_CHAT_CLOSED_STORAGE) === '1';
-let isSubmittingReport = false;
-let lastReportFingerprint = '';
-let lastReportSentAt = 0;
-let lastConfirmedDeliveredOrderId = '';
-let renderedAdminReplyTickets = new Set();
-
-function scrollContainerBottom(el) {
-    if (!el) return;
-    requestAnimationFrame(() => {
-        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-    });
-}
-
-function stopPolling() {
-    if (pollTimerId) {
-        clearInterval(pollTimerId);
-        pollTimerId = null;
-    }
-    if (realtimeSocket) {
-        try { realtimeSocket.close(); } catch (_) {}
-        realtimeSocket = null;
-    }
-}
+let currentLang = detectDeviceLanguage();
+let selectedPaymentMethod = currentLang === 'en' ? 'PAYPAL' : 'SAWERIA';
 
 function formatRp(amount) {
     return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
 }
 
-function setText(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
+function updatePaymentMethodUI() {
+    document.querySelectorAll('.method-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.method === selectedPaymentMethod);
+    });
+
+    const saweriaBtn = document.getElementById('saweriaPayLinkBtn');
+    const paypalBtn = document.getElementById('paypalPayLinkBtn');
+    const instrEl = document.getElementById('payInstructionText');
+    const amountRp = Number(sessionActiveOrder?.amount || activeOrderPricing.finalTotal || 0);
+    const amountUsd = formatUsdFromRp(amountRp);
+
+    if (paypalBtn) {
+        paypalBtn.href = `${PAYPAL_CHECKOUT_URL}/${amountUsd}USD`;
+        paypalBtn.textContent = currentLang === 'en'
+            ? `2. Pay $${amountUsd} USD via PayPal ↗`
+            : `2. Bayar $${amountUsd} USD via PayPal ↗`;
+    }
+    if (saweriaBtn) {
+        saweriaBtn.href = SAWERIA_CHECKOUT_URL;
+        saweriaBtn.textContent = currentLang === 'en'
+            ? `2. Pay ${formatRp(amountRp)} via Saweria ↗`
+            : `2. Bayar ${formatRp(amountRp)} via Saweria ↗`;
+    }
+
+    if (selectedPaymentMethod === 'PAYPAL') {
+        if (saweriaBtn) saweriaBtn.style.display = 'none';
+        if (paypalBtn) paypalBtn.style.display = 'inline-flex';
+        if (instrEl) {
+            instrEl.innerHTML = currentLang === 'en'
+                ? `Paste this <b>Order ID</b> into your <b>PayPal note</b> when sending <b>$${amountUsd} USD</b> (${formatRp(amountRp)}):`
+                : `Tempel <b>Order ID</b> ini ke kolom <b>catatan PayPal</b> saat kirim <b>$${amountUsd} USD</b> (${formatRp(amountRp)}):`;
+        }
+    } else {
+        if (saweriaBtn) saweriaBtn.style.display = 'inline-flex';
+        if (paypalBtn) paypalBtn.style.display = 'none';
+        if (instrEl) {
+            instrEl.innerHTML = currentLang === 'en'
+                ? `Paste this <b>Order ID</b> into your <b>Saweria message</b> when paying <b>${formatRp(amountRp)}</b>:`
+                : `Tempel <b>Order ID</b> ini ke kolom <b>pesan Saweria</b> saat bayar <b>${formatRp(amountRp)}</b>:`;
+        }
+    }
 }
 
-function setHtml(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = val;
+function setPaymentMethod(method, syncLanguage = false) {
+    const clean = String(method || '').toUpperCase();
+    selectedPaymentMethod = clean === 'PAYPAL' ? 'PAYPAL' : 'SAWERIA';
+
+    if (syncLanguage) {
+        const targetLang = selectedPaymentMethod === 'PAYPAL' ? 'en' : 'id';
+        if (currentLang !== targetLang) {
+            applyLanguage(targetLang, true);
+            return;
+        }
+    }
+
+    updatePaymentMethodUI();
 }
 
-function isValidEmail(val) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((val || '').trim());
-}
-
-function formatZoneDateTime(isoStr, timeZone, label) {
-    if (!isoStr) return '-';
-    const d = new Date(isoStr);
-    if (isNaN(d.getTime())) return '-';
-    const formatted = d.toLocaleString(currentLang === 'en' ? 'en-US' : 'id-ID', {
-        timeZone,
+function formatIndonesiaTimeZones(isoDateStr) {
+    const d = isoDateStr ? new Date(isoDateStr) : new Date();
+    if (Number.isNaN(d.getTime())) return { wib: '-', wita: '-', wit: '-' };
+    const fmt = (tz) => new Intl.DateTimeFormat('id-ID', {
+        timeZone: tz,
         day: '2-digit',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
-    });
-    return `${formatted} ${label}`;
+        second: '2-digit',
+        hour12: false
+    }).format(d);
+    return {
+        wib: `${fmt('Asia/Jakarta')} WIB`,
+        wita: `${fmt('Asia/Makassar')} WITA`,
+        wit: `${fmt('Asia/Jayapura')} WIT`
+    };
 }
 
-function formatDateTimeIndo(isoStr) {
-    return formatZoneDateTime(isoStr, 'Asia/Jakarta', 'WIB');
-}
-
-function formatAllTimezones(isoStr) {
-    if (!isoStr) return '-';
-    return [
-        formatZoneDateTime(isoStr, 'Asia/Jakarta', 'WIB'),
-        formatZoneDateTime(isoStr, 'Asia/Makassar', 'WITA'),
-        formatZoneDateTime(isoStr, 'Asia/Jayapura', 'WIT')
-    ].join(' • ');
-}
-
-function buildSerialNumber(orderId, keyCode) {
-    const cleanOrder = String(orderId || '').trim().toUpperCase();
-    const cleanKey = String(keyCode || '').trim().toUpperCase();
-    const keyTail = cleanKey.split('-').filter(Boolean).pop() || 'VIP';
-    if (cleanOrder) {
-        return `SN-${cleanOrder}-${keyTail}`;
-    }
-    return `SN-${cleanKey || 'HANXHUB'}`;
-}
-
-function formatRemainingTime(expiresAtIso) {
-    if (!expiresAtIso) return currentLang === 'en' ? 'Not active' : 'Belum aktif';
-    const diffMs = new Date(expiresAtIso).getTime() - Date.now();
-    if (isNaN(diffMs) || diffMs <= 0) {
-        return currentLang === 'en' ? 'Expired' : 'Kedaluwarsa';
-    }
-    const totalSec = Math.floor(diffMs / 1000);
+function formatRemainingDuration(ms) {
+    if (ms <= 0) return currentLang === 'en' ? 'EXPIRED (0s)' : 'HABIS / EXPIRED (0d)';
+    const totalSec = Math.floor(ms / 1000);
     const days = Math.floor(totalSec / 86400);
     const hours = Math.floor((totalSec % 86400) / 3600);
     const mins = Math.floor((totalSec % 3600) / 60);
     const secs = totalSec % 60;
-    const parts = [];
-    if (days > 0) parts.push(`${days}${currentLang === 'en' ? 'd' : 'h'}`);
-    parts.push(`${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`);
-    return parts.join(' ');
-}
-
-function formatClockNow() {
-    const now = new Date();
-    return now.toLocaleTimeString(currentLang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
-}
-
-function isExpiredIso(expiresAtIso) {
-    if (!expiresAtIso) return true;
-    const ms = new Date(expiresAtIso).getTime();
-    if (isNaN(ms)) return true;
-    return ms <= Date.now();
+    if (currentLang === 'en') {
+        return `${days}d ${hours}h ${mins}m ${secs}s`;
+    }
+    return `${days}h ${hours}j ${mins}m ${secs}d`;
 }
 
 function escapeHtml(str) {
@@ -2823,638 +2828,257 @@ function escapeHtml(str) {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
-function syncPaymentMethodUi() {
-    document.querySelectorAll('.method-pill-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-method') === selectedPaymentMethod);
-    });
-    updatePaymentGatewayButtons(currentDraftOrder?.finalTotal);
+function getSupabaseHeaders(extra = {}) {
+    return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        ...extra
+    };
 }
 
-function updatePaymentGatewayButtons(amountRp) {
-    const saweriaBtn = document.getElementById('saweriaPayLinkBtn');
-    const paypalBtn = document.getElementById('paypalPayLinkBtn');
-    const instrEl = document.getElementById('payInstructionText');
-    const numericAmt = Number(amountRp || currentDraftOrder?.finalTotal || 0);
-    const usdAmt = formatUsdFromRp(numericAmt);
-
-    if (saweriaBtn) {
-        saweriaBtn.href = SAWERIA_CHECKOUT_URL;
-        saweriaBtn.style.display = selectedPaymentMethod === 'PAYPAL' ? 'none' : 'inline-flex';
-        saweriaBtn.classList.toggle('full-btn', selectedPaymentMethod !== 'BOTH');
-    }
-    if (paypalBtn) {
-        const cleanBase = PAYPAL_CHECKOUT_URL.replace(/\/+$/, '');
-        paypalBtn.href = numericAmt > 0 ? `${cleanBase}/${usdAmt}USD` : cleanBase;
-        paypalBtn.textContent = currentLang === 'en'
-            ? `2. Pay $${usdAmt} USD via PayPal ↗`
-            : `2. Bayar $${usdAmt} USD via PayPal ↗`;
-        paypalBtn.style.display = selectedPaymentMethod === 'SAWERIA' ? 'none' : 'inline-flex';
-        paypalBtn.classList.toggle('full-btn', selectedPaymentMethod !== 'BOTH');
-    }
-    if (instrEl) {
-        const methodLabel = selectedPaymentMethod === 'PAYPAL'
-            ? 'PayPal'
-            : (selectedPaymentMethod === 'BOTH' ? 'Saweria or PayPal' : 'Saweria');
-        const amountDisplay = selectedPaymentMethod === 'SAWERIA'
-            ? formatRp(numericAmt)
-            : `${formatRp(numericAmt)} (~$${usdAmt} USD)`;
-
-        if (currentLang === 'en') {
-            instrEl.innerHTML = `Paste this <b>Order ID</b> into your <b>${methodLabel} message or note</b> when paying <b id="qrisPayAmount">${escapeHtml(amountDisplay)}</b>:`;
-        } else {
-            instrEl.innerHTML = `Wajib tempel <b>Order ID</b> ini di kolom <b>pesan/catatan ${methodLabel}</b> saat membayar <b id="qrisPayAmount">${escapeHtml(amountDisplay)}</b>:`;
-        }
-    }
-}
-
-document.querySelectorAll('.method-pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        selectedPaymentMethod = btn.getAttribute('data-method') || 'SAWERIA';
-        if (currentDraftOrder) currentDraftOrder.payment_method = selectedPaymentMethod;
-        syncPaymentMethodUi();
-    });
-});
-
-function bindRobotCaptcha(checkboxId, boxId) {
-    const cb = document.getElementById(checkboxId);
-    const box = document.getElementById(boxId);
-    if (!cb || !box) return;
-    cb.addEventListener('change', () => {
-        box.classList.toggle('verified', cb.checked);
-        if (cb.checked) box.classList.remove('error');
-    });
-}
-
-function validateRobotCaptcha(checkboxId, boxId, msgEl) {
-    const cb = document.getElementById(checkboxId);
-    const box = document.getElementById(boxId);
-    if (cb && cb.checked) {
-        if (box) {
-            box.classList.remove('error');
-            box.classList.add('verified');
-        }
-        return true;
-    }
-    if (box) {
-        box.classList.remove('verified');
-        box.classList.add('error');
-    }
-    if (msgEl) {
-        msgEl.textContent = currentLang === 'en'
-            ? '⚠ Please check "I\'m not a robot" first.'
-            : '⚠ Silakan centang "Saya bukan robot" terlebih dahulu.';
-    }
-    return false;
-}
-
-function resetRobotCaptcha(checkboxId, boxId) {
-    const cb = document.getElementById(checkboxId);
-    const box = document.getElementById(boxId);
-    if (cb) cb.checked = false;
-    if (box) box.classList.remove('verified', 'error');
-}
-
-function updateCustomPreview() {
-    const inp = document.getElementById('customDaysInput');
-    const preview = document.getElementById('customPreviewPrice');
-    const oldEl = document.getElementById('customOldPrice');
-    const badgeEl = document.getElementById('customDiscBadge');
-
-    const rawVal = parseInt(inp?.value || '5', 10);
-    const calc = calculatePricing(isNaN(rawVal) ? 5 : rawVal);
-    if (inp && inp.value !== '' && String(calc.days) !== inp.value) {
-        inp.value = String(calc.days);
-    }
-
-    if (badgeEl) {
-        if (calc.discountPercent >= 15) {
-            badgeEl.className = 'disc-badge hot';
-            badgeEl.textContent = `${calc.discountPercent}% ${currentLang === 'en' ? 'OFF' : 'DISKON'}`;
-        } else if (calc.discountPercent > 0) {
-            badgeEl.className = 'disc-badge';
-            badgeEl.textContent = `${calc.discountPercent}% ${currentLang === 'en' ? 'CUT' : 'POTONGAN'}`;
-        } else {
-            badgeEl.className = 'disc-badge';
-            badgeEl.textContent = currentLang === 'en' ? 'STANDARD' : 'NORMAL';
-        }
-    }
-    if (oldEl) {
-        oldEl.style.display = calc.discountPercent > 0 ? 'block' : 'none';
-        oldEl.textContent = formatRp(calc.normalTotal);
-    }
-    if (preview) {
-        preview.textContent = `${formatRp(calc.finalTotal)} (${formatDayLabel(calc.days)})`;
-    }
-}
-
-document.getElementById('customDaysInput')?.addEventListener('input', updateCustomPreview);
-
-function applyLanguage(lang) {
-    currentLang = lang === 'id' ? 'id' : 'en';
-    localStorage.setItem(LANG_KEY, currentLang);
-    document.documentElement.lang = currentLang;
-    const t = I18N[currentLang];
-
-    Object.entries(t).forEach(([key, val]) => {
-        if (key.startsWith('ph')) return;
-        if (key === 'statPriceChip' || key === 'statDiscChip' || key === 'statPayChip') {
-            setHtml(key, val);
-        } else {
-            setText(key, val);
-        }
-    });
-
-    document.querySelectorAll('.robot-check-text').forEach(el => {
-        el.textContent = t.robotText;
-    });
-
-    setText('redeemPerkNote', currentLang === 'en'
-        ? '✦ 1 VIP key can only be redeemed once — once redeemed it cannot be redeemed again.'
-        : '✦ 1 Key VIP hanya bisa di-redeem 1 kali — setelah di-redeem tidak bisa di-redeem lagi.');
-
-    document.getElementById('redeemCodeInput').placeholder = t.phRedeem;
-    const robInp = document.getElementById('txBuyerRobloxUsername');
-    if (robInp) robInp.placeholder = t.phRobloxUsername;
-    const emInp = document.getElementById('txBuyerEmail');
-    if (emInp) emInp.placeholder = t.phEmail;
-    const dkcInp = document.getElementById('drawerKcInput');
-    if (dkcInp) dkcInp.placeholder = t.phDrawerKc;
-
-    if (!csChatClosed) {
-        document.getElementById('csChatInput').placeholder = t.phCsChat;
-    }
-
-    document.querySelectorAll('.copy-script').forEach(btn => {
-        if (btn.textContent.startsWith('✓')) return;
-        btn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
-    });
-
-    document.querySelectorAll('.open-tx-btn').forEach(btn => {
-        const d = parseInt(btn.getAttribute('data-days') || '1', 10);
-        const calc = calculatePricing(d);
-        btn.textContent = currentLang === 'en' ? `Buy ${formatRp(calc.finalTotal)}` : `Beli ${formatRp(calc.finalTotal)}`;
-    });
-
-    document.querySelectorAll('[data-view="redeem"]').forEach(el => {
-        if (el.classList.contains('btn') && !el.id && !el.closest('nav')) {
-            el.textContent = 'Redeem';
-        }
-    });
-
-    updateCsNotifUi();
-    renderBuyerConfirmationBanner();
-    updateCustomPreview();
-    renderLastDeliveredBox();
-    renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
-    syncPaymentMethodUi();
-    syncMediaSessionState();
-}
-
-const langBtn = document.getElementById('langBtn');
-langBtn?.addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'id' : 'en'));
-
-const menuBtn = document.getElementById('menuBtn');
-const drawer = document.getElementById('drawer');
-const overlay = document.getElementById('overlay');
-const copyBtn = document.getElementById('copyBtn');
-const bgv = document.getElementById('bgv');
-const audio = document.getElementById('hanxAudio');
-const musicBtn = document.getElementById('musicBtn');
-const views = Array.from(document.querySelectorAll('.view-page'));
-const navButtons = Array.from(document.querySelectorAll('.drawer nav .menu-link, .desktop-nav button, .mobile-bottom-nav button'));
-
-function toggleMenu(force) {
-    const open = typeof force === 'boolean' ? force : !drawer.classList.contains('show');
-    drawer.classList.toggle('show', open);
-    overlay.classList.toggle('show', open);
-    menuBtn.classList.toggle('open', open);
-    if (open) {
-        drawer.scrollTop = 0;
-        const seed = sessionPurchasedRecord?.key_code || sessionActiveOrder?.order_id || getBackupOrders()[0]?.key_code || getBackupOrders()[0]?.order_id || '';
-        const inp = document.getElementById('drawerKcInput');
-        if (inp && seed && !inp.value.trim()) inp.value = seed;
-        renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder || getBackupOrders()[0] || null);
-    }
-}
-
-function setActiveView(viewName) {
-    const targetName = viewName || 'home';
-    const targetId = 'view-' + targetName;
-    toggleMenu(false);
-
-    requestAnimationFrame(() => {
-        views.forEach(v => {
-            const isTarget = v.id === targetId;
-            v.classList.remove('active');
-            if (isTarget) {
-                v.scrollTop = 0;
-                void v.offsetWidth;
-                v.classList.add('active');
-            }
-        });
-        navButtons.forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-view') === targetName);
-        });
-        if (targetName === 'contact') {
-            ensureInitialBotGreeting(true);
-            renderBuyerConfirmationBanner();
-            syncAdminRepliesIntoMemberChat();
-        }
-    });
-}
-
-menuBtn?.addEventListener('click', () => { forcePlayAudio(); toggleMenu(); });
-overlay?.addEventListener('click', () => toggleMenu(false));
-
-document.querySelectorAll('[data-view]').forEach(el => {
-    el.addEventListener('click', (e) => {
-        e.preventDefault();
-        forcePlayAudio();
-        setActiveView(el.getAttribute('data-view'));
-    });
-});
-
-async function copyText(text, btnEl, defaultLabel) {
+async function supabaseFetchOrderById(orderId) {
+    const cleanId = String(orderId || '').trim().toUpperCase();
+    if (!cleanId) return null;
     try {
-        await navigator.clipboard.writeText(text);
-        if (btnEl) {
-            btnEl.textContent = I18N[currentLang].copied;
-            setTimeout(() => { btnEl.textContent = defaultLabel; }, 1500);
-        }
-    } catch (_) {}
-}
-
-copyBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    copyText(SCRIPT_LOADERS['HANX Hub V5'], copyBtn, I18N[currentLang].copyBtn);
-});
-
-document.querySelectorAll('.copy-script').forEach(btn => {
-    btn.addEventListener('click', () => {
-        forcePlayAudio();
-        copyText(btn.getAttribute('data-script') || '', btn, currentLang === 'en' ? 'Copy' : 'Salin');
-    });
-});
-
-let userMutedMusic = false;
-
-function getResolvedArtworkUrl() {
-    try {
-        return new URL('assets/logo.png', window.location.href).href;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(cleanId)}&select=*`, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const found = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (found) upsertBackupOrder(found);
+        return found;
     } catch (_) {
-        return MEDIA_ARTWORK_SVG;
+        return null;
     }
 }
 
-function syncMediaSessionState() {
-    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+async function supabaseFetchOrderByKey(keyCode) {
+    const cleanKey = String(keyCode || '').trim().toUpperCase();
+    if (!cleanKey) return null;
     try {
-        const logoUrl = getResolvedArtworkUrl();
-        navigator.mediaSession.metadata = new MediaMetadata({
-            title: 'HANX HUB — VIP Script & Key',
-            artist: 'HANX HUB',
-            album: 'HANX HUB Background Audio',
-            artwork: [
-                { src: logoUrl, sizes: '192x192', type: 'image/png' },
-                { src: logoUrl, sizes: '512x512', type: 'image/png' },
-                { src: MEDIA_ARTWORK_SVG, sizes: '512x512', type: 'image/svg+xml' }
-            ]
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(cleanKey)}&select=*`, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
         });
-        navigator.mediaSession.playbackState = (audio && !audio.paused) ? 'playing' : 'paused';
-    } catch (_) {}
-}
-
-function bindMediaSessionHandlers() {
-    if (!('mediaSession' in navigator)) return;
-    try {
-        navigator.mediaSession.setActionHandler('play', () => {
-            userMutedMusic = false;
-            initAudioSource();
-            audio?.play().then(syncMusicUi).catch(syncMusicUi);
-        });
-        navigator.mediaSession.setActionHandler('pause', () => {
-            userMutedMusic = true;
-            audio?.pause();
-            syncMusicUi();
-        });
-        navigator.mediaSession.setActionHandler('stop', () => {
-            userMutedMusic = true;
-            if (audio) {
-                audio.pause();
-                audio.currentTime = 0;
-            }
-            syncMusicUi();
-        });
-    } catch (_) {}
-}
-
-function initAudioSource() {
-    if (!audio) return;
-    if (!audio.getAttribute('src')) audio.setAttribute('src', 'assets/music.mp3');
-    audio.volume = 0.85;
-    syncMediaSessionState();
-}
-
-function syncMusicUi() {
-    if (!musicBtn || !audio) return;
-    const playing = !audio.paused;
-    musicBtn.classList.toggle('playing', playing);
-    musicBtn.textContent = playing ? '♪' : '🔇';
-    syncMediaSessionState();
-}
-
-function forcePlayAudio() {
-    initAudioSource();
-    if (bgv && bgv.paused) bgv.play().catch(() => {});
-    if (!audio || userMutedMusic) return;
-    const p = audio.play();
-    if (p && typeof p.then === 'function') p.then(syncMusicUi).catch(syncMusicUi);
-    else syncMusicUi();
-}
-
-const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
-function tryPlayMedia() {
-    forcePlayAudio();
-    if (audio && !audio.paused) unlockEvents.forEach(evt => window.removeEventListener(evt, tryPlayMedia));
-}
-
-musicBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    initAudioSource();
-    if (!audio) return;
-    if (audio.paused) {
-        userMutedMusic = false;
-        audio.play().then(syncMusicUi).catch(syncMusicUi);
-    } else {
-        userMutedMusic = true;
-        audio.pause();
-        syncMusicUi();
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const found = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (found) upsertBackupOrder(found);
+        return found;
+    } catch (_) {
+        return null;
     }
-});
+}
 
-audio?.addEventListener('play', syncMusicUi);
-audio?.addEventListener('pause', syncMusicUi);
-audio?.addEventListener('loadedmetadata', syncMediaSessionState);
-audio?.addEventListener('canplay', () => {
-    syncMediaSessionState();
-    if (!userMutedMusic && audio.paused) audio.play().then(syncMusicUi).catch(syncMusicUi);
-});
+async function supabaseCreateOrder(orderPayload) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+            body: JSON.stringify(orderPayload)
+        });
+        const data = await res.json().catch(() => []);
+        if (!res.ok) {
+            return { ok: false, error: data?.message || data?.hint || `HTTP ${res.status}` };
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row) upsertBackupOrder(row);
+        return { ok: true, order: row || orderPayload };
+    } catch (e) {
+        return { ok: false, error: e?.message || 'Supabase unreachable' };
+    }
+}
 
-unlockEvents.forEach(evt => window.addEventListener(evt, tryPlayMedia, { passive: true }));
+async function supabaseRedeemSingleUseKey(keyCode) {
+    const cleanKey = String(keyCode || '').trim().toUpperCase();
+    if (!cleanKey) return { ok: false, error: 'Empty key' };
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_redeem_key`, {
+            method: 'POST',
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ p_key_code: cleanKey })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+            return { ok: false, error: data?.message || `HTTP ${res.status}` };
+        }
+        if (data && data.ok) {
+            upsertBackupOrder({
+                key_code: cleanKey,
+                days: data.days,
+                roblox_username: data.roblox_username,
+                expires_at: data.expires_at,
+                redeemed: true,
+                status: 'PAID'
+            });
+        }
+        return data || { ok: false, error: 'INVALID_RESPONSE' };
+    } catch (e) {
+        return { ok: false, error: e?.message || 'Network error' };
+    }
+}
 
-function renderDrawerKeyInfo(record) {
+async function supabaseInsertReport(reportRow) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+            body: JSON.stringify(reportRow)
+        });
+        if (!res.ok) return null;
+        const rows = await res.json().catch(() => []);
+        return Array.isArray(rows) ? rows[0] : rows;
+    } catch (_) {
+        return null;
+    }
+}
+
+async function supabaseFetchReports() {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports?select=*&order=created_at.desc&limit=40`, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+            saveBackupReportsSnapshot(rows);
+            return rows;
+        }
+        return null;
+    } catch (_) {
+        return null;
+    }
+}
+
+async function supabaseMarkReportsRead() {
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports?unread=eq.true`, {
+            method: 'PATCH',
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ unread: false })
+        });
+    } catch (_) {}
+}
+
+let drawerKcTimerInterval = null;
+let drawerKcActiveRecord = null;
+
+function stopDrawerKcTimer() {
+    if (drawerKcTimerInterval) {
+        clearInterval(drawerKcTimerInterval);
+        drawerKcTimerInterval = null;
+    }
+}
+
+function renderDrawerKcRecord(rec, sourceTag) {
+    const resEl = document.getElementById('drawerKcResult');
+    if (!resEl || !rec) return;
+    drawerKcActiveRecord = rec;
+
+    const status = String(rec.status || 'PENDING').toUpperCase();
+    const isPaid = status === 'PAID';
+    const userLabel = rec.roblox_username || '-';
+    const keyLabel = rec.key_code || (isPaid ? 'ACTIVE' : 'PENDING PAYMENT');
+    const daysNum = Math.max(1, Number(rec.days) || 1);
+
+    let expiresMs = 0;
+    if (rec.expires_at) {
+        expiresMs = new Date(rec.expires_at).getTime();
+    } else if (rec.paid_at) {
+        expiresMs = new Date(rec.paid_at).getTime() + daysNum * 86400000;
+    }
+
+    const updateTick = () => {
+        const now = Date.now();
+        const remMs = expiresMs > 0 ? (expiresMs - now) : 0;
+        const expired = isPaid && expiresMs > 0 && remMs <= 0;
+        resEl.className = `drawer-kc-result ${isPaid && !expired ? 'ok' : (expired ? 'err' : '')}`;
+
+        const timeStr = !isPaid
+            ? (currentLang === 'en' ? 'Starts after PAID' : 'Mulai setelah PAID')
+            : (expiresMs > 0 ? formatRemainingDuration(remMs) : `${formatDayLabel(daysNum)}`);
+
+        const expStr = expiresMs > 0 ? formatIndonesiaTimeZones(new Date(expiresMs).toISOString()).wib : '-';
+
+        resEl.innerHTML = currentLang === 'en'
+            ? `Status: <b>${expired ? 'EXPIRED' : status}</b> (${escapeHtml(sourceTag)})<br/>Key: <b>${escapeHtml(keyLabel)}</b><br/>Roblox: <b>${escapeHtml(userLabel)}</b> • Plan: <b>${formatDayLabel(daysNum)}</b><br/>Time Left: <b>${escapeHtml(timeStr)}</b><br/>Expires: ${escapeHtml(expStr)}`
+            : `Status: <b>${expired ? 'KADALUARSA' : status}</b> (${escapeHtml(sourceTag)})<br/>Key: <b>${escapeHtml(keyLabel)}</b><br/>Roblox: <b>${escapeHtml(userLabel)}</b> • Paket: <b>${formatDayLabel(daysNum)}</b><br/>Sisa Waktu: <b>${escapeHtml(timeStr)}</b><br/>Berakhir: ${escapeHtml(expStr)}`;
+    };
+
+    stopDrawerKcTimer();
+    updateTick();
+    if (isPaid && expiresMs > 0) {
+        drawerKcTimerInterval = setInterval(updateTick, 1000);
+    }
+}
+
+async function checkKeyOrOrderInDrawer(rawInput) {
+    const query = String(rawInput || document.getElementById('drawerKcInput')?.value || '').trim().toUpperCase();
     const resEl = document.getElementById('drawerKcResult');
     if (!resEl) return;
-    if (!record) {
-        resEl.className = 'drawer-kc-result';
-        resEl.textContent = currentLang === 'en'
-            ? 'Enter a key code or Order ID to view status, Roblox username, and remaining time.'
-            : 'Masukkan kode key atau Order ID untuk melihat status, username Roblox, dan sisa waktu aktif.';
-        return;
-    }
 
-    const code = record.key_code ? String(record.key_code).toUpperCase() : '-';
-    const oid = record.order_id ? String(record.order_id).toUpperCase() : '-';
-    const rob = record.roblox_username || '-';
-    const days = record.days ? formatDayLabel(record.days) : '-';
-    const status = String(record.status || (record.key_code ? 'PAID' : 'PENDING')).toUpperCase();
-    const rem = record.expires_at ? formatRemainingTime(record.expires_at) : '-';
-    const expStr = record.expires_at ? formatDateTimeIndo(record.expires_at) : '-';
-
-    const isActive = status === 'PAID' && record.expires_at && !isExpiredIso(record.expires_at);
-    resEl.className = `drawer-kc-result ${isActive ? 'ok' : (status === 'PENDING' ? '' : 'err')}`;
-    if (currentLang === 'en') {
-        resEl.innerHTML =
-            `KEY: <b>${escapeHtml(code)}</b><br/>` +
-            `ORDER: <b>${escapeHtml(oid)}</b><br/>` +
-            `ROBLOX: <b>${escapeHtml(rob)}</b> • ${escapeHtml(days)}<br/>` +
-            `STATUS: <b>${escapeHtml(status)}</b><br/>` +
-            `TIME LEFT: <b>${escapeHtml(rem)}</b><br/>` +
-            `EXPIRES: <b>${escapeHtml(expStr)}</b>`;
-    } else {
-        resEl.innerHTML =
-            `KEY: <b>${escapeHtml(code)}</b><br/>` +
-            `ORDER: <b>${escapeHtml(oid)}</b><br/>` +
-            `ROBLOX: <b>${escapeHtml(rob)}</b> • ${escapeHtml(days)}<br/>` +
-            `STATUS: <b>${escapeHtml(status)}</b><br/>` +
-            `SISA WAKTU: <b>${escapeHtml(rem)}</b><br/>` +
-            `BERLAKU S/D: <b>${escapeHtml(expStr)}</b>`;
-    }
-}
-
-async function lookupKeyOrOrder(rawQuery) {
-    const q = String(rawQuery || '').trim().toUpperCase();
-    const resEl = document.getElementById('drawerKcResult');
-    if (!q) {
-        renderDrawerKeyInfo(sessionPurchasedRecord || sessionActiveOrder);
-        return;
-    }
-    if (resEl) {
-        resEl.className = 'drawer-kc-result';
-        resEl.textContent = currentLang === 'en' ? 'Checking DB & backup...' : 'Mengecek database & backup...';
-    }
-
-    const filterField = q.startsWith('HXORD-') ? 'order_id' : 'key_code';
-    try {
-        const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/hanx_orders?${filterField}=eq.${encodeURIComponent(q)}&select=*&limit=1`,
-            {
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                }
-            }
-        );
-        if (res.ok) {
-            const rows = await res.json().catch(() => []);
-            if (Array.isArray(rows) && rows[0]) {
-                upsertBackupOrder(rows[0]);
-                lastCheckedOrderRecord = rows[0];
-                renderDrawerKeyInfo(lastCheckedOrderRecord);
-                return;
-            }
-        }
-    } catch (_) {}
-
-    if (
-        sessionPurchasedRecord &&
-        (String(sessionPurchasedRecord.key_code || '').toUpperCase() === q ||
-            String(sessionPurchasedRecord.order_id || '').toUpperCase() === q)
-    ) {
-        lastCheckedOrderRecord = sessionPurchasedRecord;
-        renderDrawerKeyInfo(lastCheckedOrderRecord);
-        return;
-    }
-
-    const backupMatch = findBackupOrder(q);
-    if (backupMatch) {
-        lastCheckedOrderRecord = backupMatch;
-        renderDrawerKeyInfo(lastCheckedOrderRecord);
-        return;
-    }
-
-    if (resEl) {
+    if (!query) {
+        stopDrawerKcTimer();
         resEl.className = 'drawer-kc-result err';
         resEl.textContent = currentLang === 'en'
-            ? `Key or Order "${q}" not found in DB or backup.`
-            : `Key atau Order "${q}" tidak ditemukan di database maupun backup.`;
+            ? 'Please enter a VIP key code (HANX-...) or Order ID (HXORD-...).'
+            : 'Masukkan kode key VIP (HANX-...) atau Order ID (HXORD-...).';
+        return;
     }
-}
 
-document.getElementById('drawerKcBtn')?.addEventListener('click', () => {
-    forcePlayAudio();
-    lookupKeyOrOrder(document.getElementById('drawerKcInput')?.value || '');
-});
+    resEl.className = 'drawer-kc-result';
+    resEl.textContent = currentLang === 'en' ? 'Checking database & backup...' : 'Mengecek database & backup...';
 
-document.getElementById('drawerKcInput')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        forcePlayAudio();
-        lookupKeyOrOrder(e.currentTarget.value);
+    let found = null;
+    let sourceTag = 'SUPABASE DB';
+
+    if (query.startsWith('HXORD-')) {
+        found = await supabaseFetchOrderById(query);
+    } else {
+        found = await supabaseFetchOrderByKey(query);
+        if (!found) found = await supabaseFetchOrderById(query);
     }
-});
 
-drawerCountdownId = setInterval(() => {
-    if (drawer?.classList.contains('show')) {
-        renderDrawerKeyInfo(lastCheckedOrderRecord || sessionPurchasedRecord || sessionActiveOrder);
+    if (!found) {
+        found = findBackupOrder(query);
+        sourceTag = 'LOCAL BACKUP';
     }
-}, 1000);
 
-const reportToast = document.getElementById('reportToast');
-const reportToastDismissBtn = document.getElementById('reportToastDismissBtn');
-const csTopAlertBtn = document.getElementById('csTopAlertBtn');
-const menuReportBadge = document.getElementById('menuReportBadge');
-
-function getStoredReports() {
-    try {
-        const raw = JSON.parse(localStorage.getItem(CS_REPORTS_STORAGE) || '[]');
-        if (Array.isArray(raw) && raw.length) return raw;
-        return getBackupReportsSnapshot();
-    } catch (_) {
-        return getBackupReportsSnapshot();
-    }
-}
-
-function saveStoredReports(list) {
-    const cleanList = Array.isArray(list) ? list : [];
-    localStorage.setItem(CS_REPORTS_STORAGE, JSON.stringify(cleanList));
-    saveBackupReportsSnapshot(cleanList);
-}
-
-function syncReportBadges() {
-    const total = getStoredReports().length;
-    if (csTopAlertBtn) {
-        csTopAlertBtn.classList.toggle('has-reports', total > 0);
-        csTopAlertBtn.textContent = currentLang === 'en' ? `📩 ${total} Reports` : `📩 ${total} Laporan`;
-    }
-    if (menuReportBadge) {
-        menuReportBadge.classList.toggle('show', total > 0);
-        menuReportBadge.textContent = String(total);
-    }
-}
-
-reportToastDismissBtn?.addEventListener('click', () => {
-    reportToast?.classList.remove('show');
-});
-
-async function saveReportToSupabase(item) {
-    try {
-        await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify({
-                ticket_id: item.ticket_id,
-                user_label: item.roblox_username || item.user_label,
-                email: item.email,
-                order_id: item.order_id,
-                message: item.message,
-                admin_reply: item.admin_reply || null,
-                owner_note: item.owner_note || null,
-                resolved: Boolean(item.resolved),
-                created_at: item.created_at
-            })
-        });
-    } catch (_) {}
-}
-
-function syncAdminRepliesIntoMemberChat() {
-    const matched = getStoredReports().filter(r => r && r.admin_reply && String(r.admin_reply).trim());
-    matched.forEach(r => {
-        const key = `${r.ticket_id}::${String(r.admin_reply).trim()}`;
-        if (renderedAdminReplyTickets.has(key)) return;
-        renderedAdminReplyTickets.add(key);
-        const prefix = currentLang === 'en' ? `💬 Owner Reply (${r.ticket_id}):` : `💬 Balasan Owner (${r.ticket_id}):`;
-        appendCsChatMessage(
-            'bot',
-            `${prefix}\n${String(r.admin_reply).trim()}`,
-            formatClockNow()
-        );
-    });
-}
-
-async function syncAndRenderReports() {
-    try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports?select=*&order=created_at.desc&limit=50`, {
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
-        });
-        if (res.ok) {
-            const remoteRows = await res.json();
-            if (Array.isArray(remoteRows)) {
-                const localList = getStoredReports();
-                const localMap = new Map(localList.map(r => [r.ticket_id, r]));
-                remoteRows.forEach(rr => {
-                    if (!rr.ticket_id) return;
-                    const existing = localMap.get(rr.ticket_id);
-                    localMap.set(rr.ticket_id, {
-                        ticket_id: rr.ticket_id,
-                        user_label: rr.user_label || existing?.user_label || 'Visitor',
-                        roblox_username: rr.user_label || existing?.roblox_username || '-',
-                        email: rr.email || existing?.email || '-',
-                        order_id: rr.order_id || existing?.order_id || '-',
-                        message: rr.message || existing?.message || '',
-                        admin_reply: rr.admin_reply || existing?.admin_reply || '',
-                        owner_note: rr.owner_note || existing?.owner_note || '',
-                        resolved: Boolean(rr.resolved || existing?.resolved),
-                        created_at: rr.created_at || existing?.created_at || new Date().toISOString(),
-                        read: existing ? existing.read : false
-                    });
-                });
-                const mergedList = Array.from(localMap.values())
-                    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
-                    .slice(0, 60);
-                saveStoredReports(mergedList);
-            }
+    if (!found && sessionPurchasedRecord) {
+        if (String(sessionPurchasedRecord.key_code || '').toUpperCase() === query ||
+            String(sessionPurchasedRecord.order_id || '').toUpperCase() === query) {
+            found = sessionPurchasedRecord;
+            sourceTag = 'SESSION';
         }
-    } catch (_) {}
+    }
 
-    syncReportBadges();
-    syncAdminRepliesIntoMemberChat();
+    if (!found) {
+        stopDrawerKcTimer();
+        resEl.className = 'drawer-kc-result err';
+        resEl.textContent = currentLang === 'en'
+            ? `Key or Order "${query}" not found in database or backup.`
+            : `Key atau Order "${query}" tidak ditemukan di database maupun backup.`;
+        return;
+    }
+
+    renderDrawerKcRecord(found, sourceTag);
 }
 
-const csMessagesList = document.getElementById('csMessagesList');
-const csChatForm = document.getElementById('csChatForm');
-const csChatInput = document.getElementById('csChatInput');
-const csSendSubmitBtn = document.getElementById('csSendSubmitBtn');
-const csSubmitReportBtn = document.getElementById('csSubmitReportBtn');
-const csCloseChatBtn = document.getElementById('csCloseChatBtn');
-const csResetChatBtn = document.getElementById('csResetChatBtn');
-const csFocusInputBtn = document.getElementById('csFocusInputBtn');
-const csNotifBadge = document.getElementById('csNotifBadge');
-const csStatusDot = document.getElementById('csStatusDot');
-const csCopyStatus = document.getElementById('csCopyStatus');
+function getLatestDeliveredRecord() {
+    if (sessionPurchasedRecord) return sessionPurchasedRecord;
+    const paidBackup = getBackupOrders().find(o => String(o.status || '').toUpperCase() === 'PAID' && o.key_code);
+    return paidBackup || null;
+}
 
-function getCsHistory() {
+function getSavedCsMessages() {
     try {
         const raw = JSON.parse(localStorage.getItem(CS_CHAT_STORAGE) || '[]');
         return Array.isArray(raw) ? raw : [];
@@ -3463,111 +3087,207 @@ function getCsHistory() {
     }
 }
 
-function saveCsHistory(list) {
-    localStorage.setItem(CS_CHAT_STORAGE, JSON.stringify(list.slice(-60)));
+function saveCsMessages(list) {
+    try { localStorage.setItem(CS_CHAT_STORAGE, JSON.stringify(list.slice(-60))); } catch (_) {}
 }
 
-function updateCsNotifUi() {
-    const t = I18N[currentLang];
-    if (csNotifBadge) {
-        csNotifBadge.textContent = csNotifCount > 0
-            ? (currentLang === 'en' ? `${csNotifCount} BOT NOTIFICATIONS` : `${csNotifCount} NOTIFIKASI BOT`)
-            : (currentLang === 'en' ? 'ONLINE' : 'AKTIF');
-    }
-    if (csStatusDot) csStatusDot.classList.toggle('closed', csChatClosed);
-    if (csCloseChatBtn) {
-        csCloseChatBtn.textContent = csChatClosed
-            ? (currentLang === 'en' ? 'Reopen Chat' : 'Buka Obrolan')
-            : (currentLang === 'en' ? 'Close Chat' : 'Tutup Obrolan');
-    }
-    if (csChatInput) {
-        csChatInput.disabled = csChatClosed;
-        csChatInput.placeholder = csChatClosed
-            ? (currentLang === 'en' ? 'Chat closed. Tap "Reopen Chat" to continue.' : 'Obrolan ditutup. Klik "Buka Obrolan" untuk lanjut.')
-            : t.phCsChat;
-    }
-    if (csSendSubmitBtn) csSendSubmitBtn.disabled = csChatClosed;
-    if (csSubmitReportBtn) csSubmitReportBtn.disabled = csChatClosed;
+function isCsChatClosed() {
+    try { return localStorage.getItem(CS_CHAT_CLOSED_STORAGE) === '1'; } catch (_) { return false; }
 }
 
-function renderCsMessages() {
-    if (!csMessagesList) return;
-    const list = getCsHistory();
-    csMessagesList.innerHTML = '';
-    list.forEach(msg => {
-        const div = document.createElement('div');
-        div.className = `chat-msg ${msg.role || 'bot'}`;
-        div.textContent = msg.text || '';
-        if (msg.time) {
-            const meta = document.createElement('span');
-            meta.className = 'chat-meta';
-            meta.textContent = msg.time;
-            div.appendChild(meta);
+function setCsChatClosed(closed) {
+    try { localStorage.setItem(CS_CHAT_CLOSED_STORAGE, closed ? '1' : '0'); } catch (_) {}
+}
+
+function getSavedReports() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(CS_REPORTS_STORAGE) || '[]');
+        const list = Array.isArray(raw) ? raw : [];
+        return list.length ? list : getBackupReportsSnapshot();
+    } catch (_) {
+        return getBackupReportsSnapshot();
+    }
+}
+
+function saveSavedReports(list) {
+    const trimmed = list.slice(-40);
+    try { localStorage.setItem(CS_REPORTS_STORAGE, JSON.stringify(trimmed)); } catch (_) {}
+    saveBackupReportsSnapshot(trimmed);
+}
+
+let reportToastTimer = null;
+function showReportToast(report) {
+    const toast = document.getElementById('reportToast');
+    const titleEl = document.getElementById('reportToastTitle');
+    const ticketEl = document.getElementById('reportToastTicket');
+    const bodyEl = document.getElementById('reportToastBody');
+    if (!toast || !report) return;
+
+    if (titleEl) {
+        titleEl.textContent = currentLang === 'en'
+            ? '📩 REPORT SENT TO OWNER'
+            : '📩 LAPORAN TERKIRIM KE OWNER';
+    }
+    if (ticketEl) ticketEl.textContent = report.ticket || 'RPT';
+    if (bodyEl) {
+        bodyEl.textContent = currentLang === 'en'
+            ? `Report saved (${report.ticket}) for order ${report.order_id || '-'} (${report.roblox_username || '-'}).`
+            : `Laporan tersimpan (${report.ticket}) untuk order ${report.order_id || '-'} (${report.roblox_username || '-'}).`;
+    }
+
+    toast.classList.add('show');
+    if (reportToastTimer) clearTimeout(reportToastTimer);
+    reportToastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 6500);
+}
+
+function updateReportIndicators() {
+    const reports = getSavedReports();
+    const unreadReports = reports.filter(r => r && r.unread).length;
+
+    const topAlertBtn = document.getElementById('csTopAlertBtn');
+    const menuBadge = document.getElementById('menuReportBadge');
+    const chatBadge = document.getElementById('csNotifBadge');
+    const banner = document.getElementById('csBotNotifBanner');
+    const bannerText = document.getElementById('csBotNotifText');
+
+    if (topAlertBtn) {
+        if (unreadReports > 0) {
+            topAlertBtn.classList.add('has-reports');
+            topAlertBtn.textContent = currentLang === 'en'
+                ? `📩 ${unreadReports} New Report`
+                : `📩 ${unreadReports} Laporan Baru`;
+        } else {
+            topAlertBtn.classList.remove('has-reports');
         }
-        csMessagesList.appendChild(div);
+    }
+
+    if (menuBadge) {
+        if (unreadReports > 0) {
+            menuBadge.classList.add('show');
+            menuBadge.textContent = String(unreadReports);
+        } else {
+            menuBadge.classList.remove('show');
+        }
+    }
+
+    if (chatBadge) {
+        if (isCsChatClosed()) {
+            chatBadge.textContent = currentLang === 'en' ? 'CHAT CLOSED' : 'CHAT DITUTUP';
+        } else if (unreadReports > 0) {
+            chatBadge.textContent = currentLang === 'en'
+                ? `${unreadReports} UNREAD REPORT`
+                : `${unreadReports} LAPORAN BELUM DIBACA`;
+        } else {
+            chatBadge.textContent = currentLang === 'en' ? '1 BOT NOTIFICATION' : '1 NOTIFIKASI BOT';
+        }
+    }
+
+    if (banner && bannerText) {
+        const latestUnread = reports.slice().reverse().find(r => r && r.unread);
+        if (latestUnread) {
+            bannerText.textContent = currentLang === 'en'
+                ? `📩 Report ${latestUnread.ticket} sent (${latestUnread.order_id || 'No Order'}) • Owner replies appear in your messages.`
+                : `📩 Laporan ${latestUnread.ticket} terkirim (${latestUnread.order_id || 'Tanpa Order'}) • Balasan Owner muncul di pesanmu.`;
+        } else {
+            bannerText.textContent = I18N[currentLang].csBotNotifText;
+        }
+    }
+}
+
+async function syncReportsFromSupabase() {
+    const remoteReports = await supabaseFetchReports();
+    if (!Array.isArray(remoteReports)) return;
+    const mapped = remoteReports.map(r => ({
+        ticket: r.ticket,
+        time: r.time_label || new Date(r.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        order_id: r.order_id || '-',
+        roblox_username: r.roblox_username || '-',
+        status: r.status || '-',
+        reason: r.reason || '',
+        unread: Boolean(r.unread),
+        owner_reply: r.owner_reply || ''
+    }));
+    saveSavedReports(mapped);
+
+    const msgs = getSavedCsMessages();
+    let changed = false;
+    mapped.forEach(rep => {
+        if (rep.owner_reply) {
+            const replyTag = `[${rep.ticket}]`;
+            const alreadyShown = msgs.some(m => m && m.role === 'bot' && String(m.text || '').includes(replyTag) && String(m.text || '').includes(rep.owner_reply));
+            if (!alreadyShown) {
+                msgs.push({
+                    role: 'bot',
+                    text: currentLang === 'en'
+                        ? `📩 Owner Reply ${replyTag} (Order ${rep.order_id}):\n${rep.owner_reply}`
+                        : `📩 Balasan Owner ${replyTag} (Order ${rep.order_id}):\n${rep.owner_reply}`,
+                    time: rep.time
+                });
+                changed = true;
+            }
+        }
     });
-    scrollContainerBottom(csMessagesList);
+    if (changed) saveCsMessages(msgs);
+    updateReportIndicators();
 }
 
-function appendCsChatMessage(role, text, timeStr = formatClockNow()) {
-    const list = getCsHistory();
-    list.push({ role, text, time: timeStr });
-    saveCsHistory(list);
-    renderCsMessages();
+function markReportsAsRead() {
+    const reports = getSavedReports();
+    let changed = false;
+    reports.forEach(r => {
+        if (r && r.unread) {
+            r.unread = false;
+            changed = true;
+        }
+    });
+    if (changed) saveSavedReports(reports);
+    supabaseMarkReportsRead();
+    updateReportIndicators();
 }
 
-function ensureInitialBotGreeting(bumpNotif = false) {
-    const list = getCsHistory();
-    if (!list.length) {
-        const greeting = currentLang === 'en'
-            ? 'Hi! I am the HANX HUB Customer Service AI Assistant.\n\nAsk anything freely like an AI chat, or type your issue reason in the chat box and click "Send Report" to forward it to the Owner.'
-            : 'Halo! Saya Asisten AI Customer Service HANX HUB.\n\nKamu bisa tanya apa saja secara bebas seperti AI chat, atau tulis alasan kendala di kolom chat lalu klik "Kirim Laporan" untuk meneruskannya ke Owner.';
-        saveCsHistory([{ role: 'bot', text: greeting, time: formatClockNow() }]);
-        if (bumpNotif) csNotifCount = Math.max(1, csNotifCount);
-    } else if (bumpNotif) {
-        csNotifCount += 1;
-    }
-    renderCsMessages();
-    updateCsNotifUi();
+function getCurrentContextOrder() {
+    if (sessionActiveOrder) return sessionActiveOrder;
+    const latestDelivered = getLatestDeliveredRecord();
+    if (latestDelivered) return latestDelivered;
+    const anyBackup = getBackupOrders()[0];
+    return anyBackup || null;
 }
 
-function buildSmartAiReply(rawQuestion) {
-    const q = (rawQuestion || '').trim();
-    const low = q.toLowerCase();
-    const activeOrd = sessionActiveOrder;
-    const lastKey = sessionPurchasedRecord;
-
-    if (/^(halo|hai|hi|hey|pagi|siang|sore|malem|malam|assalamualaikum|permisi)\b/i.test(low)) {
+function formatCurrentOrderForCs() {
+    const ord = getCurrentContextOrder();
+    if (!ord) {
         return currentLang === 'en'
-            ? 'Hi! How can I help you with HANX HUB today? Ask any question or write your issue and click "Send Report" to notify the Owner.'
-            : 'Halo! Ada yang bisa aku bantu seputar HANX HUB hari ini? Kamu bisa tanya apa saja atau tulis kendala kamu lalu klik "Kirim Laporan" ke Owner.';
+            ? 'No active order found in this session yet.'
+            : 'Belum ada order aktif di sesi ini.';
     }
-
-    if (low.includes('pending') || low.includes('bayar') || low.includes('pay') || low.includes('paypal') || low.includes('saweria') || low.includes('order')) {
-        return currentLang === 'en'
-            ? `For Saweria or PayPal orders${activeOrd ? ` (current Order ID: ${activeOrd.order_id}, Roblox: ${activeOrd.roblox_username || '-'}, amount: ${formatRp(activeOrd.amount)})` : ''}, paste your Order ID in the payment note/message and pay the exact total. Once PAID is detected, your VIP key is delivered once & cannot be redeemed again.`
-            : `Untuk order Saweria atau PayPal${activeOrd ? ` (Order ID aktif: ${activeOrd.order_id}, Roblox: ${activeOrd.roblox_username || '-'}, nominal: ${formatRp(activeOrd.amount)})` : ''}, tempel Order ID di catatan/pesan pembayaran saat bayar pas. Begitu PAID masuk, key muncul sekali & tidak bisa di-redeem lagi.`;
-    }
-
-    if (low.includes('vip') || low.includes('key') || low.includes('roblox') || low.includes('script') || low.includes('diskon') || low.includes('discount') || low.includes('harga') || low.includes('price')) {
-        return currentLang === 'en'
-            ? `VIP keys start at Rp 2.000/day with a light 5% cut on 3–6 days, 15% discount on 7–13 days, and 25% discount on 14+ days. Each key binds to the Roblox Username entered at purchase & can only be redeemed once${lastKey?.key_code ? ` (last key: ${lastKey.key_code})` : ''}.`
-            : `Harga key VIP mulai Rp 2.000/hari dengan potongan ringan 5% (3–6 hari), diskon 15% (7–13 hari), dan diskon 25% (14+ hari). Key terikat ke Username Roblox yang diisi saat beli & hanya bisa di-redeem sekali${lastKey?.key_code ? ` (key terakhir: ${lastKey.key_code})` : ''}.`;
-    }
-
-    return currentLang === 'en'
-        ? `Regarding "${q}": HANX HUB runs daily VIP keys (Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days) via Saweria or PayPal, bound to your Roblox Username with no login. To report a specific issue to the Owner, write your reason and click "Send Report".`
-        : `Terkait "${q}": di HANX HUB, key VIP mulai Rp 2.000/hari (potongan ringan 5% di 3–6 hari dan diskon lebih besar mulai 7 hari) via Saweria atau PayPal, terikat Username Roblox tanpa login. Jika butuh Owner memeriksa kendala tertentu, tulis alasan kamu lalu klik "Kirim Laporan".`;
+    const orderId = ord.order_id || '-';
+    const user = ord.roblox_username || '-';
+    const days = ord.days ? formatDayLabel(ord.days) : '-';
+    const amount = ord.amount ? `${formatRp(ord.amount)} ($${formatUsdFromRp(ord.amount)} USD)` : '-';
+    const status = ord.status || 'PENDING';
+    const key = ord.key_code || '-';
+    return `Order ID: ${orderId} | Roblox: ${user} | Plan: ${days} | Total: ${amount} | Status: ${status} | Key: ${key}`;
 }
 
-async function askAiAssistant(userText) {
-    const activeOrd = sessionActiveOrder;
+async function fetchGeminiSmartReply(userQuestion, conversationHistory) {
+    const orderContext = formatCurrentOrderForCs();
     const systemPrompt = [
-        'You are the official HANX HUB Customer Service AI Assistant.',
-        'Reply naturally, clearly, and concisely in the user language (default English when writing in English, Indonesian when writing in Indonesian).',
-        'Official HANX HUB info: no login, VIP keys start at Rp 2.000/day, light 5% cut (3-6 days), 15% discount (7-13 days), 25% discount (14+ days), supports Saweria and PayPal, single-use keys bound to Roblox Username.',
-        activeOrd ? `Active order: ${activeOrd.order_id} (${activeOrd.days} days, Roblox ${activeOrd.roblox_username || '-'}, ${formatRp(activeOrd.amount)}, status ${activeOrd.status || 'PENDING'}).` : ''
-    ].filter(Boolean).join(' ');
+        'You are the intelligent AI Assistant and Customer Service helper for HANX HUB (Roblox script & daily VIP key hub).',
+        `Respond naturally, helpfully, and clearly in ${currentLang === 'en' ? 'English' : 'Indonesian'}.`,
+        'Answer ANY question the user asks (general questions, coding/Roblox help, or HANX HUB questions) freely like a smart AI assistant.',
+        'Key facts about HANX HUB if relevant: Daily VIP keys start at Rp 2,000/day; 3–6 days get a light 5% cut; 7–13 days get 15% discount; 14+ days get 25% discount; no login required (keys bind directly to the Roblox Username entered at checkout); payments use Saweria (auto-selected for Indonesian) and PayPal (auto-selected for English) by pasting the Order ID (HXORD-...) into the payment message/note; each VIP key is single-use on Redeem; if paid exact amount but still PENDING, user can type their reason and click Send Report to notify the Owner.',
+        `Current user order context: ${orderContext}`
+    ].join(' ');
+
+    const recentTurns = (Array.isArray(conversationHistory) ? conversationHistory : [])
+        .filter(m => m && (m.role === 'user' || m.role === 'bot'))
+        .slice(-8)
+        .map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: String(m.text || '') }]
+        }));
 
     try {
         const res = await fetch(GEMINI_CHAT_ENDPOINT, {
@@ -3576,1000 +3296,963 @@ async function askAiAssistant(userText) {
             body: JSON.stringify({
                 model: GEMINI_MODEL,
                 systemInstruction: systemPrompt,
-                prompt: userText,
-                messages: [
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userText }
-                ]
+                messages: recentTurns,
+                prompt: userQuestion,
+                orderContext
             })
         });
-        if (res.ok) {
-            const data = await res.json().catch(() => null);
-            const replyText = data?.reply || data?.answer || data?.text || data?.message || '';
-            if (typeof replyText === 'string' && replyText.trim()) {
-                return replyText.trim();
-            }
+        const data = await res.json().catch(() => null);
+        const text = data?.reply || data?.text || data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (res.ok && String(text).trim()) {
+            return String(text).trim();
         }
     } catch (_) {}
 
-    return buildSmartAiReply(userText);
+    return generateSmartFallbackReply(userQuestion);
 }
 
-async function submitReportWithReason(reasonText) {
-    const cleanReason = (reasonText || '').trim();
-    if (!cleanReason) {
-        if (csChatInput) {
-            csChatInput.classList.add('req-alert');
-            csChatInput.focus();
-            setTimeout(() => csChatInput.classList.remove('req-alert'), 1400);
+function generateSmartFallbackReply(rawQuestion) {
+    const q = String(rawQuestion || '').trim();
+    const lower = q.toLowerCase();
+    const ord = getCurrentContextOrder();
+
+    if (/pending|belum masuk|bayar|paid|saweria|paypal|invoice|tagihan|order/i.test(lower)) {
+        if (ord) {
+            return currentLang === 'en'
+                ? `I checked your current session order (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatRp(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Make sure your Order ID (${ord.order_id}) was pasted in the Saweria or PayPal message/note with the exact amount. If you already paid, write your reason in the box below and click "Send Report" so the Owner can verify it.`
+                : `Saya cek order aktifmu (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatRp(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Pastikan Order ID (${ord.order_id}) sudah ditempel di pesan/catatan Saweria atau PayPal sesuai nominal. Jika sudah bayar tapi masih PENDING, tulis alasanmu di kotak bawah lalu klik "Kirim Laporan" agar dicek Owner.`;
         }
-        if (csCopyStatus) {
-            csCopyStatus.textContent = currentLang === 'en'
-                ? '⚠ Write your report reason in the chat box first before clicking Send Report.'
-                : '⚠ Tulis dulu alasan laporan kamu di kolom chat sebelum klik Kirim Laporan.';
-        }
-        return;
+        return currentLang === 'en'
+            ? 'Orders stay PENDING until the payment webhook receives your exact payment with the Order ID (HXORD-...) in the Saweria or PayPal message/note. If you already paid, type your Order ID & reason below and click "Send Report".'
+            : 'Order berstatus PENDING sampai pembayaran masuk sesuai nominal dengan Order ID (HXORD-...) di pesan/catatan Saweria atau PayPal. Jika sudah bayar, ketik Order ID & alasanmu di bawah lalu klik "Kirim Laporan".';
     }
 
-    if (isSubmittingReport) return;
-    const fp = cleanReason.toLowerCase();
-    const nowMs = Date.now();
-    if (fp === lastReportFingerprint && (nowMs - lastReportSentAt) < 4000) {
-        return;
+    if (/harga|price|diskon|discount|promo|murah|berapa|biaya|cost/i.test(lower)) {
+        return currentLang === 'en'
+            ? 'HANX HUB VIP Key pricing:\n• 1 Day: Rp 2.000 (standard)\n• 3–6 Days: 5% light cut (e.g., 3 Days = Rp 5.700)\n• 7–13 Days: 15% discount (e.g., 7 Days = Rp 11.900)\n• 14+ Days: 25% discount\nEnglish automatically uses PayPal and Indonesian automatically uses Saweria with no login required.'
+            : 'Daftar harga Key VIP HANX HUB:\n• 1 Hari: Rp 2.000 (harga standar)\n• 3–6 Hari: potongan ringan 5% (contoh 3 Hari = Rp 5.700)\n• 7–13 Hari: diskon 15% (contoh 7 Hari = Rp 11.900)\n• 14+ Hari: diskon 25%\nBahasa Indonesia otomatis diarahkan ke Saweria dan Bahasa Inggris otomatis ke PayPal tanpa perlu login.';
     }
 
-    isSubmittingReport = true;
-    lastReportFingerprint = fp;
-    lastReportSentAt = nowMs;
-    if (csSubmitReportBtn) csSubmitReportBtn.disabled = true;
+    if (/redeem|key|vip|roblox|username|executor|delta|script|loadstring|sync/i.test(lower)) {
+        return currentLang === 'en'
+            ? 'How VIP & Scripts work:\n1. Enter your exact Roblox Username at checkout (no website login needed).\n2. Once PAID, your VIP key appears on screen and binds to that Roblox Username.\n3. Run the loadstring in your executor — VIP unlocks automatically, or redeem a 1x key in the Redeem tab.'
+            : 'Cara kerja VIP & Script:\n1. Isi Username Roblox yang sesuai saat beli (tanpa login website).\n2. Setelah PAID, key VIP muncul di layar dan terkunci ke Username Roblox tersebut.\n3. Jalankan loadstring di executor — VIP otomatis aktif, atau gunakan tab Redeem untuk kode key 1x pakai.';
+    }
 
-    try {
-        const activeOrd = sessionActiveOrder;
-        const robloxUsername = activeOrd?.roblox_username || '-';
-        const ticketId = 'HXTK-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-        const reportItem = {
-            ticket_id: ticketId,
-            user_label: robloxUsername !== '-' ? robloxUsername : 'Visitor',
-            roblox_username: robloxUsername,
-            email: activeOrd?.email || '-',
-            order_id: activeOrd?.order_id || '-',
-            message: cleanReason,
-            admin_reply: '',
-            owner_note: '',
-            resolved: false,
-            created_at: new Date().toISOString(),
-            read: false
-        };
+    return currentLang === 'en'
+        ? `Got your message: "${q}".\nI can help with HANX HUB VIP keys, Saweria/PayPal payments, PENDING orders, Roblox sync, or general questions. If you want to report an issue to the Owner, write your reason in the box and click "Send Report".`
+        : `Pesanmu diterima: "${q}".\nAku bisa bantu soal key VIP HANX HUB, pembayaran Saweria/PayPal, status PENDING, sinkron Roblox, atau pertanyaan umum lainnya. Jika ingin melapor ke Owner, tulis alasanmu di kotak bawah lalu klik "Kirim Laporan".`;
+}
 
-        const existing = getStoredReports();
-        existing.unshift(reportItem);
-        saveStoredReports(existing);
-        syncReportBadges();
-
-        appendCsChatMessage('user', currentLang === 'en' ? `📌 Report Reason: ${cleanReason}` : `📌 Alasan Laporan: ${cleanReason}`, formatClockNow());
-        appendCsChatMessage(
-            'bot',
-            currentLang === 'en'
-                ? `✓ Report ${ticketId} sent to Owner.\nReason: "${cleanReason}"\nOwner replies will appear directly in your chat.`
-                : `✓ Laporan ${ticketId} terkirim ke Owner.\nAlasan: "${cleanReason}"\nBalasan Owner akan muncul langsung di pesan kamu.`,
-            formatClockNow()
-        );
-
-        if (csChatInput) csChatInput.value = '';
-        if (csCopyStatus) {
-            csCopyStatus.textContent = currentLang === 'en'
-                ? `✓ Report ${ticketId} sent to Owner.`
-                : `✓ Laporan ${ticketId} berhasil dikirim ke Owner.`;
-        }
-
-        await saveReportToSupabase(reportItem);
-        await syncAndRenderReports();
-    } finally {
-        isSubmittingReport = false;
-        if (csSubmitReportBtn && !csChatClosed) csSubmitReportBtn.disabled = false;
+function ensureInitialCsMessage() {
+    const msgs = getSavedCsMessages();
+    if (msgs.length === 0) {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const welcome = currentLang === 'en'
+            ? 'Hello! I am the HANX HUB AI Assistant & Customer Service Bot. Ask me anything freely, or write your reason & Order ID before clicking "Send Report" to notify the Owner.'
+            : 'Halo! Saya Asisten AI & Bot Customer Service HANX HUB. Tanya apa saja secara bebas, atau tulis alasan & Order ID kamu sebelum klik "Kirim Laporan" ke Owner.';
+        saveCsMessages([{ role: 'bot', text: welcome, time: nowStr }]);
     }
 }
 
-csChatForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    forcePlayAudio();
-    if (csChatClosed) return;
-    const text = (csChatInput?.value || '').trim();
-    if (!text) return;
+function renderCsMessages() {
+    const listEl = document.getElementById('csMessagesList');
+    const dotEl = document.getElementById('csStatusDot');
+    const inputEl = document.getElementById('csChatInput');
+    const sendBtn = document.getElementById('csSendSubmitBtn');
+    const reportBtn = document.getElementById('csSubmitReportBtn');
+    const closeBtn = document.getElementById('csCloseChatBtn');
+    if (!listEl) return;
 
-    csChatInput.value = '';
-    appendCsChatMessage('user', text, formatClockNow());
+    ensureInitialCsMessage();
+    const msgs = getSavedCsMessages();
+    const closed = isCsChatClosed();
 
-    const aiReply = await askAiAssistant(text);
-    csNotifCount += 1;
-    appendCsChatMessage('bot', aiReply, formatClockNow());
-    updateCsNotifUi();
-});
-
-csSubmitReportBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    if (csChatClosed) return;
-    submitReportWithReason(csChatInput?.value || '');
-});
-
-document.querySelectorAll('#csQuickChips .cs-chip-btn[data-quick]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-        forcePlayAudio();
-        if (csChatClosed) {
-            csChatClosed = false;
-            localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
+    listEl.innerHTML = '';
+    msgs.forEach((m) => {
+        const div = document.createElement('div');
+        div.className = `chat-msg ${m.role || 'bot'}`;
+        div.textContent = m.text || '';
+        if (m.time) {
+            const meta = document.createElement('span');
+            meta.className = 'chat-meta';
+            meta.textContent = m.time;
+            div.appendChild(meta);
         }
-        const q = btn.getAttribute('data-quick') || '';
-        if (!q) return;
-        appendCsChatMessage('user', q, formatClockNow());
-        const aiReply = await askAiAssistant(q);
-        csNotifCount += 1;
-        appendCsChatMessage('bot', aiReply, formatClockNow());
-        updateCsNotifUi();
+        listEl.appendChild(div);
     });
-});
+    listEl.scrollTop = listEl.scrollHeight;
 
-csCloseChatBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    csChatClosed = !csChatClosed;
-    localStorage.setItem(CS_CHAT_CLOSED_STORAGE, csChatClosed ? '1' : '0');
-    appendCsChatMessage(
-        'system',
-        csChatClosed
-            ? (currentLang === 'en' ? 'Chat session closed.' : 'Obrolan ditutup.')
-            : (currentLang === 'en' ? 'Chat session reopened.' : 'Obrolan dibuka kembali.'),
-        formatClockNow()
-    );
-    updateCsNotifUi();
-});
-
-csResetChatBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    csChatClosed = false;
-    localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
-    localStorage.removeItem(CS_CHAT_STORAGE);
-    csNotifCount = 1;
-    ensureInitialBotGreeting(false);
-    updateCsNotifUi();
-    if (csCopyStatus) {
-        csCopyStatus.textContent = currentLang === 'en' ? 'New AI chat started.' : 'Obrolan AI baru dimulai.';
+    if (dotEl) dotEl.classList.toggle('closed', closed);
+    if (inputEl) {
+        inputEl.disabled = closed;
+        inputEl.placeholder = closed
+            ? (currentLang === 'en' ? 'Chat is closed. Click "New Chat" to ask again.' : 'Chat ditutup. Klik "Chat Baru" untuk bertanya lagi.')
+            : I18N[currentLang].phCsChat;
     }
-});
-
-csFocusInputBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    if (csChatClosed) {
-        csChatClosed = false;
-        localStorage.setItem(CS_CHAT_CLOSED_STORAGE, '0');
-        updateCsNotifUi();
+    if (sendBtn) sendBtn.disabled = closed;
+    if (reportBtn) reportBtn.disabled = closed;
+    if (closeBtn) {
+        closeBtn.textContent = closed
+            ? (currentLang === 'en' ? 'Reopen Chat' : 'Buka Chat')
+            : I18N[currentLang].csCloseChatBtn;
     }
-    csChatInput?.focus();
-});
+    updateReportIndicators();
+}
 
-const txModalBackdrop = document.getElementById('txModalBackdrop');
-const txModalCard = document.getElementById('txModalCard');
-const txCloseBtn = document.getElementById('txCloseBtn');
-const txOrderIdLabel = document.getElementById('txOrderIdLabel');
-const txPlanLabel = document.getElementById('txPlanLabel');
-const txNormalLabel = document.getElementById('txNormalLabel');
-const txDiscountLabel = document.getElementById('txDiscountLabel');
-const txTotalLabel = document.getElementById('txTotalLabel');
-const txBuyerRobloxUsername = document.getElementById('txBuyerRobloxUsername');
-const txBuyerEmail = document.getElementById('txBuyerEmail');
-const txCreateOrderBtn = document.getElementById('txCreateOrderBtn');
-const step1Box = document.getElementById('step1Box');
-const qrisDanaBox = document.getElementById('qrisDanaBox');
-const saweriaOrderCodeBox = document.getElementById('saweriaOrderCodeBox');
-const saweriaCopyOrderIdBtn = document.getElementById('saweriaCopyOrderIdBtn');
-const qrisRobloxUsernameLabel = document.getElementById('qrisRobloxUsernameLabel');
-const qrisPollStatus = document.getElementById('qrisPollStatus');
-const txManualCheckBtn = document.getElementById('txManualCheckBtn');
-const txResultBox = document.getElementById('txResultBox');
+async function appendCsUserMessage(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    if (isCsChatClosed()) setCsChatClosed(false);
 
-function renderLastDeliveredBox() {
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const msgs = getSavedCsMessages();
+    msgs.push({ role: 'user', text: clean, time: nowStr });
+
+    const typingPlaceholder = currentLang === 'en' ? 'AI is thinking...' : 'AI sedang mengetik...';
+    msgs.push({ role: 'bot', text: typingPlaceholder, time: nowStr, temp: true });
+    saveCsMessages(msgs);
+    renderCsMessages();
+
+    const aiReply = await fetchGeminiSmartReply(clean, msgs.filter(m => !m.temp));
+    const updated = getSavedCsMessages().filter(m => !m.temp);
+    updated.push({
+        role: 'bot',
+        text: aiReply,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    saveCsMessages(updated);
+    renderCsMessages();
+}
+
+async function submitCustomerReport() {
+    const inputEl = document.getElementById('csChatInput');
+    const msgs = getSavedCsMessages();
+    let reason = inputEl ? inputEl.value.trim() : '';
+
+    if (!reason) {
+        const lastUserMsg = [...msgs].reverse().find(m => m && m.role === 'user' && String(m.text || '').trim().length >= 4);
+        if (lastUserMsg) reason = String(lastUserMsg.text || '').trim();
+    }
+
+    if (!reason || reason.length < 4) {
+        if (inputEl) {
+            inputEl.classList.add('req-alert');
+            inputEl.focus();
+            setTimeout(() => inputEl.classList.remove('req-alert'), 1600);
+        }
+        const warnText = currentLang === 'en'
+            ? '⚠️ Please write your report reason first in the chat box (e.g., Order ID & payment issue) before clicking "Send Report".'
+            : '⚠️ Harap tulis alasan laporanmu dulu di kotak chat (misal Order ID & kendala pembayaran) sebelum klik "Kirim Laporan".';
+        msgs.push({ role: 'system', text: warnText, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        saveCsMessages(msgs);
+        renderCsMessages();
+        return;
+    }
+
+    if (inputEl && inputEl.value.trim()) {
+        msgs.push({
+            role: 'user',
+            text: reason,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        inputEl.value = '';
+    }
+
+    const ord = getCurrentContextOrder();
+    const ticketId = 'RPT-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const reportItem = {
+        ticket: ticketId,
+        time: nowTime,
+        order_id: ord?.order_id || '-',
+        roblox_username: ord?.roblox_username || '-',
+        status: ord?.status || '-',
+        reason,
+        unread: true,
+        owner_reply: ''
+    };
+
+    const reports = getSavedReports();
+    reports.push(reportItem);
+    saveSavedReports(reports);
+
+    await supabaseInsertReport({
+        ticket: ticketId,
+        order_id: reportItem.order_id,
+        roblox_username: reportItem.roblox_username,
+        status: reportItem.status,
+        reason,
+        unread: true,
+        time_label: nowTime
+    });
+
+    const confirmText = currentLang === 'en'
+        ? `✓ Report ${ticketId} sent to Owner!\nOrder: ${reportItem.order_id} (${reportItem.roblox_username})\nReason: "${reason}"\nOwner replies will appear right here in your messages.`
+        : `✓ Laporan ${ticketId} terkirim ke Owner!\nOrder: ${reportItem.order_id} (${reportItem.roblox_username})\nAlasan: "${reason}"\nBalasan Owner akan muncul langsung di pesanmu ini.`;
+
+    msgs.push({ role: 'system', text: confirmText, time: nowTime });
+    saveCsMessages(msgs);
+    renderCsMessages();
+    showReportToast(reportItem);
+}
+
+function toggleCloseCsChat() {
+    const currentlyClosed = isCsChatClosed();
+    setCsChatClosed(!currentlyClosed);
+    const msgs = getSavedCsMessages();
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    msgs.push({
+        role: 'system',
+        text: !currentlyClosed
+            ? (currentLang === 'en' ? 'Chat closed. Click "Reopen Chat" or "New Chat" anytime.' : 'Chat ditutup. Klik "Buka Chat" atau "Chat Baru" kapan saja.')
+            : (currentLang === 'en' ? 'Chat reopened.' : 'Chat dibuka kembali.'),
+        time: nowTime
+    });
+    saveCsMessages(msgs);
+    renderCsMessages();
+}
+
+function startNewCsChat() {
+    setCsChatClosed(false);
+    try { localStorage.removeItem(CS_CHAT_STORAGE); } catch (_) {}
+    ensureInitialCsMessage();
+    renderCsMessages();
+}
+
+function renderDeliveredKeyBox() {
     const box = document.getElementById('webDeliveredBox');
-    const codeEl = document.getElementById('deliveredKeyCode');
+    const keyEl = document.getElementById('deliveredKeyCode');
     const metaEl = document.getElementById('deliveredMeta');
-    if (!box || !codeEl || !metaEl) return;
+    const latest = getLatestDeliveredRecord();
 
-    const lastRec = sessionPurchasedRecord;
-    if (!lastRec || !lastRec.key_code || isExpiredIso(lastRec.expires_at)) {
+    if (!box || !keyEl || !metaEl) return;
+    if (!latest || !latest.key_code) {
         box.classList.remove('show');
         return;
     }
 
-    codeEl.textContent = lastRec.key_code;
-    const sn = buildSerialNumber(lastRec.order_id, lastRec.key_code);
-    const robLabel = lastRec.roblox_username ? ` • USN: ${lastRec.roblox_username}` : '';
-    const planText = formatDayLabel(lastRec.days || 1);
-    metaEl.textContent = currentLang === 'en'
-        ? `SN: ${sn} • Order: ${lastRec.order_id}${robLabel} • Plan: ${planText} • Left: ${formatRemainingTime(lastRec.expires_at)} • Exp: ${formatDateTimeIndo(lastRec.expires_at)}`
-        : `SN: ${sn} • Order: ${lastRec.order_id}${robLabel} • Paket: ${planText} • Sisa: ${formatRemainingTime(lastRec.expires_at)} • Exp: ${formatDateTimeIndo(lastRec.expires_at)}`;
+    const tz = formatIndonesiaTimeZones(latest.paid_at || new Date().toISOString());
+    const expTz = latest.expires_at ? formatIndonesiaTimeZones(latest.expires_at).wib : '-';
+    keyEl.textContent = latest.key_code;
+    metaEl.innerHTML = currentLang === 'en'
+        ? `Order ID: <b>${escapeHtml(latest.order_id || '-')}</b> • Roblox: <b>${escapeHtml(latest.roblox_username || '-')}</b> • Plan: <b>${formatDayLabel(latest.days || 1)}</b><br/>Paid: ${escapeHtml(tz.wib)} • Expires: ${escapeHtml(expTz)}`
+        : `Order ID: <b>${escapeHtml(latest.order_id || '-')}</b> • Roblox: <b>${escapeHtml(latest.roblox_username || '-')}</b> • Paket: <b>${formatDayLabel(latest.days || 1)}</b><br/>Dibayar: ${escapeHtml(tz.wib)} • Berakhir: ${escapeHtml(expTz)}`;
     box.classList.add('show');
 }
 
-function renderBuyerConfirmationBanner() {
-    const activeOrd = sessionActiveOrder;
-    if (!activeOrd || activeOrd.status !== 'PAID') return;
-    if (lastConfirmedDeliveredOrderId === activeOrd.order_id) return;
-    lastConfirmedDeliveredOrderId = activeOrd.order_id;
+function updateCustomPricePreview() {
+    const input = document.getElementById('customDaysInput');
+    const oldEl = document.getElementById('customOldPrice');
+    const priceEl = document.getElementById('customPreviewPrice');
+    const badgeEl = document.getElementById('customDiscBadge');
+    if (!input || !priceEl) return;
 
-    appendCsChatMessage(
-        'bot',
-        currentLang === 'en'
-            ? `✓ Payment confirmed (PAID) for Order ${activeOrd.order_id} (USN: ${activeOrd.roblox_username || '-'}).\nVIP Key ${formatDayLabel(activeOrd.days || 1)} (${activeOrd.key_code || '-'}) is ready to use in HANX HUB.`
-            : `✓ Pembayaran terdeteksi (PAID) untuk Order ${activeOrd.order_id} (USN: ${activeOrd.roblox_username || '-'}).\nKey VIP ${formatDayLabel(activeOrd.days || 1)} (${activeOrd.key_code || '-'}) siap dipakai di HANX HUB.`,
-        formatClockNow()
-    );
+    const pricing = calculatePricing(input.value);
+    if (oldEl) {
+        if (pricing.discountPercent > 0) {
+            oldEl.style.display = 'block';
+            oldEl.textContent = formatRp(pricing.normalTotal);
+        } else {
+            oldEl.style.display = 'none';
+        }
+    }
+    priceEl.textContent = `${formatRp(pricing.finalTotal)} (${formatDayLabel(pricing.days)})`;
+    if (badgeEl) {
+        badgeEl.className = `disc-badge ${pricing.discountPercent >= 15 ? 'hot' : ''}`;
+        if (pricing.discountPercent > 0) {
+            badgeEl.textContent = currentLang === 'en'
+                ? `${pricing.discountPercent}% OFF`
+                : `DISKON ${pricing.discountPercent}%`;
+        } else {
+            badgeEl.textContent = currentLang === 'en' ? 'STANDARD' : 'STANDAR';
+        }
+    }
 }
 
-function buildOrderSummaryText() {
-    const activeOrd = sessionActiveOrder;
-    const lastKey = sessionPurchasedRecord;
-    const sn = buildSerialNumber(activeOrd?.order_id || currentDraftOrder?.order_id, lastKey?.key_code);
-    const daysVal = activeOrd?.days || currentDraftOrder?.days;
-    const amtVal = activeOrd?.amount || currentDraftOrder?.finalTotal;
-    return [
-        `SN: ${sn}`,
-        `Order ID: ${activeOrd?.order_id || currentDraftOrder?.order_id || '-'}`,
-        `Roblox USN: ${activeOrd?.roblox_username || currentDraftOrder?.roblox_username || '-'}`,
-        `Plan: ${daysVal ? formatDayLabel(daysVal) : '-'}`,
-        `Method: ${activeOrd?.payment_method || currentDraftOrder?.payment_method || selectedPaymentMethod}`,
-        `Amount: ${amtVal ? formatRp(amtVal) : '-'}`,
-        `Status: ${activeOrd?.status || 'PENDING'}`,
-        `Key: ${lastKey?.key_code || '-'}`
-    ].join(' | ');
+function applyLanguage(lang, syncMethodFromLang = false) {
+    currentLang = lang === 'id' ? 'id' : 'en';
+    try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+    document.documentElement.lang = currentLang;
+
+    if (syncMethodFromLang) {
+        selectedPaymentMethod = currentLang === 'en' ? 'PAYPAL' : 'SAWERIA';
+    }
+
+    const dict = I18N[currentLang];
+    const langBtn = document.getElementById('langBtn');
+    if (langBtn) langBtn.textContent = dict.langLabel;
+
+    Object.keys(dict).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id.startsWith('stat')) {
+            el.innerHTML = dict[id];
+        } else {
+            el.textContent = dict[id];
+        }
+    });
+
+    const redeemInput = document.getElementById('redeemCodeInput');
+    if (redeemInput) redeemInput.placeholder = dict.phRedeem;
+    const rbxInput = document.getElementById('txBuyerRobloxUsername');
+    if (rbxInput) rbxInput.placeholder = dict.phRobloxUsername;
+    const emailInput = document.getElementById('txBuyerEmail');
+    if (emailInput) emailInput.placeholder = dict.phEmail;
+    const csInput = document.getElementById('csChatInput');
+    if (csInput && !isCsChatClosed()) csInput.placeholder = dict.phCsChat;
+    const kcInput = document.getElementById('drawerKcInput');
+    if (kcInput) kcInput.placeholder = dict.phDrawerKc;
+
+    document.querySelectorAll('.robot-check-text').forEach(el => {
+        el.textContent = dict.robotText;
+    });
+
+    updateCustomPricePreview();
+    renderDeliveredKeyBox();
+    renderCsMessages();
+    updatePaymentMethodUI();
+    if (drawerKcActiveRecord) {
+        renderDrawerKcRecord(drawerKcActiveRecord, 'DB / BACKUP');
+    }
 }
 
-function openTransactionModal(days) {
-    forcePlayAudio();
-    stopPolling();
-    txModalCard?.classList.remove('paid-focus');
-    const calc = calculatePricing(days);
-    currentDraftOrder = {
-        order_id: '',
-        days: calc.days,
-        normalTotal: calc.normalTotal,
-        discountPercent: calc.discountPercent,
-        discountAmount: calc.discountAmount,
-        finalTotal: calc.finalTotal,
+let activeView = 'home';
+function switchView(viewName) {
+    const target = document.getElementById(`view-${viewName}`) ? viewName : 'home';
+    activeView = target;
+
+    document.querySelectorAll('.view-page').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `view-${target}`);
+    });
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === target);
+    });
+
+    const idxMap = { home: '01', projects: '02', buy: '03', about: '04', contact: '05', redeem: '06' };
+    const countLabel = document.getElementById('drawerCountLabel');
+    if (countLabel) countLabel.textContent = `${idxMap[target] || '01'} / 06`;
+
+    closeDrawer();
+    if (target === 'contact') {
+        markReportsAsRead();
+        renderCsMessages();
+    }
+}
+
+const menuBtn = document.getElementById('menuBtn');
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+
+function openDrawer() {
+    drawer?.classList.add('show');
+    overlay?.classList.add('show');
+    menuBtn?.classList.add('open');
+}
+function closeDrawer() {
+    drawer?.classList.remove('show');
+    overlay?.classList.remove('show');
+    menuBtn?.classList.remove('open');
+}
+menuBtn?.addEventListener('click', () => {
+    if (drawer?.classList.contains('show')) closeDrawer();
+    else openDrawer();
+});
+overlay?.addEventListener('click', closeDrawer);
+
+document.querySelectorAll('[data-view]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView(el.dataset.view);
+    });
+});
+
+document.getElementById('langBtn')?.addEventListener('click', () => {
+    applyLanguage(currentLang === 'en' ? 'id' : 'en', true);
+});
+
+async function copyTextSafe(text) {
+    const val = String(text || '');
+    if (!val) return false;
+    try {
+        await navigator.clipboard.writeText(val);
+        return true;
+    } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+    }
+}
+
+document.getElementById('copyBtn')?.addEventListener('click', async function () {
+    const ok = await copyTextSafe(SCRIPT_LOADERS['HANX Hub V5']);
+    if (ok) {
+        const prev = this.textContent;
+        this.textContent = I18N[currentLang].copied;
+        setTimeout(() => { this.textContent = prev; }, 1600);
+    }
+});
+
+document.querySelectorAll('.copy-script').forEach((btn) => {
+    btn.addEventListener('click', async function () {
+        const ok = await copyTextSafe(this.dataset.script || SCRIPT_LOADERS['HANX Hub V5']);
+        if (ok) {
+            const prev = this.textContent;
+            this.textContent = I18N[currentLang].copied;
+            setTimeout(() => { this.textContent = prev; }, 1600);
+        }
+    });
+});
+
+document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', async function () {
+    const latest = getLatestDeliveredRecord();
+    if (!latest?.key_code) return;
+    const ok = await copyTextSafe(latest.key_code);
+    if (ok) {
+        const prev = this.textContent;
+        this.textContent = I18N[currentLang].copied;
+        setTimeout(() => { this.textContent = prev; }, 1600);
+    }
+});
+
+let activeOrderPricing = calculatePricing(3);
+let pollIntervalId = null;
+
+function stopOrderPolling() {
+    if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+    }
+}
+
+function buildPaidReceiptHtml(orderObj) {
+    const amountRp = Number(orderObj.amount || activeOrderPricing.finalTotal || 0);
+    const amountUsd = formatUsdFromRp(amountRp);
+    const paidIso = orderObj.paid_at || new Date().toISOString();
+    const tz = formatIndonesiaTimeZones(paidIso);
+    const days = Math.max(1, Number(orderObj.days) || activeOrderPricing.days || 1);
+    const expIso = orderObj.expires_at || new Date(new Date(paidIso).getTime() + days * 86400000).toISOString();
+    const expTz = formatIndonesiaTimeZones(expIso);
+    const keyCode = orderObj.key_code || 'KEY-ACTIVE';
+    const methodLabel = String(orderObj.payment_method || selectedPaymentMethod || 'SAWERIA').toUpperCase();
+
+    return `
+    <div class="receipt-card">
+        <div class="receipt-head">
+            <div class="receipt-brand-group">
+                <div class="receipt-merchant">HANX HUB</div>
+                <div class="receipt-subtitle">${currentLang === 'en' ? 'OFFICIAL VIP RECEIPT' : 'STRUK RESMI VIP'}</div>
+            </div>
+            <div class="receipt-stamp">✓ PAID</div>
+        </div>
+
+        <div class="receipt-hero-amount">
+            <div class="receipt-amount-label">${currentLang === 'en' ? 'TOTAL PAID' : 'TOTAL DIBAYAR'}</div>
+            <div class="receipt-amount-val">${formatRp(amountRp)} ($${amountUsd})</div>
+        </div>
+
+        <div class="receipt-key-panel">
+            <div class="receipt-key-top">
+                <span>${currentLang === 'en' ? 'YOUR VIP KEY (1X USE / AUTO-SYNC)' : 'KEY VIP KAMU (1X PAKAI / AUTO-SYNC)'}</span>
+                <span>${formatDayLabel(days)}</span>
+            </div>
+            <div class="receipt-key-code" id="receiptKeyCodeText">${escapeHtml(keyCode)}</div>
+        </div>
+
+        <div class="receipt-lines">
+            <div class="receipt-row">
+                <span class="receipt-row-k">Order ID</span>
+                <span class="receipt-row-v">${escapeHtml(orderObj.order_id || '-')}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-row-k">Roblox Username</span>
+                <span class="receipt-row-v">${escapeHtml(orderObj.roblox_username || '-')}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Method' : 'Metode'}</span>
+                <span class="receipt-row-v">${escapeHtml(methodLabel)}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Paid At' : 'Waktu Bayar'}</span>
+                <span class="receipt-row-v">
+                    <span class="receipt-tz-stack">
+                        <span>${escapeHtml(tz.wib)}</span>
+                        <span>${escapeHtml(tz.wita)}</span>
+                        <span>${escapeHtml(tz.wit)}</span>
+                    </span>
+                </span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Valid Until' : 'Berlaku Sampai'}</span>
+                <span class="receipt-row-v">${escapeHtml(expTz.wib)}</span>
+            </div>
+        </div>
+
+        <div class="paid-actions-row">
+            <button type="button" class="btn primary" id="receiptCopyKeyBtn">${currentLang === 'en' ? '📋 Copy VIP Key' : '📋 Salin Key VIP'}</button>
+            <button type="button" class="btn ghost" id="receiptCopyLoadstringBtn">${currentLang === 'en' ? '⚡ Copy Loadstring' : '⚡ Salin Loadstring'}</button>
+        </div>
+
+        <div class="receipt-footer-note">
+            ${currentLang === 'en'
+                ? 'Saved to database & backup. Execute HANX HUB in Roblox with this username to unlock VIP automatically.'
+                : 'Tersimpan di database & backup. Jalankan HANX HUB di Roblox dengan username ini untuk membuka VIP otomatis.'}
+        </div>
+    </div>`;
+}
+
+function showPaidReceiptInModal(orderObj) {
+    stopOrderPolling();
+    const modalCard = document.getElementById('txModalCard');
+    const resultBox = document.getElementById('txResultBox');
+    if (!modalCard || !resultBox) return;
+
+    sessionPurchasedRecord = orderObj;
+    sessionActiveOrder = orderObj;
+    upsertBackupOrder(orderObj);
+    renderDeliveredKeyBox();
+
+    modalCard.classList.add('paid-focus');
+    resultBox.className = 'tx-result show';
+    resultBox.innerHTML = buildPaidReceiptHtml(orderObj);
+
+    document.getElementById('receiptCopyKeyBtn')?.addEventListener('click', async function () {
+        const ok = await copyTextSafe(orderObj.key_code || '');
+        if (ok) {
+            this.textContent = I18N[currentLang].copied;
+            setTimeout(() => {
+                this.textContent = currentLang === 'en' ? '📋 Copy VIP Key' : '📋 Salin Key VIP';
+            }, 1600);
+        }
+    });
+
+    document.getElementById('receiptCopyLoadstringBtn')?.addEventListener('click', async function () {
+        const ok = await copyTextSafe(SCRIPT_LOADERS['HANX Hub V5']);
+        if (ok) {
+            this.textContent = I18N[currentLang].copied;
+            setTimeout(() => {
+                this.textContent = currentLang === 'en' ? '⚡ Copy Loadstring' : '⚡ Salin Loadstring';
+            }, 1600);
+        }
+    });
+}
+
+async function checkOrderPaidStatus(isManual = false) {
+    if (!sessionActiveOrder?.order_id) return;
+    const pollStatusEl = document.getElementById('qrisPollStatus');
+    if (isManual && pollStatusEl) {
+        pollStatusEl.style.color = 'var(--purple-soft)';
+        pollStatusEl.textContent = currentLang === 'en'
+            ? 'Checking PAID status from database...'
+            : 'Mengecek status PAID dari database...';
+    }
+
+    let fresh = await supabaseFetchOrderById(sessionActiveOrder.order_id);
+    if (!fresh) {
+        try {
+            const res = await fetch(`/api/orders?order_id=${encodeURIComponent(sessionActiveOrder.order_id)}`);
+            if (res.ok) {
+                const json = await res.json();
+                fresh = json?.order || json?.data || null;
+            }
+        } catch (_) {}
+    }
+
+    if (fresh && String(fresh.status || '').toUpperCase() === 'PAID') {
+        showPaidReceiptInModal(fresh);
+        return;
+    }
+
+    if (isManual && pollStatusEl) {
+        pollStatusEl.style.color = '#fde68a';
+        pollStatusEl.textContent = currentLang === 'en'
+            ? `Status: PENDING — Make sure Order ID ${sessionActiveOrder.order_id} was included in Saweria/PayPal note.`
+            : `Status: PENDING — Pastikan Order ID ${sessionActiveOrder.order_id} sudah ditulis di pesan Saweria/PayPal.`;
+    }
+}
+
+function startOrderPolling() {
+    stopOrderPolling();
+    pollIntervalId = setInterval(() => {
+        checkOrderPaidStatus(false);
+    }, 5000);
+}
+
+function openCheckoutModal(days) {
+    stopOrderPolling();
+    activeOrderPricing = calculatePricing(days);
+    sessionActiveOrder = null;
+
+    selectedPaymentMethod = currentLang === 'en' ? 'PAYPAL' : 'SAWERIA';
+
+    const backdrop = document.getElementById('txModalBackdrop');
+    const modalCard = document.getElementById('txModalCard');
+    const qrisBox = document.getElementById('qrisDanaBox');
+    const resultBox = document.getElementById('txResultBox');
+    const createBtn = document.getElementById('txCreateOrderBtn');
+
+    modalCard?.classList.remove('paid-focus');
+    qrisBox?.classList.remove('show');
+    if (resultBox) {
+        resultBox.className = 'tx-result';
+        resultBox.innerHTML = '';
+    }
+    if (createBtn) createBtn.disabled = false;
+
+    const previewOrderId = 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    document.getElementById('txOrderIdLabel').textContent = previewOrderId;
+    document.getElementById('txPlanLabel').textContent = formatDayLabel(activeOrderPricing.days);
+    document.getElementById('txNormalLabel').textContent = formatRp(activeOrderPricing.normalTotal);
+    document.getElementById('txDiscountLabel').textContent = activeOrderPricing.discountPercent > 0
+        ? `${activeOrderPricing.discountPercent}% (-${formatRp(activeOrderPricing.discountAmount)})`
+        : '0%';
+    document.getElementById('txTotalLabel').textContent = `${formatRp(activeOrderPricing.finalTotal)} ($${formatUsdFromRp(activeOrderPricing.finalTotal)} USD)`;
+
+    updatePaymentMethodUI();
+    backdrop?.classList.add('open');
+}
+
+function closeCheckoutModal() {
+    stopOrderPolling();
+    document.getElementById('txModalBackdrop')?.classList.remove('open');
+}
+
+document.querySelectorAll('.open-tx-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        openCheckoutModal(btn.dataset.days || 1);
+    });
+});
+
+document.getElementById('customDaysInput')?.addEventListener('input', updateCustomPricePreview);
+document.getElementById('buyCustomBtn')?.addEventListener('click', () => {
+    const days = document.getElementById('customDaysInput')?.value || 5;
+    openCheckoutModal(days);
+});
+
+document.querySelectorAll('.method-pill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        setPaymentMethod(btn.dataset.method, true);
+    });
+});
+
+document.getElementById('txCloseBtn')?.addEventListener('click', closeCheckoutModal);
+document.getElementById('txModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target.id === 'txModalBackdrop') closeCheckoutModal();
+});
+
+document.getElementById('txCreateOrderBtn')?.addEventListener('click', async function () {
+    const rbxInput = document.getElementById('txBuyerRobloxUsername');
+    const emailInput = document.getElementById('txBuyerEmail');
+    const resultBox = document.getElementById('txResultBox');
+    const qrisBox = document.getElementById('qrisDanaBox');
+    const orderIdText = document.getElementById('txOrderIdLabel')?.textContent || '';
+
+    const robloxUsername = String(rbxInput?.value || '').trim();
+    const buyerEmail = String(emailInput?.value || '').trim();
+
+    if (!isValidRobloxUsername(robloxUsername)) {
+        if (resultBox) {
+            resultBox.className = 'tx-result show error';
+            resultBox.textContent = currentLang === 'en'
+                ? 'Invalid Roblox Username (must be 3–20 letters, numbers, or underscores).'
+                : 'Username Roblox tidak valid (wajib 3–20 huruf, angka, atau garis bawah).';
+        }
+        rbxInput?.focus();
+        return;
+    }
+
+    if (resultBox) {
+        resultBox.className = 'tx-result';
+        resultBox.textContent = '';
+    }
+    this.disabled = true;
+
+    const orderPayload = {
+        order_id: orderIdText,
+        roblox_username: robloxUsername,
+        buyer_email: buyerEmail || null,
+        days: activeOrderPricing.days,
+        amount: activeOrderPricing.finalTotal,
         payment_method: selectedPaymentMethod,
-        roblox_username: '',
-        email: ''
+        status: 'PENDING'
     };
 
-    if (txOrderIdLabel) txOrderIdLabel.textContent = currentLang === 'en' ? 'Pending creation...' : 'Menunggu dibuat...';
-    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = '-';
-    if (txPlanLabel) txPlanLabel.textContent = formatDayLabel(calc.days);
-    if (txNormalLabel) txNormalLabel.textContent = formatRp(calc.normalTotal);
-    if (txDiscountLabel) {
-        txDiscountLabel.textContent = calc.discountPercent > 0
-            ? `${calc.discountPercent}% (-${formatRp(calc.discountAmount)})`
-            : '0% (Rp 0)';
-    }
-    if (txTotalLabel) txTotalLabel.textContent = formatRp(calc.finalTotal);
-    if (txBuyerRobloxUsername) txBuyerRobloxUsername.value = '';
-    if (txBuyerEmail) txBuyerEmail.value = '';
-    syncPaymentMethodUi();
-    if (qrisPollStatus) {
-        qrisPollStatus.textContent = currentLang === 'en'
-            ? 'Status: PENDING — Waiting for payment confirmation...'
-            : 'Status: PENDING — Menunggu konfirmasi PAID...';
-        qrisPollStatus.style.color = 'var(--purple-bright)';
+    let createdOrder = null;
+    const sbRes = await supabaseCreateOrder(orderPayload);
+    if (sbRes.ok && sbRes.order) {
+        createdOrder = sbRes.order;
+    } else {
+        for (const ep of ORDER_CREATE_ENDPOINTS) {
+            try {
+                const res = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderPayload)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    createdOrder = data?.order || data?.data || orderPayload;
+                    break;
+                }
+            } catch (_) {}
+        }
     }
 
-    if (step1Box) step1Box.style.display = 'flex';
-    qrisDanaBox?.classList.remove('show');
-    if (txResultBox) {
-        txResultBox.className = 'tx-result';
-        txResultBox.innerHTML = '';
+    if (!createdOrder) {
+        createdOrder = orderPayload;
     }
-    if (txCreateOrderBtn) {
-        txCreateOrderBtn.disabled = false;
-        txCreateOrderBtn.style.display = 'inline-flex';
-    }
-    txModalBackdrop?.classList.add('open');
-    txModalCard.scrollTop = 0;
-}
 
-function closeTransactionModal() {
-    stopPolling();
-    txModalCard?.classList.remove('paid-focus');
-    txModalBackdrop?.classList.remove('open');
-}
+    sessionActiveOrder = createdOrder;
+    upsertBackupOrder(createdOrder);
 
-txCloseBtn?.addEventListener('click', closeTransactionModal);
-txModalBackdrop?.addEventListener('click', (e) => {
-    if (e.target === txModalBackdrop && !txModalCard?.classList.contains('paid-focus')) {
-        closeTransactionModal();
+    document.getElementById('saweriaOrderCodeBox').textContent = createdOrder.order_id;
+    document.getElementById('qrisPayAmount').textContent = `${formatRp(createdOrder.amount)} ($${formatUsdFromRp(createdOrder.amount)} USD)`;
+    document.getElementById('qrisRobloxUsernameLabel').textContent = createdOrder.roblox_username;
+
+    updatePaymentMethodUI();
+    qrisBox?.classList.add('show');
+    startOrderPolling();
+});
+
+document.getElementById('saweriaCopyOrderIdBtn')?.addEventListener('click', async function () {
+    const code = document.getElementById('saweriaOrderCodeBox')?.textContent || '';
+    const ok = await copyTextSafe(code);
+    if (ok) {
+        const prev = this.textContent;
+        this.textContent = I18N[currentLang].copied;
+        setTimeout(() => { this.textContent = prev; }, 1600);
     }
 });
 
-saweriaCopyOrderIdBtn?.addEventListener('click', () => {
-    const oid = currentDraftOrder?.order_id || '';
-    if (oid) copyText(oid, saweriaCopyOrderIdBtn, currentLang === 'en' ? '📋 Copy' : '📋 Salin');
+document.getElementById('txManualCheckBtn')?.addEventListener('click', () => {
+    checkOrderPaidStatus(true);
 });
 
-document.getElementById('modalCopyOrderBtn')?.addEventListener('click', () => {
-    copyText(buildOrderSummaryText(), document.getElementById('modalCopyOrderBtn'), currentLang === 'en' ? 'Copy Order' : 'Salin Order');
+document.getElementById('modalCopyOrderBtn')?.addEventListener('click', async function () {
+    const ok = await copyTextSafe(formatCurrentOrderForCs());
+    if (ok) {
+        const prev = this.textContent;
+        this.textContent = I18N[currentLang].copied;
+        setTimeout(() => { this.textContent = prev; }, 1600);
+    }
 });
 
 document.getElementById('modalOpenCsBtn')?.addEventListener('click', () => {
-    closeTransactionModal();
-    setActiveView('contact');
+    closeCheckoutModal();
+    switchView('contact');
 });
 
-document.querySelectorAll('.open-tx-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        openTransactionModal(parseInt(btn.getAttribute('data-days') || '1', 10));
-    });
-});
-
-document.getElementById('buyCustomBtn')?.addEventListener('click', () => {
-    const val = parseInt(document.getElementById('customDaysInput')?.value || '5', 10);
-    openTransactionModal(isNaN(val) ? 5 : val);
-});
-
-async function createSupabaseFallbackOrder(orderPayload) {
-    const randPart = Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    const generatedOrderId = `HXORD-${randPart}`;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders`, {
-        method: 'POST',
-        headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-        },
-        body: JSON.stringify({
-            order_id: generatedOrderId,
-            roblox_username: orderPayload.roblox_username,
-            email: orderPayload.email || null,
-            days: orderPayload.days,
-            amount: orderPayload.finalTotal,
-            payment_method: orderPayload.payment_method || selectedPaymentMethod,
-            status: 'PENDING'
-        })
-    });
-    if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(errBody || `Supabase DB error (${res.status})`);
-    }
-    const rows = await res.json().catch(() => []);
-    const created = Array.isArray(rows) && rows[0] ? rows[0] : {};
-    return {
-        order_id: String(created.order_id || generatedOrderId).trim().toUpperCase(),
-        roblox_username: created.roblox_username || orderPayload.roblox_username,
-        email: created.email ?? orderPayload.email ?? null,
-        days: Number(created.days || orderPayload.days) || orderPayload.days,
-        amount: Number(created.amount ?? orderPayload.finalTotal) || orderPayload.finalTotal,
-        payment_method: created.payment_method || orderPayload.payment_method || selectedPaymentMethod,
-        status: String(created.status || 'PENDING').toUpperCase()
-    };
-}
-
-async function createSaweriaOrderOnBackend(orderPayload) {
-    let lastError = currentLang === 'en' ? 'Failed to create order on server.' : 'Gagal membuat order ke server.';
-    for (const endpoint of ORDER_CREATE_ENDPOINTS) {
-        try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    roblox_username: orderPayload.roblox_username,
-                    email: orderPayload.email || null,
-                    days: orderPayload.days,
-                    amount: orderPayload.finalTotal,
-                    payment_method: orderPayload.payment_method || selectedPaymentMethod
-                })
-            });
-
-            if (res.status === 404) {
-                lastError = `Endpoint ${endpoint} not found (404).`;
-                continue;
-            }
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok || !data || data.ok === false) {
-                throw new Error(data?.error || `HTTP ${res.status} while creating order.`);
-            }
-
-            const created = data.order || data;
-            const resolvedOrderId = String(created.order_id || data.order_id || '').trim().toUpperCase();
-            if (!resolvedOrderId) {
-                throw new Error(currentLang === 'en' ? 'Order ID was not returned by server.' : 'Order ID tidak dikembalikan oleh server.');
-            }
-
-            return {
-                order_id: resolvedOrderId,
-                roblox_username: created.roblox_username || orderPayload.roblox_username,
-                email: created.email ?? orderPayload.email ?? null,
-                days: Number(created.days || orderPayload.days) || orderPayload.days,
-                amount: Number(created.amount ?? data.amount ?? orderPayload.finalTotal) || orderPayload.finalTotal,
-                payment_method: created.payment_method || orderPayload.payment_method || selectedPaymentMethod,
-                status: String(created.status || 'PENDING').toUpperCase()
-            };
-        } catch (err) {
-            if (err && err.message && !err.message.includes('404')) {
-                lastError = err.message;
-                break;
-            }
-            lastError = (err && err.message) || lastError;
-        }
-    }
-
-    try {
-        return await createSupabaseFallbackOrder(orderPayload);
-    } catch (dbErr) {
-        throw new Error(dbErr?.message || lastError);
-    }
-}
-
-async function fetchOrderStatusFromBackend(orderId) {
-    if (!orderId) return null;
-    try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`, {
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
-        });
-        if (res.ok) {
-            const rows = await res.json().catch(() => []);
-            if (Array.isArray(rows) && rows[0]) {
-                upsertBackupOrder(rows[0]);
-                return rows[0];
-            }
-        }
-    } catch (_) {}
-
-    try {
-        const apiRes = await fetch(`/api/orders?order_id=${encodeURIComponent(orderId)}`);
-        if (apiRes.ok) {
-            const apiData = await apiRes.json().catch(() => null);
-            const rec = apiData?.order || (Array.isArray(apiData?.orders) ? apiData.orders[0] : null);
-            if (rec) {
-                upsertBackupOrder(rec);
-                return rec;
-            }
-        }
-    } catch (_) {}
-
-    return findBackupOrder(orderId);
-}
-
-function buildReceiptText(payload) {
-    if (currentLang === 'en') {
-        return [
-            'HANX HUB — OFFICIAL PAYMENT RECEIPT',
-            '-----------------------------------',
-            'Status        : PAID',
-            `Receipt / SN  : ${payload.serialNumber}`,
-            `Order ID      : ${payload.orderId}`,
-            `VIP Plan      : ${formatDayLabel(payload.days)} (Full Access)`,
-            `Roblox User   : ${payload.robloxUsername}`,
-            `Method        : ${payload.paymentMethod}`,
-            `Total Paid    : ${formatRp(payload.finalTotal)}`,
-            `VIP Key       : ${payload.keyCode}`,
-            `Paid Time     : ${payload.paidWib}`,
-            `Expires At    : ${payload.expWib}`,
-            '-----------------------------------',
-            'Save this receipt. 1 Key is single-use.'
-        ].join('\n');
-    }
-    return [
-        'HANX HUB — BUKTI PEMBAYARAN RESMI',
-        '--------------------------------',
-        'Status        : LUNAS (PAID)',
-        `No. Nota / SN : ${payload.serialNumber}`,
-        `Order ID      : ${payload.orderId}`,
-        `Paket VIP     : ${formatDayLabel(payload.days)} (Akses Penuh)`,
-        `Akun Roblox   : ${payload.robloxUsername}`,
-        `Metode        : ${payload.paymentMethod}`,
-        `Total Dibayar : ${formatRp(payload.finalTotal)}`,
-        `Key VIP       : ${payload.keyCode}`,
-        `Waktu Bayar   : ${payload.paidWib}`,
-        `Berlaku S/D   : ${payload.expWib}`,
-        '--------------------------------',
-        'Simpan bukti ini. 1 Key berlaku 1x pakai.'
-    ].join('\n');
-}
-
-function handleOrderPaidConfirmed(orderRow) {
-    if (!currentDraftOrder) return;
-    stopPolling();
-
-    const days = Math.max(1, parseInt(orderRow?.days || currentDraftOrder.days || 1, 10) || 1);
-    const keyCode = (typeof orderRow?.key_code === 'string' && orderRow.key_code.trim() && orderRow.key_code.trim() !== '-')
-        ? orderRow.key_code.trim().toUpperCase()
-        : '';
-    if (!keyCode) return;
-
-    const robloxUsername = String(orderRow?.roblox_username || currentDraftOrder.roblox_username || '').trim();
-    const paymentMethod = String(orderRow?.payment_method || currentDraftOrder.payment_method || selectedPaymentMethod).toUpperCase();
-    const paidAtIso = orderRow?.paid_at || new Date().toISOString();
-    const expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
-        ? orderRow.expires_at
-        : new Date(Date.now() + days * 86400000).toISOString();
-    const planLabel = formatDayLabel(days);
-    const serialNumber = buildSerialNumber(currentDraftOrder.order_id, keyCode);
-    const paidLines = formatAllTimezones(paidAtIso).split(' • ');
-    const expLines = formatAllTimezones(expiresAt).split(' • ');
-    const receiptPlainText = buildReceiptText({
-        serialNumber,
-        orderId: currentDraftOrder.order_id,
-        days,
-        robloxUsername,
-        paymentMethod,
-        finalTotal: currentDraftOrder.finalTotal,
-        keyCode,
-        paidWib: paidLines[0] || formatDateTimeIndo(paidAtIso),
-        expWib: expLines[0] || formatDateTimeIndo(expiresAt)
-    });
-
-    sessionPurchasedRecord = {
-        order_id: currentDraftOrder.order_id,
-        serial_number: serialNumber,
-        key_code: keyCode,
-        roblox_username: robloxUsername,
-        days,
-        plan_label: planLabel,
-        discount_percent: currentDraftOrder.discountPercent,
-        price: currentDraftOrder.finalTotal,
-        method: paymentMethod,
-        status: 'PAID',
-        already_redeemed: false,
-        activated_at: paidAtIso,
-        expires_at: expiresAt
-    };
-
-    sessionActiveOrder = {
-        order_id: currentDraftOrder.order_id,
-        serial_number: serialNumber,
-        roblox_username: robloxUsername,
-        email: currentDraftOrder.email,
-        days,
-        amount: currentDraftOrder.finalTotal,
-        payment_method: paymentMethod,
-        status: 'PAID',
-        key_code: keyCode,
-        expires_at: expiresAt
-    };
-
-    upsertBackupOrder(sessionPurchasedRecord);
-    lastCheckedOrderRecord = sessionPurchasedRecord;
-    renderLastDeliveredBox();
-    renderBuyerConfirmationBanner();
-    renderDrawerKeyInfo(sessionPurchasedRecord);
-
-    txModalCard?.classList.add('paid-focus');
-    txModalCard.scrollTop = 0;
-    if (txResultBox) {
-        const isEn = currentLang === 'en';
-        txResultBox.className = 'tx-result show';
-        txResultBox.innerHTML = `
-            <div class="receipt-card" id="paidFocusCard">
-                <div class="receipt-head">
-                    <div class="receipt-brand-group">
-                        <span class="receipt-merchant">HANX HUB</span>
-                        <span class="receipt-subtitle">${isEn ? `DIGITAL PAYMENT RECEIPT • ${escapeHtml(paymentMethod)}` : `NOTA PEMBAYARAN DIGITAL • ${escapeHtml(paymentMethod)}`}</span>
-                    </div>
-                    <span class="receipt-stamp">${isEn ? '✓ PAID • CONFIRMED' : '✓ LUNAS • PAID'}</span>
-                </div>
-
-                <div class="receipt-hero-amount">
-                    <span class="receipt-amount-label">${isEn ? 'TOTAL PAYMENT' : 'TOTAL PEMBAYARAN'}</span>
-                    <span class="receipt-amount-val">${escapeHtml(formatRp(currentDraftOrder.finalTotal))}</span>
-                </div>
-
-                <div class="receipt-key-panel">
-                    <div class="receipt-key-top">
-                        <span>${isEn ? 'VIP KEY CODE' : 'KODE KEY VIP'}</span>
-                        <span>${isEn ? 'LOCKED:' : 'TERKUNCI:'} <b>${escapeHtml(robloxUsername)}</b></span>
-                    </div>
-                    <div class="receipt-key-code" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
-                </div>
-
-                <div class="receipt-lines">
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'Receipt No. / SN' : 'No. Nota / SN'}</span>
-                        <span class="receipt-row-v">${escapeHtml(serialNumber)}</span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">Order ID</span>
-                        <span class="receipt-row-v">${escapeHtml(currentDraftOrder.order_id)}</span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'VIP Plan' : 'Paket VIP'}</span>
-                        <span class="receipt-row-v">${escapeHtml(planLabel)} • ${isEn ? 'All VIP Features' : 'Semua Fitur VIP'}</span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'Roblox Username' : 'Username Roblox'}</span>
-                        <span class="receipt-row-v">${escapeHtml(robloxUsername)}</span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'Payment Method' : 'Metode Bayar'}</span>
-                        <span class="receipt-row-v">${escapeHtml(paymentMethod)}</span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'Paid Time' : 'Waktu Bayar'}</span>
-                        <span class="receipt-tz-stack">
-                            ${paidLines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}
-                        </span>
-                    </div>
-                    <div class="receipt-row">
-                        <span class="receipt-row-k">${isEn ? 'Valid Until' : 'Berlaku Sampai'}</span>
-                        <span class="receipt-tz-stack">
-                            ${expLines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="receipt-footer-note">
-                    ${isEn
-                        ? 'Key syncs automatically with your Roblox username without login & can only be redeemed once.'
-                        : 'Key otomatis tersinkron ke username Roblox tanpa login & hanya dapat di-redeem 1 kali.'}
-                </div>
-
-                <div class="paid-actions-row">
-                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">${isEn ? '📋 Copy VIP Key' : '📋 Salin Key VIP'}</button>
-                    <button type="button" class="btn ghost" id="paidModalCopyReceiptBtn">${isEn ? '🧾 Copy Receipt' : '🧾 Salin Nota'}</button>
-                </div>
-                <button type="button" class="btn ghost" id="paidModalDoneBtn" style="width:100%;">${isEn ? 'Done & Close Receipt' : 'Selesai & Tutup Nota'}</button>
-            </div>
-        `;
-        document.getElementById('paidModalCopyKeyBtn')?.addEventListener('click', () => {
-            copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), isEn ? '📋 Copy VIP Key' : '📋 Salin Key VIP');
-        });
-        document.getElementById('paidModalCopyReceiptBtn')?.addEventListener('click', () => {
-            copyText(receiptPlainText, document.getElementById('paidModalCopyReceiptBtn'), isEn ? '🧾 Copy Receipt' : '🧾 Salin Nota');
-        });
-        document.getElementById('paidModalDoneBtn')?.addEventListener('click', closeTransactionModal);
-    }
-}
-
-function startRealtimeAndPolling(orderId) {
-    stopPolling();
-    try {
-        const wsUrl = SUPABASE_URL.replace(/^https?:\/\//, 'wss://') + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
-        realtimeSocket = new WebSocket(wsUrl);
-        realtimeSocket.onopen = () => {
-            realtimeSocket.send(JSON.stringify({
-                topic: 'realtime:public:hanx_orders',
-                event: 'phx_join',
-                payload: { config: { broadcast: { ack: false }, presence: { key: '' } } },
-                ref: '1'
-            }));
-        };
-        realtimeSocket.onmessage = (evt) => {
-            try {
-                const msg = JSON.parse(evt.data);
-                const rec = msg?.payload?.data?.record || msg?.payload?.record;
-                if (rec && rec.order_id === orderId) {
-                    const st = String(rec.status || '').toUpperCase();
-                    if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
-                        handleOrderPaidConfirmed(rec);
-                    }
-                }
-            } catch (_) {}
-        };
-    } catch (_) {}
-
-    const checkOnce = async () => {
-        const row = await fetchOrderStatusFromBackend(orderId);
-        if (!row) return;
-        const st = String(row.status || '').toUpperCase();
-        if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
-            handleOrderPaidConfirmed(row);
-        } else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') {
-            stopPolling();
-            if (qrisPollStatus) {
-                qrisPollStatus.textContent = `Status: ${st}`;
-                qrisPollStatus.style.color = '#fb7185';
-            }
-        }
-    };
-
-    checkOnce();
-    pollTimerId = setInterval(checkOnce, 3000);
-}
-
-txCreateOrderBtn?.addEventListener('click', async () => {
-    forcePlayAudio();
-    if (!currentDraftOrder) return;
-
-    const robloxUsername = (txBuyerRobloxUsername?.value || '').trim();
-    if (!isValidRobloxUsername(robloxUsername)) {
-        if (txResultBox) {
-            txResultBox.className = 'tx-result show error';
-            txResultBox.textContent = currentLang === 'en'
-                ? 'Enter a valid Roblox Username (3–20 letters, numbers, or _).'
-                : 'Masukkan Username Roblox yang valid (3–20 huruf, angka, atau _).';
-        }
-        txBuyerRobloxUsername?.focus();
-        return;
-    }
-
-    const buyerEmail = (txBuyerEmail?.value || '').trim().toLowerCase();
-    if (buyerEmail && !isValidEmail(buyerEmail)) {
-        if (txResultBox) {
-            txResultBox.className = 'tx-result show error';
-            txResultBox.textContent = currentLang === 'en' ? 'Enter a valid email address or leave it blank.' : 'Masukkan alamat email yang valid atau kosongkan saja.';
-        }
-        return;
-    }
-
-    currentDraftOrder.roblox_username = robloxUsername;
-    currentDraftOrder.email = buyerEmail;
-    currentDraftOrder.payment_method = selectedPaymentMethod;
-    txCreateOrderBtn.disabled = true;
-    if (txResultBox) {
-        txResultBox.className = 'tx-result show';
-        txResultBox.textContent = currentLang === 'en' ? 'Creating order in database...' : 'Menyimpan order ke database...';
-    }
-
-    try {
-        const createdOrder = await createSaweriaOrderOnBackend(currentDraftOrder);
-        currentDraftOrder.order_id = createdOrder.order_id;
-        currentDraftOrder.finalTotal = createdOrder.amount;
-        currentDraftOrder.days = createdOrder.days;
-        currentDraftOrder.payment_method = createdOrder.payment_method;
-
-        if (txOrderIdLabel) txOrderIdLabel.textContent = createdOrder.order_id;
-        if (txTotalLabel) txTotalLabel.textContent = formatRp(createdOrder.amount);
-        if (txResultBox) {
-            txResultBox.className = 'tx-result';
-            txResultBox.innerHTML = '';
-        }
-
-        sessionActiveOrder = {
-            order_id: createdOrder.order_id,
-            roblox_username: createdOrder.roblox_username,
-            email: createdOrder.email,
-            days: createdOrder.days,
-            amount: createdOrder.amount,
-            payment_method: createdOrder.payment_method,
-            status: createdOrder.status || 'PENDING'
-        };
-        upsertBackupOrder(sessionActiveOrder);
-        lastCheckedOrderRecord = sessionActiveOrder;
-        renderDrawerKeyInfo(sessionActiveOrder);
-
-        if (step1Box) step1Box.style.display = 'none';
-        if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = createdOrder.order_id;
-        if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = createdOrder.roblox_username;
-        updatePaymentGatewayButtons(createdOrder.amount);
-        if (qrisDanaBox) qrisDanaBox.classList.add('show');
-        if (qrisPollStatus) {
-            qrisPollStatus.textContent = currentLang === 'en'
-                ? 'Status: PENDING — Paste your Order ID in the payment note & wait for PAID confirmation...'
-                : 'Status: PENDING — Tempel Order ID di catatan pembayaran & tunggu konfirmasi PAID...';
-            qrisPollStatus.style.color = 'var(--purple-bright)';
-        }
-
-        startRealtimeAndPolling(createdOrder.order_id);
-    } catch (err) {
-        txCreateOrderBtn.disabled = false;
-        if (txResultBox) {
-            txResultBox.className = 'tx-result show error';
-            txResultBox.textContent = `⚠ ${err.message || (currentLang === 'en' ? 'Failed to create order.' : 'Gagal membuat order.')}`;
-        }
-    }
-});
-
-txManualCheckBtn?.addEventListener('click', async () => {
-    forcePlayAudio();
-    if (!currentDraftOrder?.order_id) return;
-    if (qrisPollStatus) {
-        qrisPollStatus.textContent = currentLang === 'en' ? 'Checking payment status...' : 'Mengecek status pembayaran...';
-    }
-    const row = await fetchOrderStatusFromBackend(currentDraftOrder.order_id);
-    if (!row) {
-        if (qrisPollStatus) {
-            qrisPollStatus.textContent = currentLang === 'en' ? 'Status: PENDING — No PAID confirmation yet.' : 'Status: PENDING — Belum ada konfirmasi PAID masuk.';
-        }
-        return;
-    }
-    const st = String(row.status || '').toUpperCase();
-    if (st === 'PAID' || st === 'SETTLED' || st === 'SUCCESS' || st === 'COMPLETED') {
-        handleOrderPaidConfirmed(row);
-    } else {
-        if (qrisPollStatus) {
-            qrisPollStatus.textContent = currentLang === 'en'
-                ? `Status: ${st || 'PENDING'} — Waiting for payment webhook.`
-                : `Status: ${st || 'PENDING'} — Menunggu webhook masuk.`;
-        }
-    }
-});
-
-document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', () => {
-    const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
-    if (k && k !== '-') copyText(k, document.getElementById('copyDeliveredKeyBtn'), currentLang === 'en' ? '📋 Copy VIP Key' : '📋 Salin Key VIP');
-});
-
-const redeemForm = document.getElementById('redeemForm');
-const redeemMsg = document.getElementById('redeemMsg');
-
-redeemForm?.addEventListener('submit', async (e) => {
+document.getElementById('redeemForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    forcePlayAudio();
-    if (!validateRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem', redeemMsg)) return;
-
-    const code = (document.getElementById('redeemCodeInput')?.value || '').trim().toUpperCase();
+    const codeInput = document.getElementById('redeemCodeInput');
+    const captchaCheck = document.getElementById('captchaCheckRedeem');
+    const captchaBox = document.getElementById('captchaBoxRedeem');
+    const msgEl = document.getElementById('redeemMsg');
     const submitBtn = document.getElementById('redeemSubmitBtn');
-    if (!code) return;
 
-    if (isKeyAlreadyUsedInSession(code)) {
-        redeemMsg.textContent = currentLang === 'en'
-            ? '⚠ This key has already been redeemed and cannot be redeemed again.'
-            : '⚠ Key ini sudah di-redeem dan tidak bisa di-redeem lagi.';
+    const rawCode = String(codeInput?.value || '').trim().toUpperCase();
+    if (!rawCode) return;
+
+    if (!captchaCheck?.checked) {
+        captchaBox?.classList.add('error');
+        setTimeout(() => captchaBox?.classList.remove('error'), 1500);
+        if (msgEl) {
+            msgEl.style.color = 'var(--danger)';
+            msgEl.textContent = currentLang === 'en'
+                ? 'Please check "I\'m not a robot" first.'
+                : 'Harap centang "Saya bukan robot" terlebih dahulu.';
+        }
         return;
     }
 
-    submitBtn.disabled = true;
-    redeemMsg.textContent = currentLang === 'en' ? 'Activating VIP key...' : 'Mengaktifkan key VIP...';
-
-    try {
-        const robloxUsername = sessionActiveOrder?.roblox_username || sessionPurchasedRecord?.roblox_username || '';
-
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_redeem_key`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                p_key_code: code,
-                p_roblox_username: robloxUsername || null,
-                p_single_use: true
-            })
-        });
-
-        if (!res.ok) {
-            throw new Error(currentLang === 'en' ? 'Failed to reach key validation server.' : 'Gagal menghubungi server validasi key.');
+    if (isKeyAlreadyUsedInSession(rawCode)) {
+        if (msgEl) {
+            msgEl.style.color = 'var(--danger)';
+            msgEl.textContent = currentLang === 'en'
+                ? 'This key has already been redeemed and cannot be used again.'
+                : 'Key ini sudah pernah diredeem dan tidak dapat digunakan ulang.';
         }
+        return;
+    }
 
-        const rpcRes = await res.json().catch(() => null);
-        if (!rpcRes || rpcRes.ok !== true) {
-            throw new Error(rpcRes?.error || (currentLang === 'en' ? 'Invalid or already redeemed key.' : 'Key tidak valid atau sudah di-redeem.'));
+    if (submitBtn) submitBtn.disabled = true;
+    if (msgEl) {
+        msgEl.style.color = 'var(--purple-soft)';
+        msgEl.textContent = currentLang === 'en' ? 'Verifying single-use key...' : 'Memverifikasi key sekali pakai...';
+    }
+
+    const res = await supabaseRedeemSingleUseKey(rawCode);
+    if (submitBtn) submitBtn.disabled = false;
+
+    if (res && res.ok) {
+        markKeyUsedInSession(rawCode);
+        if (msgEl) {
+            msgEl.style.color = 'var(--ok)';
+            msgEl.textContent = currentLang === 'en'
+                ? `✓ VIP Activated for ${res.roblox_username || 'Roblox Account'} (${formatDayLabel(res.days || 1)})!`
+                : `✓ VIP Aktif untuk ${res.roblox_username || 'Akun Roblox'} (${formatDayLabel(res.days || 1)})!`;
         }
-
-        const days = Math.max(1, parseInt(rpcRes.days || 1, 10) || 1);
-        const expiresAt = rpcRes.expires_at || new Date(Date.now() + days * 86400000).toISOString();
-
-        markKeyUsedInSession(code);
-        upsertBackupOrder({
-            key_code: code,
-            roblox_username: rpcRes.roblox_username || robloxUsername || '-',
-            days,
-            status: 'PAID',
-            already_redeemed: true,
-            expires_at: expiresAt
-        });
-        if (sessionPurchasedRecord && String(sessionPurchasedRecord.key_code || '').toUpperCase() === code) {
-            sessionPurchasedRecord.already_redeemed = true;
-            renderLastDeliveredBox();
+        if (codeInput) codeInput.value = '';
+    } else {
+        const errCode = String(res?.error || '');
+        if (msgEl) {
+            msgEl.style.color = 'var(--danger)';
+            if (errCode.includes('ALREADY_REDEEMED')) {
+                msgEl.textContent = currentLang === 'en'
+                    ? 'Key already redeemed! Each key is strictly single-use.'
+                    : 'Key sudah diredeem! Setiap key hanya bisa dipakai 1 kali.';
+            } else if (errCode.includes('NOT_PAID')) {
+                msgEl.textContent = currentLang === 'en'
+                    ? 'Order for this key is still PENDING payment.'
+                    : 'Order untuk key ini masih menunggu pembayaran (PENDING).';
+            } else {
+                msgEl.textContent = currentLang === 'en'
+                    ? `Invalid or already used key (${errCode || 'NOT_FOUND'}).`
+                    : `Key tidak valid atau sudah terpakai (${errCode || 'NOT_FOUND'}).`;
+            }
         }
-
-        document.getElementById('redeemCodeInput').value = '';
-        resetRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
-
-        const planLabel = formatDayLabel(days);
-        const userLabel = rpcRes.roblox_username || robloxUsername || (currentLang === 'en' ? 'your Roblox account' : 'akun Roblox kamu');
-        redeemMsg.textContent = currentLang === 'en'
-            ? `✓ Key redeemed (${planLabel}) until ${formatDateTimeIndo(expiresAt)} — HANX HUB VIP is ready for ${userLabel}.`
-            : `✓ Key berhasil di-redeem (${planLabel}) sampai ${formatDateTimeIndo(expiresAt)} — akses VIP HANX HUB siap dipakai untuk ${userLabel}.`;
-    } catch (err) {
-        redeemMsg.textContent = `⚠ ${err.message}`;
-    } finally {
-        submitBtn.disabled = false;
     }
 });
 
-document.getElementById('copyOrderInfoBtn')?.addEventListener('click', () => {
-    forcePlayAudio();
-    copyText(buildOrderSummaryText(), document.getElementById('copyOrderInfoBtn'), currentLang === 'en' ? '📋 Copy Order Info' : '📋 Salin Detail Order');
-    if (csCopyStatus) {
-        csCopyStatus.textContent = currentLang === 'en'
-            ? '✓ Order details copied.'
-            : '✓ Detail order berhasil disalin.';
+document.getElementById('captchaCheckRedeem')?.addEventListener('change', function () {
+    document.getElementById('captchaBoxRedeem')?.classList.toggle('verified', this.checked);
+});
+
+document.getElementById('drawerKcBtn')?.addEventListener('click', () => {
+    checkKeyOrOrderInDrawer();
+});
+document.getElementById('drawerKcInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        checkKeyOrOrderInDrawer();
+    }
+});
+
+document.getElementById('csChatForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('csChatInput');
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    appendCsUserMessage(text);
+});
+
+document.querySelectorAll('.cs-chip-btn[data-quick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        appendCsUserMessage(btn.dataset.quick || '');
+    });
+});
+
+document.getElementById('csSubmitReportBtn')?.addEventListener('click', submitCustomerReport);
+document.getElementById('csCloseChatBtn')?.addEventListener('click', toggleCloseCsChat);
+document.getElementById('csResetChatBtn')?.addEventListener('click', startNewCsChat);
+document.getElementById('csFocusInputBtn')?.addEventListener('click', () => {
+    document.getElementById('csChatInput')?.focus();
+});
+document.getElementById('reportToastDismissBtn')?.addEventListener('click', () => {
+    document.getElementById('reportToast')?.classList.remove('show');
+});
+
+document.getElementById('copyOrderInfoBtn')?.addEventListener('click', async () => {
+    const statusEl = document.getElementById('csCopyStatus');
+    const ok = await copyTextSafe(formatCurrentOrderForCs());
+    if (statusEl) {
+        statusEl.textContent = ok
+            ? (currentLang === 'en' ? '✓ Order info copied to clipboard.' : '✓ Info order tersalin ke clipboard.')
+            : '';
     }
 });
 
 document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
-    forcePlayAudio();
     const payload = {
-        hub: 'HANX HUB',
         exported_at: new Date().toISOString(),
         orders: getBackupOrders(),
-        reports: getStoredReports(),
-        chat_history: getCsHistory()
+        reports: getSavedReports()
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hanx-hub-backup-${Date.now()}.json`;
-    document.body.appendChild(a);
+    a.download = `hanxhub-backup-${Date.now()}.json`;
     a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    if (csCopyStatus) {
-        csCopyStatus.textContent = currentLang === 'en'
-            ? '✓ Backup JSON exported.'
-            : '✓ File backup JSON berhasil diunduh.';
-    }
+    URL.revokeObjectURL(url);
 });
 
-const importBackupFile = document.getElementById('importBackupFile');
 document.getElementById('importBackupBtn')?.addEventListener('click', () => {
-    forcePlayAudio();
-    importBackupFile?.click();
+    document.getElementById('importBackupFile')?.click();
 });
 
-importBackupFile?.addEventListener('change', async (e) => {
+document.getElementById('importBackupFile')?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed.orders)) {
-            parsed.orders.forEach(upsertBackupOrder);
-            const paidRec = parsed.orders.find(o => o && o.key_code && String(o.status || '').toUpperCase() === 'PAID' && !isExpiredIso(o.expires_at));
-            if (paidRec && !sessionPurchasedRecord) {
-                sessionPurchasedRecord = paidRec;
-                renderLastDeliveredBox();
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(parsed.orders)) {
+                parsed.orders.forEach(upsertBackupOrder);
             }
-        }
-        if (Array.isArray(parsed.reports)) {
-            saveStoredReports(parsed.reports);
-            syncReportBadges();
-            syncAdminRepliesIntoMemberChat();
-        }
-        if (Array.isArray(parsed.chat_history) && parsed.chat_history.length) {
-            saveCsHistory(parsed.chat_history);
-            renderCsMessages();
-        }
-        if (csCopyStatus) {
-            csCopyStatus.textContent = currentLang === 'en'
-                ? '✓ Backup restored successfully.'
-                : '✓ Data backup berhasil dipulihkan.';
-        }
-    } catch (_) {
-        if (csCopyStatus) {
-            csCopyStatus.textContent = currentLang === 'en'
-                ? '⚠ Invalid backup JSON file.'
-                : '⚠ File backup JSON tidak valid.';
-        }
-    } finally {
-        e.target.value = '';
-    }
+            if (Array.isArray(parsed.reports)) {
+                saveSavedReports(parsed.reports);
+            }
+            renderDeliveredKeyBox();
+            updateReportIndicators();
+            const statusEl = document.getElementById('csCopyStatus');
+            if (statusEl) {
+                statusEl.textContent = currentLang === 'en'
+                    ? '✓ Backup restored successfully.'
+                    : '✓ Backup berhasil dipulihkan.';
+            }
+        } catch (_) {}
+    };
+    reader.readAsText(file);
 });
 
-bindRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
-bindMediaSessionHandlers();
+const audioEl = document.getElementById('hanxAudio');
+const musicBtn = document.getElementById('musicBtn');
+
+function updateMusicBtnState() {
+    if (!audioEl || !musicBtn) return;
+    musicBtn.classList.toggle('playing', !audioEl.paused);
+}
+
+if (audioEl && musicBtn) {
+    audioEl.volume = 0.35;
+    musicBtn.addEventListener('click', async () => {
+        try {
+            if (audioEl.paused) await audioEl.play();
+            else audioEl.pause();
+        } catch (_) {}
+        updateMusicBtnState();
+    });
+    audioEl.addEventListener('play', updateMusicBtnState);
+    audioEl.addEventListener('pause', updateMusicBtnState);
+
+    if ('mediaSession' in navigator) {
+        try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: 'HANX HUB',
+                artist: 'HANX HUB VIP',
+                album: 'HANX HUB',
+                artwork: [{ src: MEDIA_ARTWORK_SVG, sizes: '512x512', type: 'image/svg+xml' }]
+            });
+        } catch (_) {}
+    }
+}
 
 purgeSessionTraces();
-initAudioSource();
-forcePlayAudio();
-applyLanguage(currentLang);
-renderLastDeliveredBox();
-renderBuyerConfirmationBanner();
-updateCustomPreview();
-ensureInitialBotGreeting(false);
-syncAndRenderReports();
-window.addEventListener('load', () => {
-    syncMediaSessionState();
-    forcePlayAudio();
-}, { once: true });
-window.addEventListener('focus', () => {
-    syncMediaSessionState();
-    forcePlayAudio();
-    syncAdminRepliesIntoMemberChat();
-});
+applyLanguage(currentLang, true);
+syncReportsFromSupabase();
 </script>
 </body>
 </html>
