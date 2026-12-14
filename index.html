@@ -1947,7 +1947,7 @@ button, input, select, textarea {
     <div class="hero-content">
         <div class="hero-badge"><span class="pulse-dot"></span><span id="heroBadgeText">INSTANT KEY • NO LOGIN • 1X KEY</span></div>
         <h1 class="logo">HANX <span>HUB.</span></h1>
-        <p id="heroDesc">HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, via Saweria or PayPal with no login.</p>
+        <p id="heroDesc">HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, auto-routed to PayPal (EN) or Saweria (ID) with no login.</p>
         <div class="actions">
             <button type="button" class="btn primary" id="heroScriptsBtn" data-view="projects">Script List →</button>
             <button type="button" class="btn ghost" id="heroBuyBtn" data-view="buy">🔑 Buy Key</button>
@@ -1956,7 +1956,7 @@ button, input, select, textarea {
         <div class="hero-stats">
             <div class="stat-chip" id="statPriceChip">From <b>Rp 2.000</b> / day</div>
             <div class="stat-chip" id="statDiscChip">Light cut <b>3–6d</b>, promo <b>7+d</b></div>
-            <div class="stat-chip" id="statPayChip"><b>Saweria &amp; PayPal</b> • DB + Backup</div>
+            <div class="stat-chip" id="statPayChip"><b>PayPal (EN) / Saweria (ID)</b> • DB + Backup</div>
         </div>
     </div>
 </section>
@@ -2015,7 +2015,7 @@ button, input, select, textarea {
     <div class="page-head">
         <span class="kicker" id="buyKicker">Buy Key</span>
         <h2 id="buyHeading">Buy HANX HUB Key</h2>
-        <p id="buySub">Enter your Roblox Username when buying — only that username can use the key with no login hassle.</p>
+        <p id="buySub">Enter your Roblox Username when buying — English auto-selects PayPal (converted to USD) and Indonesian auto-selects Saweria (IDR).</p>
     </div>
 
     <div class="discount-strip">
@@ -2032,12 +2032,12 @@ button, input, select, textarea {
             </div>
             <h3 id="title1d">1-Day Key</h3>
             <div class="price-block">
-                <div class="price-tag">Rp 2.000</div>
+                <div class="price-tag" id="price1d">Rp 2.000</div>
                 <div class="price-sub" id="sub1d">24h access • All VIP features</div>
             </div>
             <p id="d1Desc">VIP active for 1 day (24h) &amp; auto-synced to Roblox Username after PAID.</p>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="1">Buy Rp 2.000</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="1" id="btnBuy1d">Buy Rp 2.000</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2049,12 +2049,12 @@ button, input, select, textarea {
             </div>
             <h3 id="title3d">3-Day Key</h3>
             <div class="price-block">
-                <span class="price-old">Rp 6.000</span>
-                <div class="price-tag">Rp 5.700</div>
+                <span class="price-old" id="old3d">Rp 6.000</span>
+                <div class="price-tag" id="price3d">Rp 5.700</div>
             </div>
             <p id="d3Desc">Light 5% cut for 3 days of VIP. Locked to the Roblox Username entered on purchase.</p>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="3">Buy Rp 5.700</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="3" id="btnBuy3d">Buy Rp 5.700</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2066,12 +2066,12 @@ button, input, select, textarea {
             </div>
             <h3 id="title7d">7-Day Key</h3>
             <div class="price-block">
-                <span class="price-old">Rp 14.000</span>
-                <div class="price-tag">Rp 11.900</div>
+                <span class="price-old" id="old7d">Rp 14.000</span>
+                <div class="price-tag" id="price7d">Rp 11.900</div>
             </div>
             <p id="d7Desc">15% discount starting on 7-day VIP. Key appears on web after PAID.</p>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="7">Buy Rp 11.900</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="7" id="btnBuy7d">Buy Rp 11.900</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2117,7 +2117,7 @@ button, input, select, textarea {
         <p id="aboutSub">Daily key &amp; script management hub for HANX HUB with no login.</p>
     </div>
     <div class="about-card">
-        <p id="aboutBody">After buying a VIP key via Saweria or PayPal with your Roblox Username, your key binds to that username and syncs to HANX HUB &amp; Roblox without login, backed by Supabase database and local/JSON backup.</p>
+        <p id="aboutBody">After buying a VIP key via Saweria (Indonesian) or PayPal (English, auto-converted from IDR to USD) with your Roblox Username, your key binds to that username and syncs to HANX HUB &amp; Roblox without login, backed by Supabase database and local/JSON backup.</p>
     </div>
 </section>
 
@@ -2320,6 +2320,8 @@ const SUPABASE_URL = 'https://ojcugwrlqqyfjikyslts.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_GeyoTIlqx8iBDBrGSl8dyA_duGMXKue';
 const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
 const PAYPAL_CHECKOUT_URL = 'https://www.paypal.me/HANXHUB';
+
+// Patokan IDR per 1 USD: naikkan angka ini jika nilai IDR melemah agar harga PayPal tidak ikut turun.
 const IDR_PER_USD = 16000;
 
 const MEDIA_ARTWORK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7' stop-opacity='0.55'/%3E%3Cstop offset='70%25' stop-color='%232e1065' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%2305020d' stop-opacity='1'/%3E%3C/radialGradient%3E%3ClinearGradient id='hx' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e9d5ff'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='96' fill='%2305020d'/%3E%3Crect width='512' height='512' rx='96' fill='url(%23glow)'/%3E%3Crect x='14' y='14' width='484' height='484' rx='84' fill='none' stroke='%23c084fc' stroke-opacity='0.55' stroke-width='6'/%3E%3Ctext x='256' y='282' text-anchor='middle' fill='url(%23hx)' font-family='Arial,sans-serif' font-weight='900' font-size='168' letter-spacing='-8'%3EHX%3C/text%3E%3Ctext x='256' y='366' text-anchor='middle' fill='%23e9d5ff' font-family='monospace' font-weight='700' font-size='32' letter-spacing='10'%3EHANX HUB%3C/text%3E%3C/svg%3E";
@@ -2479,9 +2481,19 @@ function calculatePricing(days) {
     return { days: safeDays, normalTotal, discountPercent, discountAmount, finalTotal };
 }
 
-function formatUsdFromRp(amountRp) {
-    const usd = Math.max(0.5, Number(amountRp || 0) / IDR_PER_USD);
-    return usd.toFixed(2);
+// Konversi penuh semua durasi (1 hari s/d ratusan hari) dari IDR ke USD dengan pembulatan ke atas per sen.
+function convertRpToUsd(amountRp) {
+    const safeRp = Math.max(0, Number(amountRp || 0));
+    const rate = Math.max(1, Number(IDR_PER_USD) || 16000);
+    const ceiledUsd = Math.ceil((safeRp / rate) * 100) / 100;
+    return ceiledUsd.toFixed(2);
+}
+
+function formatPriceByMethod(amountRp, method = selectedPaymentMethod) {
+    if (String(method).toUpperCase() === 'PAYPAL') {
+        return `$${convertRpToUsd(amountRp)} USD`;
+    }
+    return formatRp(amountRp);
 }
 
 function isValidRobloxUsername(name) {
@@ -2514,14 +2526,14 @@ const I18N = {
         drawerKcBadge: 'LIVE TIMER',
         drawerKcBtn: 'Check',
         heroBadgeText: 'INSTANT KEY • NO LOGIN • 1X KEY',
-        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, auto-routed to PayPal (EN) or Saweria (ID) with no login.',
+        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days, auto-routed to PayPal (USD auto-converted) or Saweria (IDR) with no login.',
         heroScriptsBtn: 'Script List →',
         heroBuyBtn: '🔑 Buy Key',
         copyBtn: '📋 Copy Loadstring',
         copied: '✓ Copied',
         statPriceChip: 'From <b>Rp 2.000</b> / day',
         statDiscChip: 'Light cut <b>3–6d</b>, promo <b>7+d</b>',
-        statPayChip: '<b>PayPal (EN) / Saweria (ID)</b> • DB + Backup',
+        statPayChip: '<b>PayPal (USD) / Saweria (IDR)</b> • DB + Backup',
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'HANX HUB script list for mobile and PC — 1 active VIP key unlocks all VIP scripts & features.',
@@ -2530,7 +2542,7 @@ const I18N = {
         p3Desc: 'Upcoming games and modules will unlock automatically with the same HANX HUB VIP key upon release.',
         buyKicker: 'Buy Key',
         buyHeading: 'Buy HANX HUB Key',
-        buySub: 'Enter your Roblox Username when buying — English auto-selects PayPal and Indonesian auto-selects Saweria.',
+        buySub: 'Enter your Roblox Username when buying — English auto-selects PayPal (converted to USD) and Indonesian auto-selects Saweria (IDR).',
         stripTier1: '3–6 Days: 5% LIGHT CUT',
         stripTier2: '7–13 Days: 15% DISCOUNT',
         stripTier3: '14+ Days: 25% DISCOUNT',
@@ -2555,7 +2567,7 @@ const I18N = {
         aboutKicker: 'About',
         aboutHeading: 'About HANX HUB',
         aboutSub: 'Daily key & script management hub for HANX HUB with no login.',
-        aboutBody: 'After buying a VIP key via Saweria (Indonesian) or PayPal (English) with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login, backed by Supabase database and local/JSON backup.',
+        aboutBody: 'After buying a VIP key via Saweria (Indonesian) or PayPal (English, auto-converted from IDR to USD) with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login, backed by Supabase database and local/JSON backup.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & HANX HUB Support',
         contactSub: 'Ask anything freely like an AI chat or write your reason before sending a report about payments and VIP keys to the Owner.',
@@ -2628,14 +2640,14 @@ const I18N = {
         drawerKcBadge: 'LIVE TIMER',
         drawerKcBtn: 'Cek',
         heroBadgeText: 'KEY INSTAN • TANPA LOGIN • 1X KEY',
-        heroDesc: 'Loadstring script HANX HUB, key VIP harian mulai Rp 2.000/hari dengan potongan ringan 5% di 3–6 hari & promo lebih besar mulai 7 hari, otomatis Saweria (ID) atau PayPal (EN) tanpa login.',
+        heroDesc: 'Loadstring script HANX HUB, key VIP harian mulai Rp 2.000/hari dengan potongan ringan 5% di 3–6 hari & promo lebih besar mulai 7 hari, otomatis Saweria (IDR) atau PayPal (otomatis dikonversi ke USD) tanpa login.',
         heroScriptsBtn: 'Daftar Script →',
         heroBuyBtn: '🔑 Beli Key',
         copyBtn: '📋 Salin Loadstring',
         copied: '✓ Tersalin',
         statPriceChip: 'Mulai <b>Rp 2.000</b> / hari',
         statDiscChip: 'Potongan ringan <b>3–6h</b>, promo <b>7+h</b>',
-        statPayChip: '<b>Saweria (ID) / PayPal (EN)</b> • DB + Backup',
+        statPayChip: '<b>Saweria (IDR) / PayPal (USD)</b> • DB + Backup',
         projKicker: 'Projects',
         projHeading: 'Script HANX HUB',
         projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka semua script & fitur VIP.',
@@ -2644,7 +2656,7 @@ const I18N = {
         p3Desc: 'Game dan modul berikutnya akan otomatis terbuka dengan key VIP HANX HUB yang sama setelah rilis.',
         buyKicker: 'Buy Key',
         buyHeading: 'Beli Key HANX HUB',
-        buySub: 'Masukkan Username Roblox saat beli — Bahasa Indonesia otomatis Saweria dan Bahasa Inggris otomatis PayPal.',
+        buySub: 'Masukkan Username Roblox saat beli — Bahasa Indonesia otomatis Saweria (IDR) dan Bahasa Inggris otomatis PayPal (dikonversi ke USD).',
         stripTier1: '3–6 Hari: POTONGAN 5%',
         stripTier2: '7–13 Hari: DISKON 15%',
         stripTier3: '14+ Hari: DISKON 25%',
@@ -2669,7 +2681,7 @@ const I18N = {
         aboutKicker: 'About',
         aboutHeading: 'Tentang HANX HUB',
         aboutSub: 'Hub manajemen key & script harian untuk HANX HUB tanpa login.',
-        aboutBody: 'Setelah membeli key VIP lewat Saweria (Bahasa Indonesia) atau PayPal (Bahasa Inggris) dengan Username Roblox kamu, key terikat ke username tersebut dan tersinkron ke HANX HUB & Roblox tanpa login, didukung database Supabase serta backup lokal/JSON.',
+        aboutBody: 'Setelah membeli key VIP lewat Saweria (Bahasa Indonesia) atau PayPal (Bahasa Inggris, otomatis dikonversi dari IDR ke USD) dengan Username Roblox kamu, key terikat ke username tersebut dan tersinkron ke HANX HUB & Roblox tanpa login, didukung database Supabase serta backup lokal/JSON.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & Bantuan HANX HUB',
         contactSub: 'Tanya apa saja bebas seperti chat AI atau tulis alasanmu sebelum kirim laporan soal pembayaran dan key VIP ke Owner.',
@@ -2732,6 +2744,32 @@ function formatRp(amount) {
     return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
 }
 
+function syncPlanCardsPricing() {
+    const isPaypal = selectedPaymentMethod === 'PAYPAL';
+    const cardConfigs = [
+        { days: 1, oldId: null, priceId: 'price1d', btnId: 'btnBuy1d', rawRp: 2000, finalRp: 2000 },
+        { days: 3, oldId: 'old3d', priceId: 'price3d', btnId: 'btnBuy3d', rawRp: 6000, finalRp: 5700 },
+        { days: 7, oldId: 'old7d', priceId: 'price7d', btnId: 'btnBuy7d', rawRp: 14000, finalRp: 11900 }
+    ];
+
+    cardConfigs.forEach((cfg) => {
+        const oldEl = cfg.oldId ? document.getElementById(cfg.oldId) : null;
+        const priceEl = document.getElementById(cfg.priceId);
+        const btnEl = document.getElementById(cfg.btnId);
+
+        if (oldEl) {
+            oldEl.textContent = formatPriceByMethod(cfg.rawRp);
+        }
+        if (priceEl) {
+            priceEl.textContent = formatPriceByMethod(cfg.finalRp);
+        }
+        if (btnEl) {
+            const prefix = currentLang === 'en' ? 'Buy' : 'Beli';
+            btnEl.textContent = `${prefix} ${formatPriceByMethod(cfg.finalRp)}`;
+        }
+    });
+}
+
 function updatePaymentMethodUI() {
     document.querySelectorAll('.method-pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.method === selectedPaymentMethod);
@@ -2741,7 +2779,7 @@ function updatePaymentMethodUI() {
     const paypalBtn = document.getElementById('paypalPayLinkBtn');
     const instrEl = document.getElementById('payInstructionText');
     const amountRp = Number(sessionActiveOrder?.amount || activeOrderPricing.finalTotal || 0);
-    const amountUsd = formatUsdFromRp(amountRp);
+    const amountUsd = convertRpToUsd(amountRp);
 
     if (paypalBtn) {
         paypalBtn.href = `${PAYPAL_CHECKOUT_URL}/${amountUsd}USD`;
@@ -2761,8 +2799,8 @@ function updatePaymentMethodUI() {
         if (paypalBtn) paypalBtn.style.display = 'inline-flex';
         if (instrEl) {
             instrEl.innerHTML = currentLang === 'en'
-                ? `Paste this <b>Order ID</b> into your <b>PayPal note</b> when sending <b>$${amountUsd} USD</b> (${formatRp(amountRp)}):`
-                : `Tempel <b>Order ID</b> ini ke kolom <b>catatan PayPal</b> saat kirim <b>$${amountUsd} USD</b> (${formatRp(amountRp)}):`;
+                ? `Paste this <b>Order ID</b> into your <b>PayPal note</b> when sending <b>$${amountUsd} USD</b> (converted from ${formatRp(amountRp)}):`
+                : `Tempel <b>Order ID</b> ini ke kolom <b>catatan PayPal</b> saat kirim <b>$${amountUsd} USD</b> (dikonversi dari ${formatRp(amountRp)}):`;
         }
     } else {
         if (saweriaBtn) saweriaBtn.style.display = 'inline-flex';
@@ -2771,6 +2809,21 @@ function updatePaymentMethodUI() {
             instrEl.innerHTML = currentLang === 'en'
                 ? `Paste this <b>Order ID</b> into your <b>Saweria message</b> when paying <b>${formatRp(amountRp)}</b>:`
                 : `Tempel <b>Order ID</b> ini ke kolom <b>pesan Saweria</b> saat bayar <b>${formatRp(amountRp)}</b>:`;
+        }
+    }
+
+    if (document.getElementById('txModalBackdrop')?.classList.contains('open')) {
+        const normalDisp = formatPriceByMethod(activeOrderPricing.normalTotal);
+        const discDisp = activeOrderPricing.discountPercent > 0
+            ? `${activeOrderPricing.discountPercent}% (-${formatPriceByMethod(activeOrderPricing.discountAmount)})`
+            : '0%';
+        const totalDisp = formatPriceByMethod(activeOrderPricing.finalTotal);
+        document.getElementById('txNormalLabel').textContent = normalDisp;
+        document.getElementById('txDiscountLabel').textContent = discDisp;
+        document.getElementById('txTotalLabel').textContent = totalDisp;
+
+        if (sessionActiveOrder) {
+            document.getElementById('qrisPayAmount').textContent = formatPriceByMethod(sessionActiveOrder.amount);
         }
     }
 }
@@ -2787,6 +2840,8 @@ function setPaymentMethod(method, syncLanguage = false) {
         }
     }
 
+    syncPlanCardsPricing();
+    updateCustomPricePreview();
     updatePaymentMethodUI();
 }
 
@@ -3265,7 +3320,7 @@ function formatCurrentOrderForCs() {
     const orderId = ord.order_id || '-';
     const user = ord.roblox_username || '-';
     const days = ord.days ? formatDayLabel(ord.days) : '-';
-    const amount = ord.amount ? `${formatRp(ord.amount)} ($${formatUsdFromRp(ord.amount)} USD)` : '-';
+    const amount = ord.amount ? `${formatRp(ord.amount)} ($${convertRpToUsd(ord.amount)} USD)` : '-';
     const status = ord.status || 'PENDING';
     const key = ord.key_code || '-';
     return `Order ID: ${orderId} | Roblox: ${user} | Plan: ${days} | Total: ${amount} | Status: ${status} | Key: ${key}`;
@@ -3277,7 +3332,7 @@ async function fetchGeminiSmartReply(userQuestion, conversationHistory) {
         'You are the intelligent AI Assistant and Customer Service helper for HANX HUB (Roblox script & daily VIP key hub).',
         `Respond naturally, helpfully, and clearly in ${currentLang === 'en' ? 'English' : 'Indonesian'}.`,
         'Answer ANY question the user asks (general questions, coding/Roblox help, or HANX HUB questions) freely like a smart AI assistant.',
-        'Key facts about HANX HUB if relevant: Daily VIP keys start at Rp 2,000/day; 3–6 days get a light 5% cut; 7–13 days get 15% discount; 14+ days get 25% discount; no login required (keys bind directly to the Roblox Username entered at checkout); payments use Saweria (auto-selected for Indonesian) and PayPal (auto-selected for English) by pasting the Order ID (HXORD-...) into the payment message/note; each VIP key is single-use on Redeem; if paid exact amount but still PENDING, user can type their reason and click Send Report to notify the Owner.',
+        'Key facts about HANX HUB if relevant: Daily VIP keys start at Rp 2,000/day; 3–6 days get a light 5% cut; 7–13 days get 15% discount; 14+ days get 25% discount; no login required (keys bind directly to the Roblox Username entered at checkout); payments use Saweria (auto-selected for Indonesian) and PayPal (auto-selected for English, automatically converted from IDR to USD for any duration from 1 day to months) by pasting the Order ID (HXORD-...) into the payment message/note; each VIP key is single-use on Redeem; if paid exact amount but still PENDING, user can type their reason and click Send Report to notify the Owner.',
         `Current user order context: ${orderContext}`
     ].join(' ');
 
@@ -3319,18 +3374,18 @@ function generateSmartFallbackReply(rawQuestion) {
     if (/pending|belum masuk|bayar|paid|saweria|paypal|invoice|tagihan|order/i.test(lower)) {
         if (ord) {
             return currentLang === 'en'
-                ? `I checked your current session order (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatRp(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Make sure your Order ID (${ord.order_id}) was pasted in the Saweria or PayPal message/note with the exact amount. If you already paid, write your reason in the box below and click "Send Report" so the Owner can verify it.`
-                : `Saya cek order aktifmu (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatRp(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Pastikan Order ID (${ord.order_id}) sudah ditempel di pesan/catatan Saweria atau PayPal sesuai nominal. Jika sudah bayar tapi masih PENDING, tulis alasanmu di kotak bawah lalu klik "Kirim Laporan" agar dicek Owner.`;
+                ? `I checked your current session order (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Make sure your Order ID (${ord.order_id}) was pasted in the Saweria or PayPal message/note with the exact amount. If you already paid, write your reason in the box below and click "Send Report" so the Owner can verify it.`
+                : `Saya cek order aktifmu (${ord.order_id} • ${ord.roblox_username || '-'} • ${formatPriceByMethod(ord.amount || 0)} • Status: ${ord.status || 'PENDING'}). Pastikan Order ID (${ord.order_id}) sudah ditempel di pesan/catatan Saweria atau PayPal sesuai nominal. Jika sudah bayar tapi masih PENDING, tulis alasanmu di kotak bawah lalu klik "Kirim Laporan" agar dicek Owner.`;
         }
         return currentLang === 'en'
             ? 'Orders stay PENDING until the payment webhook receives your exact payment with the Order ID (HXORD-...) in the Saweria or PayPal message/note. If you already paid, type your Order ID & reason below and click "Send Report".'
             : 'Order berstatus PENDING sampai pembayaran masuk sesuai nominal dengan Order ID (HXORD-...) di pesan/catatan Saweria atau PayPal. Jika sudah bayar, ketik Order ID & alasanmu di bawah lalu klik "Kirim Laporan".';
     }
 
-    if (/harga|price|diskon|discount|promo|murah|berapa|biaya|cost/i.test(lower)) {
+    if (/harga|price|diskon|discount|promo|murah|berapa|biaya|cost|usd|kurs/i.test(lower)) {
         return currentLang === 'en'
-            ? 'HANX HUB VIP Key pricing:\n• 1 Day: Rp 2.000 (standard)\n• 3–6 Days: 5% light cut (e.g., 3 Days = Rp 5.700)\n• 7–13 Days: 15% discount (e.g., 7 Days = Rp 11.900)\n• 14+ Days: 25% discount\nEnglish automatically uses PayPal and Indonesian automatically uses Saweria with no login required.'
-            : 'Daftar harga Key VIP HANX HUB:\n• 1 Hari: Rp 2.000 (harga standar)\n• 3–6 Hari: potongan ringan 5% (contoh 3 Hari = Rp 5.700)\n• 7–13 Hari: diskon 15% (contoh 7 Hari = Rp 11.900)\n• 14+ Hari: diskon 25%\nBahasa Indonesia otomatis diarahkan ke Saweria dan Bahasa Inggris otomatis ke PayPal tanpa perlu login.';
+            ? `HANX HUB VIP Key pricing (base Rp 2.000/day, auto-converted to USD on PayPal at 1 USD = Rp ${IDR_PER_USD.toLocaleString('id-ID')}):\n• 1 Day: ${formatPriceByMethod(2000)} (standard)\n• 3–6 Days: 5% light cut (e.g., 3 Days = ${formatPriceByMethod(5700)})\n• 7–13 Days: 15% discount (e.g., 7 Days = ${formatPriceByMethod(11900)})\n• 14+ Days: 25% discount (works for any duration from 1 day to months)`
+            : `Daftar harga Key VIP HANX HUB (dasar Rp 2.000/hari, otomatis dikonversi ke USD di PayPal dengan patokan 1 USD = Rp ${IDR_PER_USD.toLocaleString('id-ID')}):\n• 1 Hari: ${formatPriceByMethod(2000)} (harga standar)\n• 3–6 Hari: potongan ringan 5% (contoh 3 Hari = ${formatPriceByMethod(5700)})\n• 7–13 Hari: diskon 15% (contoh 7 Hari = ${formatPriceByMethod(11900)})\n• 14+ Hari: diskon 25% (berlaku untuk 1 hari hingga berbulan-bulan)`;
     }
 
     if (/redeem|key|vip|roblox|username|executor|delta|script|loadstring|sync/i.test(lower)) {
@@ -3553,12 +3608,12 @@ function updateCustomPricePreview() {
     if (oldEl) {
         if (pricing.discountPercent > 0) {
             oldEl.style.display = 'block';
-            oldEl.textContent = formatRp(pricing.normalTotal);
+            oldEl.textContent = formatPriceByMethod(pricing.normalTotal);
         } else {
             oldEl.style.display = 'none';
         }
     }
-    priceEl.textContent = `${formatRp(pricing.finalTotal)} (${formatDayLabel(pricing.days)})`;
+    priceEl.textContent = `${formatPriceByMethod(pricing.finalTotal)} (${formatDayLabel(pricing.days)})`;
     if (badgeEl) {
         badgeEl.className = `disc-badge ${pricing.discountPercent >= 15 ? 'hot' : ''}`;
         if (pricing.discountPercent > 0) {
@@ -3609,6 +3664,7 @@ function applyLanguage(lang, syncMethodFromLang = false) {
         el.textContent = dict.robotText;
     });
 
+    syncPlanCardsPricing();
     updateCustomPricePreview();
     renderDeliveredKeyBox();
     renderCsMessages();
@@ -3736,7 +3792,7 @@ function stopOrderPolling() {
 
 function buildPaidReceiptHtml(orderObj) {
     const amountRp = Number(orderObj.amount || activeOrderPricing.finalTotal || 0);
-    const amountUsd = formatUsdFromRp(amountRp);
+    const amountUsd = convertRpToUsd(amountRp);
     const paidIso = orderObj.paid_at || new Date().toISOString();
     const tz = formatIndonesiaTimeZones(paidIso);
     const days = Math.max(1, Number(orderObj.days) || activeOrderPricing.days || 1);
@@ -3911,11 +3967,11 @@ function openCheckoutModal(days) {
     const previewOrderId = 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     document.getElementById('txOrderIdLabel').textContent = previewOrderId;
     document.getElementById('txPlanLabel').textContent = formatDayLabel(activeOrderPricing.days);
-    document.getElementById('txNormalLabel').textContent = formatRp(activeOrderPricing.normalTotal);
+    document.getElementById('txNormalLabel').textContent = formatPriceByMethod(activeOrderPricing.normalTotal);
     document.getElementById('txDiscountLabel').textContent = activeOrderPricing.discountPercent > 0
-        ? `${activeOrderPricing.discountPercent}% (-${formatRp(activeOrderPricing.discountAmount)})`
+        ? `${activeOrderPricing.discountPercent}% (-${formatPriceByMethod(activeOrderPricing.discountAmount)})`
         : '0%';
-    document.getElementById('txTotalLabel').textContent = `${formatRp(activeOrderPricing.finalTotal)} ($${formatUsdFromRp(activeOrderPricing.finalTotal)} USD)`;
+    document.getElementById('txTotalLabel').textContent = formatPriceByMethod(activeOrderPricing.finalTotal);
 
     updatePaymentMethodUI();
     backdrop?.classList.add('open');
@@ -4015,7 +4071,7 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
     upsertBackupOrder(createdOrder);
 
     document.getElementById('saweriaOrderCodeBox').textContent = createdOrder.order_id;
-    document.getElementById('qrisPayAmount').textContent = `${formatRp(createdOrder.amount)} ($${formatUsdFromRp(createdOrder.amount)} USD)`;
+    document.getElementById('qrisPayAmount').textContent = formatPriceByMethod(createdOrder.amount);
     document.getElementById('qrisRobloxUsernameLabel').textContent = createdOrder.roblox_username;
 
     updatePaymentMethodUI();
