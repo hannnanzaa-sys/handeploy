@@ -542,7 +542,7 @@ button, input, select, textarea {
     z-index: 5;
     width: 100%;
     height: 100dvh;
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: calc(78px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(116px + env(safe-area-inset-bottom));
     scroll-behavior: smooth;
@@ -1276,10 +1276,11 @@ button, input, select, textarea {
     border-radius: 0;
     border: 0;
     z-index: 80;
-    padding: calc(20px + env(safe-area-inset-top)) clamp(16px, 5vw, 48px) calc(24px + env(safe-area-inset-bottom));
-    justify-content: center;
+    padding: calc(18px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) calc(22px + env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    overflow-y: auto;
     background:
-        radial-gradient(ellipse 75% 50% at 75% 15%, rgba(52, 211, 153, 0.16), transparent 60%),
+        radial-gradient(ellipse 75% 50% at 75% 15%, rgba(52, 211, 153, 0.18), transparent 60%),
         radial-gradient(ellipse 75% 55% at 20% 85%, rgba(168, 85, 247, 0.28), transparent 65%),
         linear-gradient(165deg, rgba(16, 7, 38, 0.99), rgba(5, 2, 13, 1));
 }
@@ -1292,13 +1293,13 @@ button, input, select, textarea {
 }
 
 .tx-modal.paid-focus .tx-head {
-    max-width: 720px;
+    max-width: 540px;
     width: 100%;
-    margin: 0 auto;
+    margin: 0 auto 6px;
 }
 
 .tx-modal.paid-focus .tx-result {
-    max-width: 720px;
+    max-width: 540px;
     width: 100%;
     margin: 0 auto;
     padding: 0;
@@ -1437,72 +1438,178 @@ button, input, select, textarea {
     color: #fecdd3;
 }
 
-.paid-success-card {
+/* DIGITAL RECEIPT / REAL NOTA PEMBAYARAN */
+.receipt-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 22px;
+    gap: 15px;
+    padding: 24px 22px;
     border-radius: 24px;
-    border: 1px solid rgba(52, 211, 153, 0.72);
-    background: linear-gradient(155deg, rgba(16, 185, 129, 0.22), rgba(14, 6, 30, 0.99));
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(52, 211, 153, 0.18);
-    animation: fadeUp 0.24s var(--ease-out) both;
+    border: 1px solid rgba(52, 211, 153, 0.62);
+    background: linear-gradient(165deg, rgba(20, 10, 46, 0.98), rgba(7, 3, 18, 0.99));
+    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.84), 0 0 38px rgba(52, 211, 153, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    animation: fadeUp 0.28s var(--ease-out) both;
 }
-.paid-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.paid-badge-ok {
+
+.receipt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed rgba(192, 132, 252, 0.34);
+}
+
+.receipt-brand-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.receipt-merchant {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #ffffff;
+}
+
+.receipt-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--muted);
+}
+
+.receipt-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.24);
-    border: 1px solid rgba(52, 211, 153, 0.65);
+    border: 1px solid rgba(52, 211, 153, 0.68);
+    background: rgba(16, 185, 129, 0.18);
     color: #6ee7b7;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    animation: pulseRing 2.4s infinite ease-in-out;
-}
-.paid-all-vip-tag {
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(168, 85, 247, 0.24);
-    border: 1px solid rgba(192, 132, 252, 0.48);
-    color: var(--purple-soft);
-    font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 700;
+    animation: pulseRing 2.5s infinite ease-in-out;
 }
-.paid-key-box {
-    padding: 16px;
+
+.receipt-hero-amount {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px;
     border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.55);
-    background: rgba(5, 2, 13, 0.96);
+    background: rgba(5, 2, 13, 0.85);
+    border: 1px solid rgba(192, 132, 252, 0.24);
     text-align: center;
 }
-.paid-key-caption {
-    display: block;
+
+.receipt-amount-label {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: 1.6px;
     color: var(--muted);
-    margin-bottom: 6px;
 }
-.paid-key-hero {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(16px, 3vw, 21px);
+
+.receipt-amount-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(26px, 5vw, 34px);
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
+    letter-spacing: -0.03em;
+}
+
+.receipt-key-panel {
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(192, 132, 252, 0.56);
+    background: linear-gradient(145deg, rgba(46, 16, 101, 0.52), rgba(7, 3, 18, 0.96));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.receipt-key-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--purple-soft);
+}
+
+.receipt-key-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(15px, 3vw, 19px);
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.6px;
     word-break: break-all;
     user-select: all;
+    padding: 4px 0;
 }
-.paid-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
-.paid-meta-item {
-    padding: 11px 13px;
-    border-radius: 13px;
-    background: rgba(6, 2, 15, 0.9);
-    border: 1px solid rgba(192, 132, 252, 0.26);
+
+.receipt-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(6, 2, 15, 0.78);
+    border: 1px solid rgba(192, 132, 252, 0.18);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
 }
-.paid-meta-item.full { grid-column: 1 / -1; }
-.paid-meta-item span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 4px; }
-.paid-meta-item b { color: #f8f5ff; font-size: 12px; line-height: 1.5; display: block; word-break: break-word; }
-.paid-tz-line { display: block; color: #d8b4fe; font-size: 11px; line-height: 1.65; margin-top: 2px; }
+
+.receipt-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(192, 132, 252, 0.14);
+}
+.receipt-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.receipt-row-k {
+    color: var(--muted);
+    flex-shrink: 0;
+    font-size: 10.5px;
+}
+
+.receipt-row-v {
+    color: #f8f5ff;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+.receipt-tz-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 10.8px;
+    color: #e9d5ff;
+}
+
+.receipt-footer-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-align: center;
+}
+
 .paid-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 .mobile-bottom-nav { display: none; }
@@ -1511,7 +1618,7 @@ button, input, select, textarea {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     z-index: 15;
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 9px clamp(14px, 4vw, 40px) calc(11px + env(safe-area-inset-bottom));
     color: var(--muted);
@@ -1561,7 +1668,7 @@ button, input, select, textarea {
 
 @media (max-width: 640px) {
     .aura-orb, .grid-mesh { display: none; }
-    .bgvid { filter: brightness(0.62) contrast(1.06); }
+    .bgvid { filter: brightness(0.60) contrast(1.06); }
 
     .topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
     .hx-logo { width: 34px; height: 34px; border-radius: 10px; }
@@ -1590,7 +1697,10 @@ button, input, select, textarea {
 
     .tx-modal:not(.paid-focus) { padding: 16px; border-radius: 20px; }
     .qris-actions { grid-template-columns: 1fr; }
-    .paid-meta-grid, .paid-actions-row { grid-template-columns: 1fr; }
+    .receipt-card { padding: 18px 16px; border-radius: 20px; }
+    .receipt-row { flex-direction: column; gap: 3px; }
+    .receipt-row-v, .receipt-tz-stack { text-align: left; align-items: flex-start; }
+    .paid-actions-row { grid-template-columns: 1fr; }
 
     .cs-messages { min-height: 175px; max-height: 245px; padding: 10px; }
     .chat-msg { max-width: 92%; font-size: 13px; }
@@ -1907,8 +2017,8 @@ button, input, select, textarea {
 
     <div class="delivered-box" id="webDeliveredBox">
         <div class="delivered-header">
-            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — Key VIP</h4>
-            <span class="delivered-pill">HANX HUB VIP</span>
+            <h4 id="deliveredTitle">✓ Bukti Pembayaran &amp; Key VIP Terakhir</h4>
+            <span class="delivered-pill">LUNAS • PAID</span>
         </div>
         <div class="delivered-key-line" id="deliveredKeyCode">-</div>
         <div class="delivered-meta-text" id="deliveredMeta"></div>
@@ -2032,7 +2142,7 @@ button, input, select, textarea {
 <div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="tx-modal" id="txModalCard">
         <div class="tx-head">
-            <h3 id="txModalTitle">Pembayaran Selesai — HANX HUB</h3>
+            <h3 id="txModalTitle">Checkout Key VIP — HANX HUB</h3>
             <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
         </div>
 
@@ -2249,8 +2359,8 @@ const I18N = {
         lblRedeemCode: 'KODE KEY',
         lblTxRobloxUsername: 'USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)',
         redeemSubmitBtn: 'Aktifkan Key VIP',
-        creditPrefix: 'Community',
-        creditMid: 'Credit:',
+        creditPrefix: 'Server Discord',
+        creditMid: 'from',
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Contoh: HanxPlayer123',
         phCsChat: 'Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan...',
@@ -2319,8 +2429,8 @@ const I18N = {
         lblRedeemCode: 'KEY CODE',
         lblTxRobloxUsername: 'ROBLOX USERNAME (REQUIRED)',
         redeemSubmitBtn: 'Activate VIP Key',
-        creditPrefix: 'Community',
-        creditMid: 'Credit:',
+        creditPrefix: 'Discord Server',
+        creditMid: 'from',
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Example: HanxPlayer123',
         phCsChat: 'Ask anything or write your report reason first before clicking Send Report...',
@@ -3490,6 +3600,24 @@ async function fetchOrderStatusFromBackend(orderId) {
     }
 }
 
+function buildReceiptText(payload) {
+    return [
+        'HANX HUB — BUKTI PEMBAYARAN RESMI',
+        '--------------------------------',
+        `Status        : LUNAS (PAID)`,
+        `No. Nota / SN : ${payload.serialNumber}`,
+        `Order ID      : ${payload.orderId}`,
+        `Paket VIP     : ${payload.days} Hari (Akses Penuh)`,
+        `Akun Roblox   : ${payload.robloxUsername}`,
+        `Total Dibayar : ${formatRp(payload.finalTotal)}`,
+        `Key VIP       : ${payload.keyCode}`,
+        `Waktu Bayar   : ${payload.paidWib}`,
+        `Berlaku S/D   : ${payload.expWib}`,
+        '--------------------------------',
+        'Simpan bukti ini. 1 Key berlaku 1x pakai.'
+    ].join('\n');
+}
+
 function handleOrderPaidConfirmed(orderRow) {
     if (!currentDraftOrder) return;
     stopPolling();
@@ -3507,6 +3635,18 @@ function handleOrderPaidConfirmed(orderRow) {
         : new Date(Date.now() + days * 86400000).toISOString();
     const planLabel = `${days} Hari`;
     const serialNumber = buildSerialNumber(currentDraftOrder.order_id, keyCode);
+    const paidLines = formatAllTimezones(paidAtIso).split(' • ');
+    const expLines = formatAllTimezones(expiresAt).split(' • ');
+    const receiptPlainText = buildReceiptText({
+        serialNumber,
+        orderId: currentDraftOrder.order_id,
+        days,
+        robloxUsername,
+        finalTotal: currentDraftOrder.finalTotal,
+        keyCode,
+        paidWib: paidLines[0] || formatDateTimeIndo(paidAtIso),
+        expWib: expLines[0] || formatDateTimeIndo(expiresAt)
+    });
 
     sessionPurchasedRecord = {
         order_id: currentDraftOrder.order_id,
@@ -3546,49 +3686,75 @@ function handleOrderPaidConfirmed(orderRow) {
     if (txResultBox) {
         txResultBox.className = 'tx-result show';
         txResultBox.innerHTML = `
-            <div class="paid-success-card" id="paidFocusCard">
-                <div class="paid-top-row">
-                    <span class="paid-badge-ok">✓ PEMBAYARAN BERHASIL • STATUS: ACTIVE</span>
-                    <span class="paid-all-vip-tag">HANX HUB VIP FULL ACCESS</span>
+            <div class="receipt-card" id="paidFocusCard">
+                <div class="receipt-head">
+                    <div class="receipt-brand-group">
+                        <span class="receipt-merchant">HANX HUB</span>
+                        <span class="receipt-subtitle">NOTA PEMBAYARAN DIGITAL • SAWERIA</span>
+                    </div>
+                    <span class="receipt-stamp">✓ LUNAS • PAID</span>
                 </div>
-                <div class="paid-key-box">
-                    <span class="paid-key-caption">KEY VIP (REDEEM • KHUSUS USN: <b>${escapeHtml(robloxUsername)}</b>)</span>
-                    <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
+
+                <div class="receipt-hero-amount">
+                    <span class="receipt-amount-label">TOTAL PEMBAYARAN</span>
+                    <span class="receipt-amount-val">${escapeHtml(formatRp(currentDraftOrder.finalTotal))}</span>
                 </div>
-                <div class="paid-meta-grid">
-                    <div class="paid-meta-item">
-                        <span>SERIAL NUMBER</span>
-                        <b>${escapeHtml(serialNumber)}</b>
+
+                <div class="receipt-key-panel">
+                    <div class="receipt-key-top">
+                        <span>KODE KEY VIP</span>
+                        <span>TERKUNCI: <b>${escapeHtml(robloxUsername)}</b></span>
                     </div>
-                    <div class="paid-meta-item">
-                        <span>USERNAME ROBLOX</span>
-                        <b>${escapeHtml(robloxUsername)}</b>
+                    <div class="receipt-key-code" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
+                </div>
+
+                <div class="receipt-lines">
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">No. Nota / SN</span>
+                        <span class="receipt-row-v">${escapeHtml(serialNumber)}</span>
                     </div>
-                    <div class="paid-meta-item">
-                        <span>ORDER ID &amp; DURASI</span>
-                        <b>${escapeHtml(currentDraftOrder.order_id)} • ${days} Hari</b>
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">Order ID</span>
+                        <span class="receipt-row-v">${escapeHtml(currentDraftOrder.order_id)}</span>
                     </div>
-                    <div class="paid-meta-item">
-                        <span>TOTAL BAYAR</span>
-                        <b>${escapeHtml(formatRp(currentDraftOrder.finalTotal))}</b>
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">Paket VIP</span>
+                        <span class="receipt-row-v">${days} Hari • Semua Fitur VIP</span>
                     </div>
-                    <div class="paid-meta-item full">
-                        <span>TANGGAL &amp; WAKTU KONFIRMASI</span>
-                        <span class="paid-tz-line">${escapeHtml(formatAllTimezones(paidAtIso).replace(/ • /g, '\n'))}</span>
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">Username Roblox</span>
+                        <span class="receipt-row-v">${escapeHtml(robloxUsername)}</span>
                     </div>
-                    <div class="paid-meta-item full">
-                        <span>BERLAKU SAMPAI</span>
-                        <span class="paid-tz-line">${escapeHtml(formatAllTimezones(expiresAt).replace(/ • /g, '\n'))}</span>
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">Waktu Bayar</span>
+                        <span class="receipt-tz-stack">
+                            ${paidLines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}
+                        </span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-row-k">Berlaku Sampai</span>
+                        <span class="receipt-tz-stack">
+                            ${expLines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}
+                        </span>
                     </div>
                 </div>
+
+                <div class="receipt-footer-note">
+                    Key otomatis tersinkron ke username Roblox tanpa login &amp; hanya dapat di-redeem 1 kali.
+                </div>
+
                 <div class="paid-actions-row">
-                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">Copy Key</button>
-                    <button type="button" class="btn ghost" id="paidModalDoneBtn">Selesai</button>
+                    <button type="button" class="btn primary" id="paidModalCopyKeyBtn">📋 Salin Key VIP</button>
+                    <button type="button" class="btn ghost" id="paidModalCopyReceiptBtn">🧾 Salin Nota</button>
                 </div>
+                <button type="button" class="btn ghost" id="paidModalDoneBtn" style="width:100%;">Selesai &amp; Tutup Nota</button>
             </div>
         `;
         document.getElementById('paidModalCopyKeyBtn')?.addEventListener('click', () => {
             copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), '📋 Salin Key VIP');
+        });
+        document.getElementById('paidModalCopyReceiptBtn')?.addEventListener('click', () => {
+            copyText(receiptPlainText, document.getElementById('paidModalCopyReceiptBtn'), '🧾 Salin Nota');
         });
         document.getElementById('paidModalDoneBtn')?.addEventListener('click', closeTransactionModal);
     }
