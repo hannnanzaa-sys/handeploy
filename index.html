@@ -12,9 +12,9 @@
 
 :root {
     --bg: #05020d;
-    --bg-card: rgba(16, 8, 36, 0.78);
+    --bg-card: rgba(16, 8, 36, 0.8);
     --bg-card-solid: #0f0722;
-    --bg-card-hover: rgba(31, 14, 68, 0.94);
+    --bg-card-hover: rgba(31, 14, 68, 0.95);
     --purple: #a855f7;
     --purple-bright: #c084fc;
     --purple-soft: #e9d5ff;
@@ -197,7 +197,7 @@ button, input, select, textarea {
     justify-content: space-between;
     gap: 10px;
     padding: calc(10px + env(safe-area-inset-top)) clamp(14px, 4vw, 44px) 10px;
-    background: rgba(7, 3, 18, 0.78);
+    background: rgba(7, 3, 18, 0.8);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     border-bottom: 1px solid var(--line);
@@ -544,7 +544,7 @@ button, input, select, textarea {
     height: 100dvh;
     max-width: 1140px;
     margin: 0 auto;
-    padding: calc(78px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(116px + env(safe-area-inset-bottom));
+    padding: calc(84px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) calc(116px + env(safe-area-inset-bottom));
     scroll-behavior: smooth;
     overflow-y: auto;
     overflow-x: hidden;
@@ -666,10 +666,10 @@ button, input, select, textarea {
 }
 .page-head h2 {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(25px, 5vw, 44px);
-    letter-spacing: -0.04em;
+    font-size: clamp(25px, 4.4vw, 40px);
+    letter-spacing: -0.035em;
     margin: 5px 0 0;
-    line-height: 1.1;
+    line-height: 1.12;
 }
 .page-head p {
     max-width: 660px;
@@ -708,7 +708,7 @@ button, input, select, textarea {
     background: linear-gradient(125deg, #faf5ff, #a855f7);
     color: #0d061b;
     border: 0;
-    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4);
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.36);
     font-family: 'JetBrains Mono', monospace;
 }
 .btn.primary::after {
@@ -734,47 +734,58 @@ button, input, select, textarea {
     border-color: var(--purple-bright);
 }
 
-.discount-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.discount-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
 .disc-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    padding: 6px 12px;
+    font-size: 11px;
+    padding: 6px 13px;
     border-radius: 999px;
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    background: rgba(24, 10, 54, 0.78);
+    color: var(--purple-soft);
+}
+.disc-pill.tier-hot {
+    border-color: rgba(52, 211, 153, 0.52);
+    background: rgba(16, 185, 129, 0.16);
     color: #a7f3d0;
+    font-weight: 700;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 16px;
 }
 
 .card {
     position: relative;
-    padding: 20px;
+    padding: 22px 20px;
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 22px;
     background: var(--bg-card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 12px;
     transition: transform 0.22s var(--ease-out), border-color 0.22s, background-color 0.22s, box-shadow 0.22s;
 }
 .card:hover {
     transform: translateY(-3px);
     border-color: var(--purple-bright);
     background: var(--bg-card-hover);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), 0 0 24px rgba(168, 85, 247, 0.24);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 24px rgba(168, 85, 247, 0.24);
 }
 
 .card.featured {
-    border-color: rgba(192, 132, 252, 0.55);
-    background: linear-gradient(160deg, rgba(46, 16, 101, 0.68), rgba(14, 7, 32, 0.9));
+    border-color: rgba(192, 132, 252, 0.58);
+    background: linear-gradient(160deg, rgba(46, 16, 101, 0.72), rgba(14, 7, 32, 0.92));
 }
 
 .card.coming-soon {
@@ -838,18 +849,45 @@ button, input, select, textarea {
     gap: 6px;
     flex-wrap: wrap;
 }
-.card h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19.5px; }
-.card p { margin: 0; color: var(--muted); font-size: 13.6px; line-height: 1.6; }
+.card h3 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+}
+.card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.4px;
+    line-height: 1.62;
+}
 
-.price-block { display: flex; flex-direction: column; gap: 2px; }
+.price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 46px;
+    justify-content: center;
+}
 .price-old {
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--muted);
     text-decoration: line-through;
-    opacity: 0.78;
+    opacity: 0.75;
 }
-.price-tag { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: #ffffff; }
+.price-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+.price-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+}
 
 .status {
     width: fit-content;
@@ -872,12 +910,17 @@ button, input, select, textarea {
     font-weight: 700;
     padding: 4px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(52, 211, 153, 0.48);
-    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.34);
+    background: rgba(168, 85, 247, 0.14);
+    color: var(--purple-soft);
+}
+.disc-badge.hot {
+    border-color: rgba(52, 211, 153, 0.52);
+    background: rgba(16, 185, 129, 0.18);
     color: #a7f3d0;
 }
 
-.card .row { display: flex; gap: 8px; margin-top: auto; }
+.card .row { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
 .card .row .btn { flex: 1; padding: 10px 12px; }
 
 .auth-panel {
@@ -917,13 +960,13 @@ button, input, select, textarea {
 }
 .field input, .field select, .field textarea {
     width: 100%;
-    padding: 11px 14px;
+    padding: 10px 13px;
     border-radius: 12px;
     border: 1px solid rgba(192, 132, 252, 0.34);
     background: rgba(6, 2, 15, 0.92);
     color: var(--text);
-    font-size: 16px;
-    min-height: 46px;
+    font-size: 15px;
+    min-height: 44px;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -1438,7 +1481,6 @@ button, input, select, textarea {
     color: #fecdd3;
 }
 
-/* DIGITAL RECEIPT / REAL NOTA PEMBAYARAN */
 .receipt-card {
     position: relative;
     display: flex;
@@ -1868,7 +1910,7 @@ button, input, select, textarea {
     <div class="hero-content">
         <div class="hero-badge"><span class="pulse-dot"></span><span>INSTANT KEY • NO LOGIN • 1X KEY</span></div>
         <h1 class="logo">HANX <span>HUB.</span></h1>
-        <p id="heroDesc">HANX HUB script loader, key VIP harian mulai Rp 2.000/hari dengan diskon mulai 3 hari, dan 1 key bisa akses semua script &amp; fitur VIP tanpa login.</p>
+        <p id="heroDesc">HANX HUB script loader, key VIP harian mulai Rp 2.000/hari dengan potongan ringan di paket 3–6 hari dan promo lebih besar mulai 7 hari, tanpa login.</p>
         <div class="actions">
             <button type="button" class="btn primary" id="heroScriptsBtn" data-view="projects">Daftar Script →</button>
             <button type="button" class="btn ghost" id="heroBuyBtn" data-view="buy">🔑 Beli Key</button>
@@ -1876,7 +1918,7 @@ button, input, select, textarea {
         </div>
         <div class="hero-stats">
             <div class="stat-chip">Mulai <b>Rp 2.000</b> / hari</div>
-            <div class="stat-chip">Diskon hingga <b>30%</b></div>
+            <div class="stat-chip">Potongan ringan <b>3–6h</b>, promo <b>7+h</b></div>
             <div class="stat-chip">Sync <b>Username Roblox</b></div>
         </div>
     </div>
@@ -1940,19 +1982,22 @@ button, input, select, textarea {
     </div>
 
     <div class="discount-strip">
-        <span class="disc-pill">3–6 Hari: DISKON 10%</span>
-        <span class="disc-pill">7–13 Hari: DISKON 20%</span>
-        <span class="disc-pill">14+ Hari: DISKON 30%</span>
+        <span class="disc-pill">3–6 Hari: POTONGAN 5%</span>
+        <span class="disc-pill tier-hot">7–13 Hari: DISKON 15%</span>
+        <span class="disc-pill tier-hot">14+ Hari: DISKON 25%</span>
     </div>
 
     <div class="grid">
         <div class="card">
             <div class="card-top-badges">
                 <span class="status">1 HARI</span>
-                <span class="status">NORMAL</span>
+                <span class="disc-badge">HARGA NORMAL</span>
             </div>
             <h3>Key 1 Hari</h3>
-            <div class="price-block"><div class="price-tag">Rp 2.000</div></div>
+            <div class="price-block">
+                <div class="price-tag">Rp 2.000</div>
+                <div class="price-sub">Akses 24 jam • Semua fitur VIP</div>
+            </div>
             <p id="d1Desc">VIP aktif 1 hari (24 jam) &amp; otomatis tersinkron ke Username Roblox setelah PAID.</p>
             <div class="row">
                 <button type="button" class="btn primary open-tx-btn" data-days="1">Beli Rp 2.000</button>
@@ -1960,36 +2005,36 @@ button, input, select, textarea {
             </div>
         </div>
 
-        <div class="card featured">
+        <div class="card">
             <div class="card-top-badges">
-                <span class="status">3 HARI • POPULER</span>
-                <span class="disc-badge">DISKON 10%</span>
+                <span class="status">3 HARI</span>
+                <span class="disc-badge">POTONGAN 5%</span>
             </div>
             <h3>Key 3 Hari</h3>
             <div class="price-block">
                 <span class="price-old">Rp 6.000</span>
-                <div class="price-tag">Rp 5.400</div>
+                <div class="price-tag">Rp 5.700</div>
             </div>
-            <p id="d3Desc">Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.</p>
+            <p id="d3Desc">Potongan ringan 5% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.</p>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="3">Beli Rp 5.400</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="3">Beli Rp 5.700</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card featured">
             <div class="card-top-badges">
-                <span class="status">7 HARI</span>
-                <span class="disc-badge">DISKON 20%</span>
+                <span class="status">7 HARI • POPULER</span>
+                <span class="disc-badge hot">DISKON 15%</span>
             </div>
             <h3>Key 7 Hari</h3>
             <div class="price-block">
                 <span class="price-old">Rp 14.000</span>
-                <div class="price-tag">Rp 11.200</div>
+                <div class="price-tag">Rp 11.900</div>
             </div>
-            <p id="d7Desc">Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.</p>
+            <p id="d7Desc">Diskon 15% mulai paket 7 hari VIP. Key muncul di web setelah PAID.</p>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="7">Beli Rp 11.200</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="7">Beli Rp 11.900</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -1997,15 +2042,15 @@ button, input, select, textarea {
         <div class="card">
             <div class="card-top-badges">
                 <span class="status">CUSTOM</span>
-                <span class="disc-badge" id="customDiscBadge">DISKON 10%</span>
+                <span class="disc-badge" id="customDiscBadge">POTONGAN 5%</span>
             </div>
             <h3>Custom Hari</h3>
             <div class="price-block">
                 <span class="price-old" id="customOldPrice">Rp 10.000</span>
-                <div class="price-tag" id="customPreviewPrice">Rp 9.000 (5 Hari)</div>
+                <div class="price-tag" id="customPreviewPrice">Rp 9.500 (5 Hari)</div>
             </div>
             <div class="field">
-                <label for="customDaysInput">JUMLAH HARI (MIN 3 HARI DISKON)</label>
+                <label for="customDaysInput">JUMLAH HARI (3–6h: 5% • 7–13h: 15% • 14+h: 25%)</label>
                 <input type="number" id="customDaysInput" min="1" max="365" value="5" />
             </div>
             <div class="row">
@@ -2149,8 +2194,8 @@ button, input, select, textarea {
         <div class="tx-summary" id="txSummaryBox">
             Order ID: <b id="txOrderIdLabel">-</b><br />
             Paket: <span class="hi" id="txPlanLabel">3 Hari</span> • <span class="disc">Semua Fitur VIP</span><br />
-            Harga Normal: <b id="txNormalLabel">Rp 6.000</b> • Diskon: <span class="disc" id="txDiscountLabel">10% (-Rp 600)</span><br />
-            Total Tagihan: <span class="hi" id="txTotalLabel">Rp 5.400</span>
+            Harga Normal: <b id="txNormalLabel">Rp 6.000</b> • Diskon: <span class="disc" id="txDiscountLabel">5% (-Rp 300)</span><br />
+            Total Tagihan: <span class="hi" id="txTotalLabel">Rp 5.700</span>
         </div>
 
         <div class="step-card" id="step1Box">
@@ -2283,9 +2328,9 @@ function calculatePricing(days) {
     const safeDays = Math.max(1, Math.min(365, parseInt(days, 10) || 1));
     const normalTotal = safeDays * DAILY_RATE;
     let discountPercent = 0;
-    if (safeDays >= 14) discountPercent = 30;
-    else if (safeDays >= 7) discountPercent = 20;
-    else if (safeDays >= 3) discountPercent = 10;
+    if (safeDays >= 14) discountPercent = 25;
+    else if (safeDays >= 7) discountPercent = 15;
+    else if (safeDays >= 3) discountPercent = 5;
 
     const discountAmount = Math.round((normalTotal * discountPercent) / 100);
     const finalTotal = normalTotal - discountAmount;
@@ -2309,7 +2354,7 @@ const I18N = {
         navRedeem: 'Redeem Key',
         drawerKcTitle: '⏱ Cek Key & Waktu',
         drawerKcBadge: 'TIMER LIVE',
-        heroDesc: 'HANX HUB script loader, key VIP harian mulai Rp 2.000/hari dengan diskon mulai 3 hari, dan 1 key bisa akses semua script & fitur VIP tanpa login.',
+        heroDesc: 'HANX HUB script loader, key VIP harian mulai Rp 2.000/hari dengan potongan ringan di paket 3–6 hari dan promo lebih besar mulai 7 hari, tanpa login.',
         heroScriptsBtn: 'Daftar Script →',
         heroBuyBtn: '🔑 Beli Key',
         copyBtn: '📋 Salin Loadstring',
@@ -2324,8 +2369,8 @@ const I18N = {
         buyHeading: 'Beli Key HANX HUB',
         buySub: 'Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.',
         d1Desc: 'VIP aktif 1 hari (24 jam) & otomatis tersinkron ke Username Roblox setelah PAID.',
-        d3Desc: 'Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.',
-        d7Desc: 'Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.',
+        d3Desc: 'Potongan ringan 5% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.',
+        d7Desc: 'Diskon 15% mulai paket 7 hari VIP. Key muncul di web setelah PAID.',
         aboutKicker: 'About',
         aboutHeading: 'Tentang HANX HUB',
         aboutSub: 'Hub script dan manajemen key harian HANX HUB tanpa login.',
@@ -2379,7 +2424,7 @@ const I18N = {
         navRedeem: 'Redeem Key',
         drawerKcTitle: '⏱ Key & Time Check',
         drawerKcBadge: 'LIVE TIMER',
-        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with discounts from 3 days, and 1 key unlocks all VIP scripts & features with no login.',
+        heroDesc: 'HANX HUB script loader, daily VIP keys starting Rp 2.000/day with a light cut on 3–6 days and bigger promos from 7 days, with no login.',
         heroScriptsBtn: 'Script List →',
         heroBuyBtn: '🔑 Buy Key',
         copyBtn: '📋 Copy Loadstring',
@@ -2394,8 +2439,8 @@ const I18N = {
         buyHeading: 'Buy HANX HUB Key',
         buySub: 'Enter your Roblox Username when buying — only that username can use the key with no login hassle.',
         d1Desc: 'VIP active for 1 day (24h) & auto-synced to Roblox Username after PAID.',
-        d3Desc: 'Save 10% for 3 days of VIP. Locked to the Roblox Username entered on purchase.',
-        d7Desc: 'Save 20% for 7 days of VIP. Key appears on web after PAID.',
+        d3Desc: 'Light 5% cut for 3 days of VIP. Locked to the Roblox Username entered on purchase.',
+        d7Desc: '15% discount starting on 7-day VIP. Key appears on web after PAID.',
         aboutKicker: 'About',
         aboutHeading: 'About HANX HUB',
         aboutSub: 'Daily key & script management hub for HANX HUB with no login.',
@@ -2612,9 +2657,16 @@ function updateCustomPreview() {
     }
 
     if (badgeEl) {
-        badgeEl.textContent = calc.discountPercent > 0
-            ? `${currentLang === 'en' ? 'DISCOUNT' : 'DISKON'} ${calc.discountPercent}%`
-            : 'NORMAL';
+        if (calc.discountPercent >= 15) {
+            badgeEl.className = 'disc-badge hot';
+            badgeEl.textContent = `${currentLang === 'en' ? 'DISCOUNT' : 'DISKON'} ${calc.discountPercent}%`;
+        } else if (calc.discountPercent > 0) {
+            badgeEl.className = 'disc-badge';
+            badgeEl.textContent = `${currentLang === 'en' ? 'LIGHT CUT' : 'POTONGAN'} ${calc.discountPercent}%`;
+        } else {
+            badgeEl.className = 'disc-badge';
+            badgeEl.textContent = currentLang === 'en' ? 'STANDARD' : 'NORMAL';
+        }
     }
     if (oldEl) {
         oldEl.style.display = calc.discountPercent > 0 ? 'block' : 'none';
@@ -3183,13 +3235,13 @@ function buildSmartAiReply(rawQuestion) {
 
     if (low.includes('vip') || low.includes('key') || low.includes('roblox') || low.includes('script') || low.includes('diskon') || low.includes('harga')) {
         return currentLang === 'en'
-            ? `VIP keys start at Rp 2.000/day with automatic discounts: 10% (3–6 days), 20% (7–13 days), and 30% (14+ days). Each key binds to the Roblox Username entered at purchase & can only be redeemed once${lastKey?.key_code ? ` (last key: ${lastKey.key_code})` : ''}.`
-            : `Harga key VIP mulai Rp 2.000/hari dengan diskon otomatis: 10% (3–6 hari), 20% (7–13 hari), dan 30% (14+ hari). Key terikat ke Username Roblox yang diisi saat beli & hanya bisa di-redeem sekali${lastKey?.key_code ? ` (key terakhir: ${lastKey.key_code})` : ''}.`;
+            ? `VIP keys start at Rp 2.000/day with a light 5% cut on 3–6 days, 15% discount on 7–13 days, and 25% discount on 14+ days. Each key binds to the Roblox Username entered at purchase & can only be redeemed once${lastKey?.key_code ? ` (last key: ${lastKey.key_code})` : ''}.`
+            : `Harga key VIP mulai Rp 2.000/hari dengan potongan ringan 5% (3–6 hari), diskon 15% (7–13 hari), dan diskon 25% (14+ hari). Key terikat ke Username Roblox yang diisi saat beli & hanya bisa di-redeem sekali${lastKey?.key_code ? ` (key terakhir: ${lastKey.key_code})` : ''}.`;
     }
 
     return currentLang === 'en'
-        ? `Regarding "${q}": HANX HUB runs daily VIP keys (Rp 2.000/day with discounts from 3 days) and single-use keys bound to your Roblox Username with no login. If you want the Owner to inspect a specific issue, write your reason clearly and click "Send Report".`
-        : `Terkait "${q}": di HANX HUB, key VIP mulai Rp 2.000/hari (diskon mulai 3 hari) dengan key sekali pakai terikat Username Roblox tanpa login. Jika butuh Owner memeriksa kendala tertentu, tulis alasan kamu di kolom chat lalu klik "Kirim Laporan".`;
+        ? `Regarding "${q}": HANX HUB runs daily VIP keys (Rp 2.000/day with a light 5% cut on 3–6 days and bigger promos from 7 days) and single-use keys bound to your Roblox Username with no login. If you want the Owner to inspect a specific issue, write your reason clearly and click "Send Report".`
+        : `Terkait "${q}": di HANX HUB, key VIP mulai Rp 2.000/hari (potongan ringan 5% di 3–6 hari dan diskon lebih besar mulai 7 hari) dengan key sekali pakai terikat Username Roblox tanpa login. Jika butuh Owner memeriksa kendala tertentu, tulis alasan kamu di kolom chat lalu klik "Kirim Laporan".`;
 }
 
 async function askAiAssistant(userText) {
@@ -3197,7 +3249,7 @@ async function askAiAssistant(userText) {
     const systemPrompt = [
         'Kamu adalah Asisten AI Customer Service resmi HANX HUB.',
         'Jawab secara ramah, jelas, padat, dan natural dalam bahasa yang sama dengan pertanyaan user (default Bahasa Indonesia).',
-        'Informasi resmi HANX HUB: tanpa login, key VIP mulai Rp 2.000/hari, diskon otomatis 10% (3-6 hari), 20% (7-13 hari), 30% (14+ hari), key sekali pakai & terikat Username Roblox.',
+        'Informasi resmi HANX HUB: tanpa login, key VIP mulai Rp 2.000/hari, potongan ringan 5% (3-6 hari), diskon 15% (7-13 hari), diskon 25% (14+ hari), key sekali pakai & terikat Username Roblox.',
         activeOrd ? `Order aktif: ${activeOrd.order_id} (${activeOrd.days} hari, Roblox ${activeOrd.roblox_username || '-'}, ${formatRp(activeOrd.amount)}, status ${activeOrd.status || 'PENDING'}).` : ''
     ].filter(Boolean).join(' ');
 
