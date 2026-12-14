@@ -1,0 +1,8 @@
+{
+  "name": "hanxhub-deploy",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "tweetnacl": "^1.0.3"
+  }
+}
