@@ -1322,7 +1322,7 @@ button, input, select, textarea {
 }
 
 /* =========================================================
-   FULL-SCREEN PAYMENT TAB / PAGE EXPERIENCE
+   FULL-SCREEN PAYMENT TAB / PAGE EXPERIENCE (ENHANCED)
    ========================================================= */
 .tx-modal-backdrop {
     position: fixed;
@@ -1355,9 +1355,9 @@ button, input, select, textarea {
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     background:
-        radial-gradient(ellipse 80% 45% at 82% 8%, rgba(168, 85, 247, 0.24), transparent 65%),
-        radial-gradient(ellipse 75% 50% at 14% 92%, rgba(109, 40, 217, 0.22), transparent 65%),
-        linear-gradient(175deg, #100626 0%, #070314 55%, #04010c 100%);
+        radial-gradient(ellipse 85% 48% at 84% 6%, rgba(168, 85, 247, 0.34), transparent 65%),
+        radial-gradient(ellipse 75% 50% at 14% 92%, rgba(56, 189, 248, 0.16), transparent 65%),
+        linear-gradient(175deg, #13072e 0%, #070314 55%, #04010c 100%);
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -1370,10 +1370,10 @@ button, input, select, textarea {
     z-index: 15;
     width: 100%;
     padding: calc(12px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) 12px;
-    background: rgba(8, 3, 21, 0.88);
+    background: rgba(8, 3, 21, 0.9);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1389,9 +1389,12 @@ button, input, select, textarea {
 .tx-head h3 {
     margin: 0;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(17px, 2.5vw, 22px);
+    font-size: clamp(17px, 2.5vw, 23px);
     letter-spacing: -0.02em;
-    color: #fff;
+    background: linear-gradient(95deg, #ffffff, #e9d5ff, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 .tx-ssl-tag {
     display: inline-flex;
@@ -1408,12 +1411,12 @@ button, input, select, textarea {
     flex-shrink: 0;
     border-radius: 12px;
     border: 1px solid var(--line-strong);
-    background: rgba(28, 12, 62, 0.88);
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(28, 12, 62, 0.92));
     cursor: pointer;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
     font-weight: 700;
-    color: var(--purple-soft);
+    color: #fff;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1421,14 +1424,13 @@ button, input, select, textarea {
 }
 .tx-close:hover {
     border-color: #fff;
-    color: #fff;
-    background: rgba(168, 85, 247, 0.28);
+    background: rgba(168, 85, 247, 0.42);
     transform: translateY(-1px);
 }
 
 .tx-page-body {
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
     padding: 4px clamp(14px, 4vw, 28px) 24px;
     display: flex;
@@ -1442,8 +1444,8 @@ button, input, select, textarea {
     gap: 8px;
     padding: 7px;
     border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.26);
-    background: rgba(6, 2, 16, 0.88);
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    background: rgba(6, 2, 16, 0.9);
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 700;
@@ -1462,22 +1464,22 @@ button, input, select, textarea {
 }
 .tx-step-item.active {
     color: #fff;
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.36), rgba(109, 40, 217, 0.42));
-    border: 1px solid rgba(216, 180, 254, 0.55);
-    box-shadow: 0 4px 16px rgba(168, 85, 247, 0.22);
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.42), rgba(56, 189, 248, 0.24));
+    border: 1px solid rgba(216, 180, 254, 0.65);
+    box-shadow: 0 4px 16px rgba(168, 85, 247, 0.28);
 }
 .tx-step-item.done {
     color: #6ee7b7;
     background: rgba(16, 185, 129, 0.15);
-    border: 1px solid rgba(52, 211, 153, 0.4);
+    border: 1px solid rgba(52, 211, 153, 0.45);
 }
 
 .tx-summary {
     padding: 18px;
     border-radius: 22px;
     border: 1px solid var(--line-strong);
-    background: linear-gradient(155deg, rgba(25, 11, 56, 0.88), rgba(8, 3, 20, 0.96));
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    background: linear-gradient(155deg, rgba(36, 15, 78, 0.88), rgba(8, 3, 20, 0.97));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1488,7 +1490,7 @@ button, input, select, textarea {
     justify-content: space-between;
     gap: 8px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed rgba(192, 132, 252, 0.26);
+    border-bottom: 1px dashed rgba(216, 180, 254, 0.32);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
 }
@@ -1497,8 +1499,8 @@ button, input, select, textarea {
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 8px;
-    background: rgba(168, 85, 247, 0.22);
-    border: 1px solid rgba(216, 180, 254, 0.42);
+    background: rgba(168, 85, 247, 0.28);
+    border: 1px solid rgba(216, 180, 254, 0.55);
 }
 .tx-sum-grid {
     display: flex;
@@ -1520,7 +1522,7 @@ button, input, select, textarea {
 .tx-sum-total {
     margin-top: 4px;
     padding-top: 11px;
-    border-top: 1px solid rgba(192, 132, 252, 0.28);
+    border-top: 1px solid rgba(216, 180, 254, 0.32);
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -1534,9 +1536,12 @@ button, input, select, textarea {
 }
 .tx-sum-total-val {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(22px, 4vw, 28px);
+    font-size: clamp(22px, 4vw, 29px);
     font-weight: 700;
-    color: #ffffff;
+    background: linear-gradient(95deg, #ffffff, #6ee7b7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     letter-spacing: -0.02em;
 }
 
@@ -1546,9 +1551,9 @@ button, input, select, textarea {
     gap: 13px;
     padding: 18px;
     border-radius: 22px;
-    border: 1px solid var(--line);
-    background: rgba(13, 6, 30, 0.9);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(192, 132, 252, 0.36);
+    background: linear-gradient(165deg, rgba(17, 8, 40, 0.94), rgba(8, 3, 20, 0.98));
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
 }
 .step-pill {
     display: inline-flex;
@@ -1557,13 +1562,29 @@ button, input, select, textarea {
     width: fit-content;
     padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(168, 85, 247, 0.22);
-    border: 1px solid rgba(216, 180, 254, 0.45);
+    background: rgba(168, 85, 247, 0.24);
+    border: 1px solid rgba(216, 180, 254, 0.5);
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 700;
-    color: var(--purple-soft);
+    color: #fff;
 }
+
+.tx-confirm-banner {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 14px;
+    border-radius: 15px;
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    background: linear-gradient(150deg, rgba(6, 78, 59, 0.36), rgba(9, 4, 24, 0.97));
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.58;
+    color: #ecfdf5;
+    animation: fadeUp 0.2s var(--ease-out) both;
+}
+.tx-confirm-banner.show { display: flex; }
 
 .qris-box {
     display: none;
@@ -1572,7 +1593,7 @@ button, input, select, textarea {
     padding: 18px;
     border-radius: 22px;
     border: 1px solid var(--line-strong);
-    background: linear-gradient(165deg, rgba(22, 9, 48, 0.96), rgba(7, 3, 17, 0.99));
+    background: linear-gradient(165deg, rgba(24, 10, 54, 0.97), rgba(7, 3, 17, 0.99));
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     line-height: 1.62;
@@ -1620,8 +1641,8 @@ button, input, select, textarea {
     gap: 10px;
     padding: 12px 14px;
     border-radius: 14px;
-    border: 1px dashed rgba(216, 180, 254, 0.75);
-    background: rgba(34, 14, 76, 0.88);
+    border: 1px dashed rgba(216, 180, 254, 0.78);
+    background: rgba(38, 16, 84, 0.9);
     font-weight: 700;
     font-size: 13px;
     color: #fff;
@@ -1637,7 +1658,7 @@ button, input, select, textarea {
     padding: 10px 14px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(192, 132, 252, 0.22);
+    border: 1px solid rgba(192, 132, 252, 0.25);
     font-size: 11.5px;
     color: var(--muted);
 }
@@ -1653,8 +1674,8 @@ button, input, select, textarea {
 .modal-cs-note {
     padding: 15px 16px;
     border-radius: 20px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(11, 5, 26, 0.88);
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    background: rgba(11, 5, 26, 0.9);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
     line-height: 1.6;
@@ -2509,6 +2530,14 @@ button, input, select, textarea {
                     <div class="method-selector" role="group" aria-label="Payment Method">
                         <button type="button" class="method-pill-btn active" data-method="SAWERIA">SAWERIA (ID)</button>
                         <button type="button" class="method-pill-btn" data-method="PAYPAL">PAYPAL (EN)</button>
+                    </div>
+                </div>
+
+                <div class="tx-confirm-banner" id="txConfirmBanner">
+                    <div id="txConfirmText">-</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                        <button type="button" class="btn ghost" id="txCancelConfirmBtn" style="min-height:38px;padding:6px 12px;font-size:11px;">← Edit</button>
+                        <button type="button" class="btn primary" id="txConfirmProceedBtn" style="min-height:38px;padding:6px 12px;font-size:11px;">✓ Confirm &amp; Create Invoice</button>
                     </div>
                 </div>
 
@@ -4165,6 +4194,7 @@ document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', async 
 
 let activeOrderPricing = calculatePricing(3);
 let pollIntervalId = null;
+let orderConfirmedReady = false;
 
 function stopOrderPolling() {
     if (pollIntervalId) {
@@ -4346,6 +4376,7 @@ function startOrderPolling() {
 
 function openCheckoutModal(days) {
     stopOrderPolling();
+    orderConfirmedReady = false;
     setCheckoutStepState(1);
     activeOrderPricing = calculatePricing(days);
     sessionActiveOrder = null;
@@ -4357,17 +4388,22 @@ function openCheckoutModal(days) {
     const qrisBox = document.getElementById('qrisDanaBox');
     const resultBox = document.getElementById('txResultBox');
     const createBtn = document.getElementById('txCreateOrderBtn');
+    const confirmBanner = document.getElementById('txConfirmBanner');
     const liveDot = document.getElementById('payLiveDot');
 
     liveDot?.classList.remove('verified');
     modalCard?.classList.remove('paid-focus');
     modalCard?.scrollTo({ top: 0, behavior: 'smooth' });
     qrisBox?.classList.remove('show');
+    confirmBanner?.classList.remove('show');
     if (resultBox) {
         resultBox.className = 'tx-result';
         resultBox.innerHTML = '';
     }
-    if (createBtn) createBtn.disabled = false;
+    if (createBtn) {
+        createBtn.disabled = false;
+        createBtn.style.display = 'inline-flex';
+    }
 
     const previewOrderId = 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     document.getElementById('txOrderIdLabel').textContent = previewOrderId;
@@ -4407,12 +4443,14 @@ document.querySelectorAll('.method-pill-btn').forEach((btn) => {
 
 document.getElementById('txCloseBtn')?.addEventListener('click', closeCheckoutModal);
 
-document.getElementById('txCreateOrderBtn')?.addEventListener('click', async function () {
+async function executeCreateOrder() {
     const rbxInput = document.getElementById('txBuyerRobloxUsername');
     const emailInput = document.getElementById('txBuyerEmail');
     const resultBox = document.getElementById('txResultBox');
     const qrisBox = document.getElementById('qrisDanaBox');
     const pollStatusEl = document.getElementById('qrisPollStatus');
+    const createBtn = document.getElementById('txCreateOrderBtn');
+    const confirmBanner = document.getElementById('txConfirmBanner');
     const orderIdText = document.getElementById('txOrderIdLabel')?.textContent || '';
 
     const robloxUsername = String(rbxInput?.value || '').trim();
@@ -4433,9 +4471,12 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
         resultBox.className = 'tx-result';
         resultBox.textContent = '';
     }
-    this.disabled = true;
-    const prevBtnText = this.textContent;
-    this.textContent = currentLang === 'en' ? 'Creating Invoice...' : 'Membuat Tagihan...';
+    confirmBanner?.classList.remove('show');
+    if (createBtn) {
+        createBtn.disabled = true;
+        createBtn.style.display = 'inline-flex';
+        createBtn.textContent = currentLang === 'en' ? 'Creating Invoice...' : 'Membuat Tagihan...';
+    }
 
     const orderPayload = {
         order_id: orderIdText,
@@ -4476,8 +4517,11 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
         await notifyDiscordPayPalOrder(createdOrder);
     }
 
-    this.disabled = false;
-    this.textContent = prevBtnText;
+    if (createBtn) {
+        createBtn.disabled = false;
+        createBtn.textContent = I18N[currentLang].txCreateOrderBtn;
+    }
+    orderConfirmedReady = false;
     setCheckoutStepState(2);
 
     sessionActiveOrder = createdOrder;
@@ -4498,6 +4542,54 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
     qrisBox?.classList.add('show');
     qrisBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     startOrderPolling();
+}
+
+document.getElementById('txCreateOrderBtn')?.addEventListener('click', function () {
+    const rbxInput = document.getElementById('txBuyerRobloxUsername');
+    const resultBox = document.getElementById('txResultBox');
+    const confirmBanner = document.getElementById('txConfirmBanner');
+    const confirmText = document.getElementById('txConfirmText');
+    const robloxUsername = String(rbxInput?.value || '').trim();
+
+    if (!isValidRobloxUsername(robloxUsername)) {
+        if (resultBox) {
+            resultBox.className = 'tx-result show error';
+            resultBox.textContent = currentLang === 'en'
+                ? 'Invalid Roblox Username (must be 3–20 letters, numbers, or underscores).'
+                : 'Username Roblox tidak valid (wajib 3–20 huruf, angka, atau garis bawah).';
+        }
+        rbxInput?.focus();
+        return;
+    }
+
+    if (resultBox) {
+        resultBox.className = 'tx-result';
+        resultBox.textContent = '';
+    }
+
+    if (!orderConfirmedReady && confirmBanner && confirmText) {
+        orderConfirmedReady = true;
+        const totalDisp = formatPriceByMethod(activeOrderPricing.finalTotal);
+        confirmText.innerHTML = currentLang === 'en'
+            ? `<b>Confirm Order:</b> Roblox <b>${escapeHtml(robloxUsername)}</b> • <b>${formatDayLabel(activeOrderPricing.days)}</b> • <b>${selectedPaymentMethod}</b> • <b>${totalDisp}</b>`
+            : `<b>Konfirmasi Pesanan:</b> Roblox <b>${escapeHtml(robloxUsername)}</b> • <b>${formatDayLabel(activeOrderPricing.days)}</b> • <b>${selectedPaymentMethod}</b> • <b>${totalDisp}</b>`;
+        this.style.display = 'none';
+        confirmBanner.classList.add('show');
+        return;
+    }
+
+    executeCreateOrder();
+});
+
+document.getElementById('txCancelConfirmBtn')?.addEventListener('click', () => {
+    orderConfirmedReady = false;
+    document.getElementById('txConfirmBanner')?.classList.remove('show');
+    const createBtn = document.getElementById('txCreateOrderBtn');
+    if (createBtn) createBtn.style.display = 'inline-flex';
+});
+
+document.getElementById('txConfirmProceedBtn')?.addEventListener('click', () => {
+    executeCreateOrder();
 });
 
 document.getElementById('saweriaCopyOrderIdBtn')?.addEventListener('click', async function () {
