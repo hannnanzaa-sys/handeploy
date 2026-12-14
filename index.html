@@ -86,8 +86,13 @@ button, input, select, textarea {
 }
 
 @keyframes pulseRing {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.36); }
-    50% { box-shadow: 0 0 18px 2px rgba(52, 211, 153, 0.24); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.38); }
+    50% { box-shadow: 0 0 22px 3px rgba(52, 211, 153, 0.25); }
+}
+
+@keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -744,7 +749,7 @@ button, input, select, textarea {
     background: linear-gradient(125deg, #e0f2fe, #38bdf8);
     color: #061829;
     border: 0;
-    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.3);
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.32);
     font-family: 'JetBrains Mono', monospace;
 }
 
@@ -1316,13 +1321,16 @@ button, input, select, textarea {
     box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.28);
 }
 
+/* =========================================================
+   MODERN TRANSACTION GATEWAY & OFFICIAL RECEIPT STYLES
+   ========================================================= */
 .tx-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 45;
-    background: rgba(3, 1, 9, 0.85);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(3, 1, 9, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1332,23 +1340,25 @@ button, input, select, textarea {
 .tx-modal-backdrop.open { display: flex; }
 
 .tx-modal {
-    width: min(470px, 100%);
-    max-height: 90dvh;
+    width: min(490px, 100%);
+    max-height: 92dvh;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
     scroll-behavior: smooth;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
-    padding: 20px;
-    border-radius: 24px;
+    padding: 22px;
+    border-radius: 26px;
     border: 1px solid var(--line-strong);
-    background: linear-gradient(160deg, rgba(24, 10, 54, 0.98), rgba(9, 4, 21, 0.99));
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 28px rgba(168, 85, 247, 0.22);
+    background:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
+        linear-gradient(165deg, rgba(23, 10, 52, 0.99), rgba(8, 3, 20, 0.995));
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88), 0 0 34px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
-    gap: 13px;
-    animation: fadeUp 0.22s var(--ease-out) both;
+    gap: 14px;
+    animation: fadeUp 0.24s var(--ease-out) both;
 }
 
 .tx-modal.paid-focus {
@@ -1361,16 +1371,17 @@ button, input, select, textarea {
     border-radius: 0;
     border: 0;
     z-index: 80;
-    padding: calc(18px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) calc(22px + env(safe-area-inset-bottom));
+    padding: calc(18px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) calc(24px + env(safe-area-inset-bottom));
     justify-content: flex-start;
     overflow-y: auto;
     scroll-behavior: smooth;
     background:
-        radial-gradient(ellipse 75% 50% at 75% 15%, rgba(52, 211, 153, 0.18), transparent 60%),
-        radial-gradient(ellipse 75% 55% at 20% 85%, rgba(168, 85, 247, 0.28), transparent 65%),
-        linear-gradient(165deg, rgba(16, 7, 38, 0.99), rgba(5, 2, 13, 1));
+        radial-gradient(ellipse 75% 50% at 78% 12%, rgba(52, 211, 153, 0.16), transparent 62%),
+        radial-gradient(ellipse 75% 55% at 18% 88%, rgba(168, 85, 247, 0.26), transparent 65%),
+        linear-gradient(165deg, rgba(15, 7, 36, 0.995), rgba(4, 2, 12, 1));
 }
 
+.tx-modal.paid-focus #txStepperBar,
 .tx-modal.paid-focus #txSummaryBox,
 .tx-modal.paid-focus #step1Box,
 .tx-modal.paid-focus #qrisDanaBox,
@@ -1381,7 +1392,7 @@ button, input, select, textarea {
 .tx-modal.paid-focus .tx-head {
     max-width: 540px;
     width: 100%;
-    margin: 0 auto 6px;
+    margin: 0 auto 4px;
 }
 
 .tx-modal.paid-focus .tx-result {
@@ -1393,12 +1404,36 @@ button, input, select, textarea {
     background: transparent;
 }
 
-.tx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tx-head h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18.5px; }
+.tx-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.tx-brand-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.tx-head h3 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18.5px;
+    letter-spacing: -0.02em;
+}
+.tx-ssl-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #6ee7b7;
+    letter-spacing: 0.6px;
+}
 .tx-close {
     width: 38px; height: 38px;
     flex-shrink: 0;
-    border-radius: 11px;
+    border-radius: 12px;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.06);
     cursor: pointer;
@@ -1413,34 +1448,123 @@ button, input, select, textarea {
     transform: scale(1.04);
 }
 
+.tx-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.22);
+    background: rgba(5, 2, 14, 0.85);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+}
+.tx-step-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    color: var(--muted);
+    background: transparent;
+    text-align: center;
+    transition: all 0.22s var(--ease-out);
+}
+.tx-step-item.active {
+    color: #fff;
+    background: rgba(168, 85, 247, 0.28);
+    border: 1px solid rgba(216, 180, 254, 0.45);
+}
+.tx-step-item.done {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
 .tx-summary {
-    padding: 13px 14px;
-    border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(6, 2, 15, 0.88);
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    background: rgba(6, 2, 15, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.tx-sum-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px dashed rgba(192, 132, 252, 0.22);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+}
+.tx-sum-order-code {
+    color: #fff;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(168, 85, 247, 0.18);
+    border: 1px solid rgba(192, 132, 252, 0.34);
+}
+.tx-sum-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
-    line-height: 1.72;
 }
-.tx-summary b { color: #fff; }
-.tx-summary span.hi { color: var(--purple-bright); font-weight: 700; }
-.tx-summary span.disc { color: #6ee7b7; font-weight: 700; }
+.tx-sum-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.tx-sum-row span.lbl { color: var(--muted); }
+.tx-sum-row b { color: #fff; }
+.tx-sum-row span.hi { color: var(--purple-bright); font-weight: 700; }
+.tx-sum-row span.disc { color: #6ee7b7; font-weight: 700; }
+.tx-sum-total {
+    margin-top: 2px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(192, 132, 252, 0.24);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.tx-sum-total-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple-soft);
+}
+.tx-sum-total-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
 
 .step-card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 13px;
-    border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(11, 5, 26, 0.85);
+    gap: 11px;
+    padding: 15px;
+    border-radius: 18px;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    background: rgba(11, 5, 26, 0.88);
 }
 .step-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     width: fit-content;
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgba(168, 85, 247, 0.2);
     border: 1px solid rgba(192, 132, 252, 0.45);
@@ -1453,44 +1577,93 @@ button, input, select, textarea {
 .qris-box {
     display: none;
     flex-direction: column;
-    gap: 11px;
-    padding: 14px;
-    border-radius: 18px;
-    border: 1px solid rgba(216, 180, 254, 0.5);
-    background: rgba(6, 2, 15, 0.96);
+    gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(216, 180, 254, 0.56);
+    background: linear-gradient(165deg, rgba(16, 7, 38, 0.98), rgba(6, 2, 15, 0.99));
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
-    line-height: 1.55;
+    line-height: 1.58;
     width: 100%;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
 }
-.qris-box.show { display: flex; animation: fadeUp 0.22s var(--ease-out) both; }
+.qris-box.show { display: flex; animation: fadeUp 0.24s var(--ease-out) both; }
 
-.order-code-copy-box {
+.pay-live-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 10px 12px;
     border-radius: 12px;
-    border: 1px dashed rgba(192, 132, 252, 0.65);
-    background: rgba(24, 10, 54, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fde68a;
+    font-size: 11px;
+}
+.pay-live-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 700;
+}
+.pay-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+    animation: pulseDot 1.6s infinite ease-in-out;
+}
+.pay-live-dot.verified {
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
+    animation: none;
+}
+
+.order-code-copy-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1px dashed rgba(216, 180, 254, 0.72);
+    background: rgba(29, 12, 66, 0.92);
+    font-weight: 700;
+    font-size: 12.5px;
     color: #fff;
     user-select: all;
 }
 
+.pay-meta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(192, 132, 252, 0.18);
+    font-size: 11px;
+    color: var(--muted);
+}
+.pay-meta-strip b { color: #fff; }
+
 .qris-actions {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 9px;
     width: 100%;
 }
 
 .modal-cs-note {
-    padding: 12px 14px;
-    border-radius: 15px;
+    padding: 13px 14px;
+    border-radius: 16px;
     border: 1px solid rgba(192, 132, 252, 0.26);
-    background: rgba(6, 2, 15, 0.86);
+    background: rgba(6, 2, 15, 0.88);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     line-height: 1.58;
@@ -1527,11 +1700,54 @@ button, input, select, textarea {
     flex-direction: column;
     gap: 15px;
     padding: 24px 22px;
-    border-radius: 24px;
-    border: 1px solid rgba(52, 211, 153, 0.62);
-    background: linear-gradient(165deg, rgba(20, 10, 46, 0.98), rgba(7, 3, 18, 0.99));
-    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.84), 0 0 38px rgba(52, 211, 153, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    animation: fadeUp 0.25s var(--ease-out) both;
+    border-radius: 26px;
+    border: 1px solid rgba(52, 211, 153, 0.68);
+    background:
+        radial-gradient(ellipse 85% 40% at 50% 0%, rgba(52, 211, 153, 0.14), transparent 70%),
+        linear-gradient(165deg, rgba(19, 10, 44, 0.99), rgba(6, 3, 16, 0.995));
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88), 0 0 42px rgba(52, 211, 153, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    animation: fadeUp 0.26s var(--ease-out) both;
+}
+
+.receipt-success-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+}
+.receipt-check-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #042117;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.45);
+}
+.receipt-success-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.receipt-success-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ecfdf5;
+}
+.receipt-success-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: #a7f3d0;
+    line-height: 1.45;
 }
 
 .receipt-head {
@@ -1539,7 +1755,7 @@ button, input, select, textarea {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 1px dashed rgba(192, 132, 252, 0.34);
 }
 
@@ -1584,9 +1800,9 @@ button, input, select, textarea {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    padding: 14px;
+    padding: 15px;
     border-radius: 16px;
-    background: rgba(5, 2, 13, 0.85);
+    background: rgba(5, 2, 13, 0.88);
     border: 1px solid rgba(192, 132, 252, 0.24);
     text-align: center;
 }
@@ -1607,10 +1823,10 @@ button, input, select, textarea {
 }
 
 .receipt-key-panel {
-    padding: 14px 15px;
+    padding: 15px 16px;
     border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.56);
-    background: linear-gradient(145deg, rgba(46, 16, 101, 0.52), rgba(7, 3, 18, 0.96));
+    border: 1px solid rgba(192, 132, 252, 0.6);
+    background: linear-gradient(145deg, rgba(46, 16, 101, 0.56), rgba(7, 3, 18, 0.96));
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -1641,10 +1857,10 @@ button, input, select, textarea {
     display: flex;
     flex-direction: column;
     gap: 9px;
-    padding: 14px 16px;
+    padding: 15px 16px;
     border-radius: 16px;
-    background: rgba(6, 2, 15, 0.78);
-    border: 1px solid rgba(192, 132, 252, 0.18);
+    background: rgba(6, 2, 15, 0.82);
+    border: 1px solid rgba(192, 132, 252, 0.2);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
 }
@@ -1687,7 +1903,7 @@ button, input, select, textarea {
 .receipt-footer-note {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--muted);
     text-align: center;
 }
@@ -1777,8 +1993,8 @@ button, input, select, textarea {
     .card { padding: 16px; border-radius: 18px; }
     .auth-panel { padding: 16px; border-radius: 18px; }
 
-    .tx-modal:not(.paid-focus) { padding: 16px; border-radius: 20px; }
-    .receipt-card { padding: 18px 16px; border-radius: 20px; }
+    .tx-modal:not(.paid-focus) { padding: 16px; border-radius: 22px; }
+    .receipt-card { padding: 18px 16px; border-radius: 22px; }
     .receipt-row { flex-direction: column; gap: 3px; }
     .receipt-row-v, .receipt-tz-stack { text-align: left; align-items: flex-start; }
     .paid-actions-row { grid-template-columns: 1fr; }
@@ -2235,15 +2451,42 @@ button, input, select, textarea {
 <div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="tx-modal" id="txModalCard">
         <div class="tx-head">
-            <h3 id="txModalTitle">VIP Key Checkout — HANX HUB</h3>
+            <div class="tx-brand-wrap">
+                <h3 id="txModalTitle">VIP Key Checkout — HANX HUB</h3>
+                <span class="tx-ssl-tag" id="txSecurityBadge">🔒 INSTANT VIP KEY • AUTO-SYNC</span>
+            </div>
             <button type="button" class="tx-close" id="txCloseBtn" aria-label="Close">✕</button>
         </div>
 
+        <div class="tx-stepper" id="txStepperBar" aria-label="Checkout Steps">
+            <div class="tx-step-item active" id="txStep1Indicator">1. Details</div>
+            <div class="tx-step-item" id="txStep2Indicator">2. Pay</div>
+            <div class="tx-step-item" id="txStep3Indicator">3. VIP Key</div>
+        </div>
+
         <div class="tx-summary" id="txSummaryBox">
-            Order ID: <b id="txOrderIdLabel">-</b><br />
-            Plan: <span class="hi" id="txPlanLabel">3 Days</span> • <span class="disc" id="txPerkLabel">All VIP Features</span><br />
-            Standard Price: <b id="txNormalLabel">$0.38 USD</b> • Discount: <span class="disc" id="txDiscountLabel">5% (-$0.02 USD)</span><br />
-            Total Due: <span class="hi" id="txTotalLabel">$0.36 USD</span>
+            <div class="tx-sum-top">
+                <span id="txOrderIdTitle">INVOICE REF</span>
+                <span class="tx-sum-order-code" id="txOrderIdLabel">-</span>
+            </div>
+            <div class="tx-sum-grid">
+                <div class="tx-sum-row">
+                    <span class="lbl" id="txPlanLblName">Plan</span>
+                    <span><span class="hi" id="txPlanLabel">3 Days</span> • <span class="disc" id="txPerkLabel">All VIP Features</span></span>
+                </div>
+                <div class="tx-sum-row">
+                    <span class="lbl" id="txNormalLblName">Standard Price</span>
+                    <b id="txNormalLabel">$0.38 USD</b>
+                </div>
+                <div class="tx-sum-row">
+                    <span class="lbl" id="txDiscountLblName">Bundle Discount</span>
+                    <span class="disc" id="txDiscountLabel">5% (-$0.02 USD)</span>
+                </div>
+            </div>
+            <div class="tx-sum-total">
+                <span class="tx-sum-total-lbl" id="txTotalLblName">TOTAL DUE</span>
+                <span class="tx-sum-total-val" id="txTotalLabel">$0.36 USD</span>
+            </div>
         </div>
 
         <div class="step-card" id="step1Box">
@@ -2271,6 +2514,14 @@ button, input, select, textarea {
 
         <div class="qris-box" id="qrisDanaBox">
             <span class="step-pill" id="step2Pill">STEP 2 • COPY ORDER ID &amp; PAY</span>
+
+            <div class="pay-live-banner" id="payLiveBanner">
+                <span class="pay-live-left">
+                    <span class="pay-live-dot" id="payLiveDot"></span>
+                    <span id="qrisPollStatus">Status: PENDING — Waiting for payment confirmation...</span>
+                </span>
+            </div>
+
             <div id="payInstructionText">Paste this <b>Order ID</b> into your <b>Saweria / PayPal message or note</b> when paying the exact amount <b id="qrisPayAmount">-</b>:</div>
 
             <div class="order-code-copy-box">
@@ -2278,15 +2529,16 @@ button, input, select, textarea {
                 <button type="button" class="btn ghost" id="saweriaCopyOrderIdBtn" style="min-height:36px;padding:6px 12px;font-size:11px;">📋 Copy</button>
             </div>
 
-            <div><span id="qrisRobloxLabelPrefix">Locked Roblox Account:</span> <b id="qrisRobloxUsernameLabel">-</b></div>
+            <div class="pay-meta-strip">
+                <span><span id="qrisRobloxLabelPrefix">Locked Roblox Account:</span> <b id="qrisRobloxUsernameLabel">-</b></span>
+                <span id="payGatewayBadge">GATEWAY • AUTO</span>
+            </div>
 
             <div class="qris-actions" id="payGatewayActions">
                 <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">2. Pay via Saweria ↗</a>
                 <a id="paypalPayLinkBtn" href="https://www.paypal.me/HANXHUB" target="_blank" rel="noopener" class="btn paypal-btn" style="display:none;">2. Pay via PayPal ↗</a>
                 <button type="button" class="btn ghost" id="txManualCheckBtn">3. Already Paid? Check PAID Status 🔄</button>
             </div>
-
-            <div id="qrisPollStatus" style="color:var(--purple-bright);">Status: PENDING — Waiting for payment confirmation...</div>
         </div>
 
         <div class="modal-cs-note" id="modalCsBox">
@@ -2324,6 +2576,7 @@ const GEMINI_CHAT_ENDPOINT = '/api/chat';
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 const ORDER_CREATE_ENDPOINTS = ['/api/orders', '/api/order'];
+const PAYPAL_NOTIFY_ENDPOINT = '/api/notify-paypal';
 const SUPABASE_URL = 'https://ojcugwrlqqyfjikyslts.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_GeyoTIlqx8iBDBrGSl8dyA_duGMXKue';
 const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
@@ -2650,6 +2903,15 @@ const I18N = {
         exportBackupBtn: '💾 Export Backup',
         importBackupBtn: '📥 Restore Backup',
         txModalTitle: 'VIP Key Checkout — HANX HUB',
+        txSecurityBadge: '🔒 INSTANT VIP KEY • AUTO-SYNC',
+        txStep1Indicator: '1. Details',
+        txStep2Indicator: '2. Pay',
+        txStep3Indicator: '3. VIP Key',
+        txOrderIdTitle: 'INVOICE REF',
+        txPlanLblName: 'Plan',
+        txNormalLblName: 'Standard Price',
+        txDiscountLblName: 'Bundle Discount',
+        txTotalLblName: 'TOTAL DUE',
         txPerkLabel: 'All VIP Features',
         step1Pill: 'STEP 1 • ROBLOX USERNAME & PAYMENT',
         lblTxRobloxUsername: 'ROBLOX USERNAME (MUST MATCH ROBLOX ACCOUNT)',
@@ -2762,6 +3024,15 @@ const I18N = {
         exportBackupBtn: '💾 Export Backup',
         importBackupBtn: '📥 Restore Backup',
         txModalTitle: 'Checkout Key VIP — HANX HUB',
+        txSecurityBadge: '🔒 KEY VIP INSTAN • AUTO-SYNC',
+        txStep1Indicator: '1. Detail',
+        txStep2Indicator: '2. Bayar',
+        txStep3Indicator: '3. Key VIP',
+        txOrderIdTitle: 'KODE INVOICE',
+        txPlanLblName: 'Paket',
+        txNormalLblName: 'Harga Normal',
+        txDiscountLblName: 'Diskon Bundling',
+        txTotalLblName: 'TOTAL TAGIHAN',
         txPerkLabel: 'Semua Fitur VIP',
         step1Pill: 'LANGKAH 1 • USERNAME ROBLOX & PEMBAYARAN',
         lblTxRobloxUsername: 'USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)',
@@ -2801,6 +3072,17 @@ function formatRp(amount) {
     return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
 }
 
+function setCheckoutStepState(stepNum) {
+    const s1 = document.getElementById('txStep1Indicator');
+    const s2 = document.getElementById('txStep2Indicator');
+    const s3 = document.getElementById('txStep3Indicator');
+    if (!s1 || !s2 || !s3) return;
+
+    s1.className = `tx-step-item ${stepNum > 1 ? 'done' : (stepNum === 1 ? 'active' : '')}`;
+    s2.className = `tx-step-item ${stepNum > 2 ? 'done' : (stepNum === 2 ? 'active' : '')}`;
+    s3.className = `tx-step-item ${stepNum >= 3 ? 'done active' : ''}`;
+}
+
 function syncPlanCardsPricing() {
     const cardConfigs = [
         { days: 1, oldId: null, priceId: 'price1d', subId: 'sub1d', btnId: 'btnBuy1d', rawRp: 2000, discAmountRp: 0, finalRp: 2000, discPct: 0 },
@@ -2838,6 +3120,7 @@ function updatePaymentMethodUI() {
     const saweriaBtn = document.getElementById('saweriaPayLinkBtn');
     const paypalBtn = document.getElementById('paypalPayLinkBtn');
     const instrEl = document.getElementById('payInstructionText');
+    const gatewayBadge = document.getElementById('payGatewayBadge');
     const amountRp = Number(sessionActiveOrder?.amount || activeOrderPricing.finalTotal || 0);
     const amountUsd = convertRpToUsd(amountRp);
 
@@ -2857,6 +3140,7 @@ function updatePaymentMethodUI() {
     if (selectedPaymentMethod === 'PAYPAL') {
         if (saweriaBtn) saweriaBtn.style.display = 'none';
         if (paypalBtn) paypalBtn.style.display = 'inline-flex';
+        if (gatewayBadge) gatewayBadge.textContent = 'PAYPAL • USD AUTO-CONVERT';
         if (instrEl) {
             instrEl.innerHTML = currentLang === 'en'
                 ? `Paste this <b>Order ID</b> into your <b>PayPal note</b> when sending <b>$${amountUsd} USD</b> (converted from ${formatRp(amountRp)}):`
@@ -2865,6 +3149,7 @@ function updatePaymentMethodUI() {
     } else {
         if (saweriaBtn) saweriaBtn.style.display = 'inline-flex';
         if (paypalBtn) paypalBtn.style.display = 'none';
+        if (gatewayBadge) gatewayBadge.textContent = 'SAWERIA • IDR DIRECT';
         if (instrEl) {
             instrEl.innerHTML = currentLang === 'en'
                 ? `Paste this <b>Order ID</b> into your <b>Saweria message</b> when paying <b>${formatRp(amountRp)}</b>:`
@@ -3009,6 +3294,25 @@ async function supabaseCreateOrder(orderPayload) {
     } catch (e) {
         return { ok: false, error: e?.message || 'Supabase unreachable' };
     }
+}
+
+async function notifyDiscordPayPalOrder(orderObj) {
+    if (!orderObj?.order_id) return;
+    try {
+        await fetch(PAYPAL_NOTIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                order_id: orderObj.order_id,
+                roblox_username: orderObj.roblox_username || '-',
+                package_name: formatDayLabel(orderObj.days || 1),
+                days: Number(orderObj.days || 1),
+                amount_usd: convertRpToUsd(orderObj.amount || 0),
+                amount_idr: Number(orderObj.amount || 0),
+                payer_email: orderObj.buyer_email || '-'
+            })
+        });
+    } catch (_) {}
 }
 
 async function supabaseRedeemSingleUseKey(keyCode) {
@@ -3873,19 +4177,28 @@ function buildPaidReceiptHtml(orderObj) {
     const expTz = formatIndonesiaTimeZones(expIso);
     const keyCode = orderObj.key_code || 'KEY-ACTIVE';
     const methodLabel = String(orderObj.payment_method || selectedPaymentMethod || 'SAWERIA').toUpperCase();
+    const txRef = orderObj.tx_ref || orderObj.payment_ref || `TXN-${String(orderObj.order_id || 'HANX').replace(/[^A-Z0-9]/gi, '').slice(-10)}`;
 
     return `
     <div class="receipt-card">
+        <div class="receipt-success-banner">
+            <div class="receipt-check-circle">✓</div>
+            <div class="receipt-success-copy">
+                <div class="receipt-success-title">${currentLang === 'en' ? 'Payment Verified & VIP Issued' : 'Pembayaran Terverifikasi & Key VIP Terbit'}</div>
+                <div class="receipt-success-sub">${currentLang === 'en' ? 'Your VIP key is active and bound to your Roblox account.' : 'Key VIP aktif dan otomatis terhubung ke akun Roblox kamu.'}</div>
+            </div>
+        </div>
+
         <div class="receipt-head">
             <div class="receipt-brand-group">
                 <div class="receipt-merchant">HANX HUB</div>
-                <div class="receipt-subtitle">${currentLang === 'en' ? 'OFFICIAL VIP RECEIPT' : 'STRUK RESMI VIP'}</div>
+                <div class="receipt-subtitle">${currentLang === 'en' ? 'OFFICIAL TRANSACTION RECEIPT' : 'BUKTI TRANSAKSI RESMI'}</div>
             </div>
-            <div class="receipt-stamp">✓ PAID</div>
+            <div class="receipt-stamp">✓ SETTLED • PAID</div>
         </div>
 
         <div class="receipt-hero-amount">
-            <div class="receipt-amount-label">${currentLang === 'en' ? 'TOTAL PAID' : 'TOTAL DIBAYAR'}</div>
+            <div class="receipt-amount-label">${currentLang === 'en' ? 'AMOUNT SETTLED' : 'NOMINAL LUNAS'}</div>
             <div class="receipt-amount-val">${formatRp(amountRp)} ($${amountUsd})</div>
         </div>
 
@@ -3903,15 +4216,19 @@ function buildPaidReceiptHtml(orderObj) {
                 <span class="receipt-row-v">${escapeHtml(orderObj.order_id || '-')}</span>
             </div>
             <div class="receipt-row">
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Transaction Ref' : 'Ref Transaksi'}</span>
+                <span class="receipt-row-v">${escapeHtml(txRef)}</span>
+            </div>
+            <div class="receipt-row">
                 <span class="receipt-row-k">Roblox Username</span>
                 <span class="receipt-row-v">${escapeHtml(orderObj.roblox_username || '-')}</span>
             </div>
             <div class="receipt-row">
-                <span class="receipt-row-k">${currentLang === 'en' ? 'Method' : 'Metode'}</span>
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Payment Channel' : 'Metode Bayar'}</span>
                 <span class="receipt-row-v">${escapeHtml(methodLabel)}</span>
             </div>
             <div class="receipt-row">
-                <span class="receipt-row-k">${currentLang === 'en' ? 'Paid At' : 'Waktu Bayar'}</span>
+                <span class="receipt-row-k">${currentLang === 'en' ? 'Settlement Time' : 'Waktu Pelunasan'}</span>
                 <span class="receipt-row-v">
                     <span class="receipt-tz-stack">
                         <span>${escapeHtml(tz.wib)}</span>
@@ -3933,14 +4250,18 @@ function buildPaidReceiptHtml(orderObj) {
 
         <div class="receipt-footer-note">
             ${currentLang === 'en'
-                ? 'Saved to database & backup. Execute HANX HUB in Roblox with this username to unlock VIP automatically.'
-                : 'Tersimpan di database & backup. Jalankan HANX HUB di Roblox dengan username ini untuk membuka VIP otomatis.'}
+                ? 'Recorded in database & local backup. Run HANX HUB in Roblox with this username to unlock VIP automatically.'
+                : 'Tercatat di database & backup lokal. Jalankan HANX HUB di Roblox dengan username ini untuk mengaktifkan VIP otomatis.'}
         </div>
     </div>`;
 }
 
 function showPaidReceiptInModal(orderObj) {
     stopOrderPolling();
+    setCheckoutStepState(3);
+    const liveDot = document.getElementById('payLiveDot');
+    if (liveDot) liveDot.classList.add('verified');
+
     const modalCard = document.getElementById('txModalCard');
     const resultBox = document.getElementById('txResultBox');
     if (!modalCard || !resultBox) return;
@@ -4019,6 +4340,7 @@ function startOrderPolling() {
 
 function openCheckoutModal(days) {
     stopOrderPolling();
+    setCheckoutStepState(1);
     activeOrderPricing = calculatePricing(days);
     sessionActiveOrder = null;
 
@@ -4029,7 +4351,9 @@ function openCheckoutModal(days) {
     const qrisBox = document.getElementById('qrisDanaBox');
     const resultBox = document.getElementById('txResultBox');
     const createBtn = document.getElementById('txCreateOrderBtn');
+    const liveDot = document.getElementById('payLiveDot');
 
+    liveDot?.classList.remove('verified');
     modalCard?.classList.remove('paid-focus');
     modalCard?.scrollTo({ top: 0, behavior: 'smooth' });
     qrisBox?.classList.remove('show');
@@ -4085,6 +4409,7 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
     const emailInput = document.getElementById('txBuyerEmail');
     const resultBox = document.getElementById('txResultBox');
     const qrisBox = document.getElementById('qrisDanaBox');
+    const pollStatusEl = document.getElementById('qrisPollStatus');
     const orderIdText = document.getElementById('txOrderIdLabel')?.textContent || '';
 
     const robloxUsername = String(rbxInput?.value || '').trim();
@@ -4106,6 +4431,8 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
         resultBox.textContent = '';
     }
     this.disabled = true;
+    const prevBtnText = this.textContent;
+    this.textContent = currentLang === 'en' ? 'Creating Invoice...' : 'Membuat Tagihan...';
 
     const orderPayload = {
         order_id: orderIdText,
@@ -4142,12 +4469,27 @@ document.getElementById('txCreateOrderBtn')?.addEventListener('click', async fun
         createdOrder = orderPayload;
     }
 
+    if (String(createdOrder.payment_method || selectedPaymentMethod).toUpperCase() === 'PAYPAL') {
+        await notifyDiscordPayPalOrder(createdOrder);
+    }
+
+    this.disabled = false;
+    this.textContent = prevBtnText;
+    setCheckoutStepState(2);
+
     sessionActiveOrder = createdOrder;
     upsertBackupOrder(createdOrder);
 
     document.getElementById('saweriaOrderCodeBox').textContent = createdOrder.order_id;
     document.getElementById('qrisPayAmount').textContent = formatPriceByMethod(createdOrder.amount);
     document.getElementById('qrisRobloxUsernameLabel').textContent = createdOrder.roblox_username;
+
+    if (pollStatusEl) {
+        pollStatusEl.style.color = '#fde68a';
+        pollStatusEl.textContent = currentLang === 'en'
+            ? 'Status: PENDING — Waiting for payment confirmation...'
+            : 'Status: PENDING — Menunggu konfirmasi pembayaran...';
+    }
 
     updatePaymentMethodUI();
     qrisBox?.classList.add('show');
