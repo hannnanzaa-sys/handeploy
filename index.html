@@ -929,6 +929,7 @@ button, input, select, textarea {
 .price-sub {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
+    line-height: 1.48;
     color: var(--purple-soft);
 }
 
@@ -2034,11 +2035,11 @@ button, input, select, textarea {
             </div>
             <h3 id="title1d">1-Day Key</h3>
             <div class="price-block">
-                <div class="price-tag" id="price1d">Rp 2.000</div>
-                <div class="price-sub" id="sub1d">1 Day • Rp 2.000/day</div>
+                <div class="price-tag" id="price1d">$0.13 USD</div>
+                <div class="price-sub" id="sub1d">1 Day • No discount • $0.13 / day</div>
             </div>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="1" id="btnBuy1d">Buy Rp 2.000</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="1" id="btnBuy1d">Buy $0.13 USD</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2050,12 +2051,12 @@ button, input, select, textarea {
             </div>
             <h3 id="title3d">3-Day Key</h3>
             <div class="price-block">
-                <span class="price-old" id="old3d">Rp 6.000</span>
-                <div class="price-tag" id="price3d">Rp 5.700</div>
-                <div class="price-sub" id="sub3d">3 Days • Save 5%</div>
+                <span class="price-old" id="old3d">$0.38 USD</span>
+                <div class="price-tag" id="price3d">$0.36 USD</div>
+                <div class="price-sub" id="sub3d">3 Days • 5% OFF (Save $0.02) • $0.12 / day</div>
             </div>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="3" id="btnBuy3d">Buy Rp 5.700</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="3" id="btnBuy3d">Buy $0.36 USD</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2067,12 +2068,12 @@ button, input, select, textarea {
             </div>
             <h3 id="title7d">7-Day Key</h3>
             <div class="price-block">
-                <span class="price-old" id="old7d">Rp 14.000</span>
-                <div class="price-tag" id="price7d">Rp 11.900</div>
-                <div class="price-sub" id="sub7d">7 Days • Save 15%</div>
+                <span class="price-old" id="old7d">$0.88 USD</span>
+                <div class="price-tag" id="price7d">$0.75 USD</div>
+                <div class="price-sub" id="sub7d">7 Days • 15% OFF (Save $0.13) • $0.11 / day</div>
             </div>
             <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="7" id="btnBuy7d">Buy Rp 11.900</button>
+                <button type="button" class="btn primary open-tx-btn" data-days="7" id="btnBuy7d">Buy $0.75 USD</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem</button>
             </div>
         </div>
@@ -2084,9 +2085,9 @@ button, input, select, textarea {
             </div>
             <h3 id="titleCustom">Custom Days</h3>
             <div class="price-block">
-                <span class="price-old" id="customOldPrice">Rp 10.000</span>
-                <div class="price-tag" id="customPreviewPrice">Rp 9.500 (5 Days)</div>
-                <div class="price-sub" id="customSubNote">Base Rp 2.000 / day</div>
+                <span class="price-old" id="customOldPrice">$0.63 USD</span>
+                <div class="price-tag" id="customPreviewPrice">$0.60 USD (5 Days)</div>
+                <div class="price-sub" id="customSubNote">5 Days • 5% OFF (Save $0.03) • $0.12 / day</div>
             </div>
             <div class="field">
                 <label for="customDaysInput" id="lblCustomDays">DAYS (3–6d: 5% • 7–13d: 15% • 14+d: 25%)</label>
@@ -2241,8 +2242,8 @@ button, input, select, textarea {
         <div class="tx-summary" id="txSummaryBox">
             Order ID: <b id="txOrderIdLabel">-</b><br />
             Plan: <span class="hi" id="txPlanLabel">3 Days</span> • <span class="disc" id="txPerkLabel">All VIP Features</span><br />
-            Standard Price: <b id="txNormalLabel">Rp 6.000</b> • Discount: <span class="disc" id="txDiscountLabel">5% (-Rp 300)</span><br />
-            Total Due: <span class="hi" id="txTotalLabel">Rp 5.700</span>
+            Standard Price: <b id="txNormalLabel">$0.38 USD</b> • Discount: <span class="disc" id="txDiscountLabel">5% (-$0.02 USD)</span><br />
+            Total Due: <span class="hi" id="txTotalLabel">$0.36 USD</span>
         </div>
 
         <div class="step-card" id="step1Box">
@@ -2533,6 +2534,39 @@ function formatDayLabel(days) {
     return `${n} Hari`;
 }
 
+function formatDiscountSavingsText(discountPercent, discountAmountRp, perDayRp) {
+    const isUsd = String(selectedPaymentMethod).toUpperCase() === 'PAYPAL';
+    const isEn = currentLang === 'en';
+
+    if (isUsd) {
+        const savedUsd = convertRpToUsd(discountAmountRp);
+        const perDayUsd = convertRpToUsd(perDayRp);
+        const perDayLabel = isEn ? `$${perDayUsd} / day` : `$${perDayUsd} / hari`;
+
+        if (discountPercent > 0) {
+            return isEn
+                ? `${discountPercent}% OFF (Save $${savedUsd}) • ${perDayLabel}`
+                : `Diskon ${discountPercent}% (Hemat $${savedUsd}) • ${perDayLabel}`;
+        }
+        return isEn
+            ? `No discount • ${perDayLabel}`
+            : `Tanpa diskon • ${perDayLabel}`;
+    }
+
+    const perDayRpLabel = isEn
+        ? `${formatRp(perDayRp)} / day`
+        : `${formatRp(perDayRp)} / hari`;
+
+    if (discountPercent > 0) {
+        return isEn
+            ? `${discountPercent}% OFF (Save ${formatRp(discountAmountRp)}) • ${perDayRpLabel}`
+            : `Diskon ${discountPercent}% (Hemat ${formatRp(discountAmountRp)}) • ${perDayRpLabel}`;
+    }
+    return isEn
+        ? `No discount • ${perDayRpLabel}`
+        : `Tanpa diskon • ${perDayRpLabel}`;
+}
+
 const I18N = {
     en: {
         langLabel: 'EN / ID',
@@ -2576,17 +2610,13 @@ const I18N = {
         badge1d: '1 DAY',
         disc1d: 'STARTER',
         title1d: '1-Day Key',
-        sub1d: '1 Day • Rp 2.000 / day',
         badge3d: '3 DAYS',
         disc3d: '5% OFF',
         title3d: '3-Day Key',
-        sub3d: '3 Days • 5% OFF (Rp 1.900 / day)',
         badge7d: '7 DAYS • POPULAR',
         disc7d: '15% OFF',
         title7d: '7-Day Key',
-        sub7d: '7 Days • 15% OFF (Rp 1.700 / day)',
         titleCustom: 'Custom Days',
-        customSubNote: 'Base Rp 2.000 / day',
         lblCustomDays: 'DAYS (3–6d: 5% • 7–13d: 15% • 14+d: 25%)',
         buyCustomBtn: 'Checkout',
         buyPolicyTitle: '⚠ PAYMENT & ORDER NOTICE',
@@ -2692,17 +2722,13 @@ const I18N = {
         badge1d: '1 HARI',
         disc1d: 'STARTER',
         title1d: 'Key 1 Hari',
-        sub1d: '1 Hari • Rp 2.000 / hari',
         badge3d: '3 HARI',
         disc3d: 'DISKON 5%',
         title3d: 'Key 3 Hari',
-        sub3d: '3 Hari • Diskon 5% (Rp 1.900 / hari)',
         badge7d: '7 HARI • POPULER',
         disc7d: 'DISKON 15%',
         title7d: 'Key 7 Hari',
-        sub7d: '7 Hari • Diskon 15% (Rp 1.700 / hari)',
         titleCustom: 'Custom Hari',
-        customSubNote: 'Tarif dasar Rp 2.000 / hari',
         lblCustomDays: 'HARI (3–6h: 5% • 7–13h: 15% • 14+h: 25%)',
         buyCustomBtn: 'Checkout',
         buyPolicyTitle: '⚠ KETENTUAN PEMBAYARAN & ORDER',
@@ -2777,22 +2803,26 @@ function formatRp(amount) {
 
 function syncPlanCardsPricing() {
     const cardConfigs = [
-        { days: 1, oldId: null, priceId: 'price1d', btnId: 'btnBuy1d', rawRp: 2000, finalRp: 2000 },
-        { days: 3, oldId: 'old3d', priceId: 'price3d', btnId: 'btnBuy3d', rawRp: 6000, finalRp: 5700 },
-        { days: 7, oldId: 'old7d', priceId: 'price7d', btnId: 'btnBuy7d', rawRp: 14000, finalRp: 11900 }
+        { days: 1, oldId: null, priceId: 'price1d', subId: 'sub1d', btnId: 'btnBuy1d', rawRp: 2000, discAmountRp: 0, finalRp: 2000, discPct: 0 },
+        { days: 3, oldId: 'old3d', priceId: 'price3d', subId: 'sub3d', btnId: 'btnBuy3d', rawRp: 6000, discAmountRp: 300, finalRp: 5700, discPct: 5 },
+        { days: 7, oldId: 'old7d', priceId: 'price7d', subId: 'sub7d', btnId: 'btnBuy7d', rawRp: 14000, discAmountRp: 2100, finalRp: 11900, discPct: 15 }
     ];
 
     cardConfigs.forEach((cfg) => {
         const oldEl = cfg.oldId ? document.getElementById(cfg.oldId) : null;
         const priceEl = document.getElementById(cfg.priceId);
+        const subEl = cfg.subId ? document.getElementById(cfg.subId) : null;
         const btnEl = document.getElementById(cfg.btnId);
 
-        if (oldEl) {
-            oldEl.textContent = formatPriceByMethod(cfg.rawRp);
+        if (oldEl) oldEl.textContent = formatPriceByMethod(cfg.rawRp);
+        if (priceEl) priceEl.textContent = formatPriceByMethod(cfg.finalRp);
+
+        if (subEl) {
+            const perDayRp = Math.round(cfg.finalRp / cfg.days);
+            const detail = formatDiscountSavingsText(cfg.discPct, cfg.discAmountRp, perDayRp);
+            subEl.textContent = `${formatDayLabel(cfg.days)} • ${detail}`;
         }
-        if (priceEl) {
-            priceEl.textContent = formatPriceByMethod(cfg.finalRp);
-        }
+
         if (btnEl) {
             const prefix = currentLang === 'en' ? 'Buy' : 'Beli';
             btnEl.textContent = `${prefix} ${formatPriceByMethod(cfg.finalRp)}`;
@@ -3644,13 +3674,15 @@ function updateCustomPricePreview() {
             oldEl.style.display = 'none';
         }
     }
+
     priceEl.textContent = `${formatPriceByMethod(pricing.finalTotal)} (${formatDayLabel(pricing.days)})`;
+
     if (subNoteEl) {
-        const perDayFinal = Math.round(pricing.finalTotal / pricing.days);
-        subNoteEl.textContent = currentLang === 'en'
-            ? `${formatDayLabel(pricing.days)} • ${formatPriceByMethod(perDayFinal)} / day`
-            : `${formatDayLabel(pricing.days)} • ${formatPriceByMethod(perDayFinal)} / hari`;
+        const perDayFinalRp = Math.round(pricing.finalTotal / pricing.days);
+        const detail = formatDiscountSavingsText(pricing.discountPercent, pricing.discountAmount, perDayFinalRp);
+        subNoteEl.textContent = `${formatDayLabel(pricing.days)} • ${detail}`;
     }
+
     if (badgeEl) {
         badgeEl.className = `disc-badge ${pricing.discountPercent >= 15 ? 'hot' : ''}`;
         if (pricing.discountPercent > 0) {
